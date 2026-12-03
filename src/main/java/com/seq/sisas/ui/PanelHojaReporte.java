@@ -18,9 +18,8 @@ import javax.swing.JPanel; // Panel que se dibuja a sí mismo.
 
 /**
  * PanelHojaReporte (V18): hoja oficial discreta.
- * Los ajustes (horas dobles o descuentos) NO se listan: se absorben en el
- * total.
- * El detalle completo de adsorbe en el total de horas.
+ * Los ajustes de horas se listan en su propia sección, separados de las
+ * horas de kiosco, y su subtotal ya está incluido en el total del periodo.
  * CONEXIONES:
  * - Es mostrada por com.seq.sisas.ui.DialogoVistaPrevia (pantalla e impresión).
  * - Lee recursos embebidos: /imagenes/logo_seq.png, logo_sep.png,
@@ -31,25 +30,30 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
 
     public static final int ANCHO = 700; // Ancho lógico de la hoja en píxeles.
     public static final int ALTO = 960; // Alto lógico de la hoja en píxeles.
-    private static final int MAX_FILAS = 24; // Máximo de movimientos que caben en la hoja.
+    private static final int MAX_FILAS = 20; // Máximo de movimientos que caben en la hoja (deja espacio a ajustes).
+    private static final int MAX_AJUSTES = 4; // Máximo de ajustes listados en la hoja.
 
     private Estudiante estudiante; // Alumno del reporte.
     private List<Asistencia> asistencias; // Movimientos completos (para el total real).
     private List<Asistencia> visibles; // Movimientos oficiales (sin ajustes) para listar.
+    private List<Asistencia> ajustes; // Ajustes de horas para listar aparte.
     private BufferedImage logoSeq; // Logo SEQ embebido (puede ser null).
     private BufferedImage logoSep; // Logo SEP embebido (puede ser null).
     private BufferedImage firma; // Firma embebida (puede ser null).
 
-    // Constructor: recibe alumno y movimientos, filtra ajustes y carga imágenes.
+    // Constructor: recibe alumno y movimientos, separa ajustes y carga imágenes.
     public PanelHojaReporte(Estudiante estudiante, List<Asistencia> asistencias) { // Recibe datos del reporte.
         this.estudiante = estudiante; // Guarda al alumno.
         this.asistencias = asistencias; // Guarda todos los movimientos (incluye ajustes).
         this.visibles = new ArrayList<>(); // Lista oficial para la hoja.
+        this.ajustes = new ArrayList<>(); // Lista de ajustes para su sección.
         for (Asistencia a : asistencias) { // Recorre todos los movimientos.
-            if (!a.getEstado().equals("AJUSTE")) {
+            if (a.getEstado().equals("AJUSTE")) {
+                ajustes.add(a);
+            } else {
                 visibles.add(a);
-            } // Solo entradas/salidas reales en la hoja oficial.
-        } // Fin del filtrado discreto.
+            } // Ajustes a su lista, entradas/salidas reales a la oficial.
+        } // Fin de la separación.
         this.logoSeq = cargar("/imagenes/Logo_Marca_Quintana_Roo.png"); // Carga logo SEQ embebido.
         this.logoSep = cargar("/imagenes/Logo_Acronimo SEQ_Servicios.png"); // Carga logo SEP embebido.
                                                                             // Logo_Marca_Quintana_Roo.png
@@ -70,7 +74,7 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
         } // Fin del catch.
     } // Fin de cargar.
 
-    // Dibuja toda la hoja oficial con ajustes absorbidos en el total.
+    // Dibuja toda la hoja oficial con ajustes listados aparte.
     @Override
     protected void paintComponent(Graphics g) { // Sobrescribe el dibujo del panel.
         super.paintComponent(g); // Dibuja el fondo blanco.
@@ -123,7 +127,7 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
         y += 20; // Estado.
         g2.drawString("Horas requeridas: " + estudiante.getHorasRequeridas() + "h", 40, y); // Horas meta.
         g2.drawString("Horas acumuladas: " + FormatoHoras.horasMinutos(estudiante.getHorasAcumuladas()), 420, y);
-        y += 25; // Acumulado humano (incluye ajustes, sin mostrarlos).
+        y += 25; // Acumulado humano (incluye ajustes).
 
         // --- Tabla de movimientos oficiales (sin ajustes) ---
         int[] xs = { 40, 115, 235, 355, 420 }; // Posiciones X de las columnas.
@@ -156,18 +160,51 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
             y += 16;
         } // Nota si hay más movimientos oficiales.
 
-        // --- Total del periodo: se calcula con TODOS los movimientos (ajustes
-        // absorbidos) ---
+        // --- Sección de ajustes de horas (separada del kiosco) ---
+        if (!ajustes.isEmpty()) { // Solo si hay ajustes que mostrar.
+            y += 8; // Respiro antes de la sección.
+            g2.setFont(new Font("Arial", Font.BOLD, 10)); // Fuente del título de sección.
+            g2.drawString("Ajustes de horas", 40, y); // Título de la sección.
+            y += 16; // Avanza tras el título.
+            g2.setFont(new Font("Arial", Font.PLAIN, 9)); // Fuente compacta de filas.
+            int totalAjuste = 0; // Subtotal de ajustes en minutos.
+            int filasAjuste = Math.min(ajustes.size(), MAX_AJUSTES); // Limita ajustes listados.
+            for (int i = 0; i < filasAjuste; i++) { // Recorre ajustes.
+                Asistencia a = ajustes.get(i); // Ajuste actual.
+                totalAjuste += a.getMinutos(); // Suma al subtotal (puede restar).
+                String signo = a.getMinutos() > 0 ? "+" : ""; // Signo solo si suma.
+                g2.drawString(a.getFecha(), xs[0], y); // Día del ajuste.
+                g2.drawString(signo + a.getMinutos(), xs[3], y); // Minutos con signo.
+                g2.drawString("AJUSTE", xs[4], y); // Marca de ajuste.
+                y += 16; // Avanza a la siguiente fila.
+            } // Fin del recorrido de ajustes.
+            if (ajustes.size() > MAX_AJUSTES) {
+                g2.drawString("* Ajustes restantes no caben en esta hoja.", 40, y);
+                y += 16;
+            } // Nota si hay más ajustes.
+            for (int i = filasAjuste; i < ajustes.size(); i++) { // Suma los ajustes no listados.
+                totalAjuste += ajustes.get(i).getMinutos(); // El subtotal cubre todos.
+            } // Fin de la suma de restantes.
+            g2.setFont(new Font("Arial", Font.BOLD, 10)); // Fuente del subtotal.
+            String signoTotal = totalAjuste >= 0 ? "+" : "-"; // Signo del subtotal.
+            g2.drawString("Subtotal ajustes: " + signoTotal + Math.abs(totalAjuste) + " min ("
+                    + FormatoHoras.horasMinutos(Math.abs(totalAjuste) / 60.0) + ")", 40, y); // Subtotal con signo.
+            y += 20; // Avanza tras el subtotal.
+        } // Fin de la sección de ajustes.
+
+        // --- Total del periodo: se calcula con TODOS los movimientos (kiosco
+        // + ajustes) ---
         int totalMin = 0; // Acumulador de minutos reales.
         for (Asistencia a : asistencias) {
             totalMin += a.getMinutos();
-        } // Suma incluyendo ajustes: dobles y descuentos quedan discretos.
+        } // Suma kiosco y ajustes: el total no cambia, solo se desglosa arriba.
         g2.setFont(new Font("Arial", Font.BOLD, 11)); // Fuente de total.
         g2.drawString("TOTAL DEL PERIODO: " + totalMin + " min (" + FormatoHoras.horasMinutos(totalMin / 60.0) + ")",
                 40, y + 10); // Total humano oficial.
         g2.setFont(new Font("Arial", Font.PLAIN, 8)); // Fuente pequeña de nota al pie.
-        g2.drawString("* Los ajustes se absorben en el total de horas.", 40, y + 26); // Remite al cotejo interno sin
-                                                                                      // exhibir ajustes.
+        g2.drawString("* Los ajustes de horas se listan en su sección y están incluidos en el total.", 40, y + 26); // Nota
+                                                                                                                    // al
+                                                                                                                    // pie.
 
         // --- Bloques de firmas: Autoriza a la izquierda, directora a la derecha ---
         int centroIzq = 180; // Centro del bloque Autoriza.
