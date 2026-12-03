@@ -35,12 +35,13 @@ public class DialogoConfiguracion extends JDialog { // Hereda de JDialog (modal)
 
     private JTextField txtNombre; // Campo del nombre de la directora.
     private JTextField txtCargo; // Campo del cargo de la directora.
+    private JTextField txtLema; // Campo del lema anual del oficio.
 
     // Constructor: owner = ventana principal.
     public DialogoConfiguracion(JFrame owner) { // Recibe al padre.
         super(owner, true); // true = modal.
-        setTitle("Configuración del Reporte Oficial"); // Título del diálogo.
-        setSize(470, 190); // Tamaño del diálogo.
+        setTitle("Configuración de Firma, Cargo y Lema Anual"); // Título del diálogo.
+        setSize(470, 230); // Tamaño del diálogo.
         setLocationRelativeTo(owner); // Centra sobre el padre.
         setResizable(false); // Bloquea redimensionado.
 
@@ -52,6 +53,10 @@ public class DialogoConfiguracion extends JDialog { // Hereda de JDialog (modal)
         txtCargo = new JTextField(30); // Campo de cargo con ancho base de 30 columnas.
         txtCargo.setText(ConfiguracionSistema.obtenerCargoDirectora()); // Carga el cargo actual.
         txtCargo.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija exacta.
+
+        txtLema = new JTextField(30); // Campo de lema con ancho base de 30 columnas.
+        txtLema.setText(ConfiguracionSistema.obtenerLemaAnual()); // Carga el lema actual.
+        txtLema.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija exacta.
 
         JPanel panel = new JPanel(new GridBagLayout()); // Cuadrícula que no estira.
         GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
@@ -66,6 +71,11 @@ public class DialogoConfiguracion extends JDialog { // Hereda de JDialog (modal)
         panel.add(new JLabel("Cargo:"), gbc); // Etiqueta de cargo.
         gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
         panel.add(txtCargo, gbc); // Campo de cargo.
+
+        gbc.gridx = 0; gbc.gridy = 2; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        panel.add(new JLabel("Lema anual:"), gbc); // Etiqueta de lema.
+        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        panel.add(txtLema, gbc); // Campo de lema.
 
         JButton btnGuardar = new JButton("Guardar"); // Botón guardar.
         btnGuardar.setPreferredSize(new Dimension(ANCHO_BOTON, ALTO_BOTON)); // Medida fija.
@@ -83,7 +93,8 @@ public class DialogoConfiguracion extends JDialog { // Hereda de JDialog (modal)
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
                 try { // Intenta escribir el archivo.
                     ConfiguracionSistema.guardar(txtNombre.getText().trim(), txtCargo.getText().trim()); // Guarda nombre y cargo.
-                    JOptionPane.showMessageDialog(DialogoConfiguracion.this, "Configuración guardada.\nLas próximas hojas y Excel la usarán.", "Éxito", JOptionPane.INFORMATION_MESSAGE); // Confirma.
+                    ConfiguracionSistema.guardarLemaAnual(txtLema.getText().trim()); // Guarda el lema anual.
+                    JOptionPane.showMessageDialog(DialogoConfiguracion.this, "Configuración guardada.\nLas próximas hojas y oficios la usarán.", "Éxito", JOptionPane.INFORMATION_MESSAGE); // Confirma.
                     dispose(); // Cierra el diálogo.
                 } catch (Exception ex) { // Captura error de archivo.
                     JOptionPane.showMessageDialog(DialogoConfiguracion.this, "Error al guardar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); // Muestra error.
