@@ -36,9 +36,9 @@ public class ServicioEstudiante { // Clase de servicio.
 
     // Registra alumno nuevo con foto opcional, genera código y QR, y audita.
     public String registrarEstudiante(Estudiante e, Integer adminId, File foto) throws Exception { // Lanza Exception general.
-        if (estudianteDAO.obtenerPorCurp(e.getCurp()) != null) { // Si la CURP ya existe...
-            throw new IllegalStateException("La CURP ya esta registrada en otro estudiante."); // ...error controlado.
-        } // Fin de validación de CURP.
+        if (estudianteDAO.obtenerPorCurpYTipo(e.getCurp(), e.getTipoServicio()) != null) { // Si la CURP ya existe con ese tipo...
+            throw new IllegalStateException("La CURP ya esta registrada con ese tipo de servicio."); // ...error controlado.
+        } // Fin de validación de CURP + tipo.
         String codigo = GeneradorCodigo.generar(); // Genera token de 8 caracteres.
         e.setCodigoUnico(codigo); // Asigna token al objeto.
         if (foto != null) { e.setFoto(codigo + obtenerExtension(foto)); } // Asigna nombre de foto basado en el código.
