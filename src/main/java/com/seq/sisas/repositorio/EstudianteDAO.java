@@ -97,6 +97,22 @@ public class EstudianteDAO { // Clase DAO.
         return null; // CURP libre.
     } // Fin de obtenerPorCurp.
 
+    // Busca por CURP y tipo de servicio (doble folio: misma CURP, distinto tipo).
+    public Estudiante obtenerPorCurpYTipo(String curp, String tipoServicio) throws SQLException { // Lanza error si falla.
+        String sql = "SELECT " + COLUMNAS + " FROM estudiantes WHERE curp = ? AND tipo_servicio = ?"; // Query por CURP + tipo.
+        try (Connection con = ConexionDB.conectar(); // Abre conexión.
+                PreparedStatement ps = con.prepareStatement(sql)) { // Prepara query.
+            ps.setString(1, curp); // CURP a buscar.
+            ps.setString(2, tipoServicio); // Tipo a buscar.
+            try (ResultSet rs = ps.executeQuery()) { // Ejecuta consulta.
+                if (rs.next()) {
+                    return mapear(rs);
+                } // Devuelve si existe.
+            } // Cierra ResultSet.
+        } // Cierra recursos.
+        return null; // CURP + tipo libres.
+    } // Fin de obtenerPorCurpYTipo.
+
     // Busca por nombre, apellidos o CURP (coincidencia parcial).
     public List<Estudiante> buscar(String criterio) throws SQLException { // Lanza error si falla.
         String sql = "SELECT " + COLUMNAS
@@ -231,7 +247,7 @@ public class EstudianteDAO { // Clase DAO.
         try (Connection con = ConexionDB.conectar(); // Abre conexión.
                 PreparedStatement ps = con.prepareStatement(sql)) { // Prepara query.
             ps.setInt(1, id); // Folio a retirar.
-            ps.executeUpdate(); // Ejecuta el borrado.
+            ps.executeUpdate(); // Ejecuta el borrado de movimientos.
         } // Cierra recursos.
     } // Fin de eliminar.
 } // Fin de la clase EstudianteDAO.

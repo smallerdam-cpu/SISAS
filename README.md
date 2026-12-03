@@ -75,6 +75,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-03: Reporte v1.1 — los ajustes de horas se listan en su propia sección con subtotal, separados de las horas de kiosco; el ajuste con motivo y contraseña ya existía y no cambió.
 - 2026-12-03: Reporte v1.1 — el título dice solo el tipo de servicio del alumno (servicio social, prácticas, estadía o estancia); sin tipo guardado queda el título genérico.
 - 2026-12-03: Base de datos v1.1 — migración V11: la CURP ya no es única sola, es única por CURP + tipo de servicio, para que un alumno pueda tener dos folios (uno por servicio).
+- 2026-12-03: Doble folio v1.1 — nuevo método para buscar alumno por CURP + tipo de servicio; el registro lo usará en el siguiente paso.
 
 ## Creador
 
