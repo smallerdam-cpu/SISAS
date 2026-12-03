@@ -73,6 +73,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-03: Base de datos v1.1 — migración V10 convierte los niveles viejos (PREPA a MEDIA_SUPERIOR, UNIVERSIDAD a SUPERIOR) en instituciones y estudiantes al arrancar.
 - 2026-12-03: Panel principal v1.1 — al arrancar avisa cuántos alumnos tienen datos incompletos (sin nivel, sin tipo o sin escuela) para actualizarlos.
 - 2026-12-03: Reporte v1.1 — los ajustes de horas se listan en su propia sección con subtotal, separados de las horas de kiosco; el ajuste con motivo y contraseña ya existía y no cambió.
+- 2026-12-03: Reporte v1.1 — el título dice solo el tipo de servicio del alumno (servicio social, prácticas, estadía o estancia); sin tipo guardado queda el título genérico.
 
 ## Creador
 

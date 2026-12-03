@@ -20,6 +20,7 @@ import javax.swing.JPanel; // Panel que se dibuja a sí mismo.
  * PanelHojaReporte (V18): hoja oficial discreta.
  * Los ajustes de horas se listan en su propia sección, separados de las
  * horas de kiosco, y su subtotal ya está incluido en el total del periodo.
+ * El título del reporte dice solo el tipo de servicio del alumno.
  * CONEXIONES:
  * - Es mostrada por com.seq.sisas.ui.DialogoVistaPrevia (pantalla e impresión).
  * - Lee recursos embebidos: /imagenes/logo_seq.png, logo_sep.png,
@@ -96,8 +97,19 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
         g2.setFont(new Font("Arial", Font.PLAIN, 11)); // Fuente secundaria.
         textoCentrado(g2, "Departamento de Gestión y Vinculación en Zona Norte", 81); // Línea 3.
         g2.setFont(new Font("Arial", Font.BOLD, 15)); // Fuente del título.
-        textoCentrado(g2, "REPORTE DE ASISTENCIA DE SERVICIO SOCIAL", 108); // Título línea 1.
-        textoCentrado(g2, "PRÁCTICAS PROFESIONALES", 126); // Título línea 2.
+        String tipoTitulo = estudiante.getTipoServicio(); // Tipo del alumno.
+        if ("SERVICIO_SOCIAL".equals(tipoTitulo)) {
+            textoCentrado(g2, "REPORTE DE ASISTENCIA DE SERVICIO SOCIAL", 115); // Solo servicio social.
+        } else if ("PRACTICAS_PROFESIONALES".equals(tipoTitulo)) {
+            textoCentrado(g2, "REPORTE DE ASISTENCIA DE PRÁCTICAS PROFESIONALES", 115); // Solo prácticas.
+        } else if ("ESTADIA_PROFESIONAL".equals(tipoTitulo)) {
+            textoCentrado(g2, "REPORTE DE ASISTENCIA DE ESTADÍA PROFESIONAL", 115); // Solo estadía.
+        } else if ("ESTANCIA_PROFESIONAL".equals(tipoTitulo)) {
+            textoCentrado(g2, "REPORTE DE ASISTENCIA DE ESTANCIA PROFESIONAL", 115); // Solo estancia.
+        } else {
+            textoCentrado(g2, "REPORTE DE ASISTENCIA DE SERVICIO SOCIAL", 108); // Sin tipo: título genérico.
+            textoCentrado(g2, "PRÁCTICAS PROFESIONALES", 126); // Segunda línea genérica.
+        } // Fin del título por tipo.
 
         // --- Datos del alumno ---
         g2.setFont(new Font("Arial", Font.PLAIN, 11)); // Fuente de datos.
