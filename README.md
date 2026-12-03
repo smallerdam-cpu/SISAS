@@ -70,6 +70,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-03: Registro de estudiantes v1.1 — niveles MEDIA_SUPERIOR y SUPERIOR (los valores viejos PREPA/UNIVERSIDAD se muestran convertidos al editar) y tipos por nivel: Media Superior servicio social y prácticas; Superior suma estadía y estancia profesional.
 - 2026-12-03: Servicio de instituciones v1.1 — crear y editar aceptan niveles MEDIA_SUPERIOR y SUPERIOR.
 - 2026-12-03: Gestión de instituciones v1.1 — combo de nivel con MEDIA_SUPERIOR y SUPERIOR (los valores viejos se muestran convertidos al editar).
+- 2026-12-03: Base de datos v1.1 — migración V10 convierte los niveles viejos (PREPA a MEDIA_SUPERIOR, UNIVERSIDAD a SUPERIOR) en instituciones y estudiantes al arrancar.
 
 ## Creador
 

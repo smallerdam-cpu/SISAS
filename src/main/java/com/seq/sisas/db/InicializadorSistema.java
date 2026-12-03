@@ -220,6 +220,15 @@ public class InicializadorSistema { // Clase de instalación/arranque de la BD.
             System.out.println("SISAS: Migración V9 verificadas (columnasde contacto en instituciones)."); // Confirma
                                                                                                            // V9.
 
+            // --- Migración V10: niveles PREPA/UNIVERSIDAD a MEDIA_SUPERIOR/SUPERIOR. ---
+            try (Statement st = con.createStatement()) { // Statement para la migración.
+                st.executeUpdate("UPDATE instituciones SET nivel = 'MEDIA_SUPERIOR' WHERE nivel = 'PREPA'"); // Prepas a Media Superior.
+                st.executeUpdate("UPDATE instituciones SET nivel = 'SUPERIOR' WHERE nivel = 'UNIVERSIDAD'"); // Universidades a Superior.
+                st.executeUpdate("UPDATE estudiantes SET nivel = 'MEDIA_SUPERIOR' WHERE nivel = 'PREPA'"); // Alumnos prepa a Media Superior.
+                st.executeUpdate("UPDATE estudiantes SET nivel = 'SUPERIOR' WHERE nivel = 'UNIVERSIDAD'"); // Alumnos universidad a Superior.
+            } // Cierra Statement de migración V10.
+            System.out.println("SISAS: Migración V10 aplicada (niveles a MEDIA_SUPERIOR y SUPERIOR)."); // Confirma V10.
+
         } // La conexión se cierra automáticamente aquí.
     } // Fin del método inicializar.
 
