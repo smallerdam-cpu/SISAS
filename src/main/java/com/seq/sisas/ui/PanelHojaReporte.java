@@ -18,11 +18,13 @@ import javax.swing.JPanel; // Panel que se dibuja a sí mismo.
 
 /**
  * PanelHojaReporte (V18): hoja oficial discreta.
- * Los ajustes (horas dobles o descuentos) NO se listan: se absorben en el total.
+ * Los ajustes (horas dobles o descuentos) NO se listan: se absorben en el
+ * total.
  * El detalle completo de adsorbe en el total de horas.
  * CONEXIONES:
  * - Es mostrada por com.seq.sisas.ui.DialogoVistaPrevia (pantalla e impresión).
- * - Lee recursos embebidos: /imagenes/logo_seq.png, logo_sep.png, firma_directora.png.
+ * - Lee recursos embebidos: /imagenes/logo_seq.png, logo_sep.png,
+ * firma_directora.png.
  * - Lee nombre y cargo de com.seq.sisas.utilidad.ConfiguracionSistema.
  */
 public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado.
@@ -44,10 +46,13 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
         this.asistencias = asistencias; // Guarda todos los movimientos (incluye ajustes).
         this.visibles = new ArrayList<>(); // Lista oficial para la hoja.
         for (Asistencia a : asistencias) { // Recorre todos los movimientos.
-            if (!a.getEstado().equals("AJUSTE")) { visibles.add(a); } // Solo entradas/salidas reales en la hoja oficial.
+            if (!a.getEstado().equals("AJUSTE")) {
+                visibles.add(a);
+            } // Solo entradas/salidas reales en la hoja oficial.
         } // Fin del filtrado discreto.
         this.logoSeq = cargar("/imagenes/Logo_Marca_Quintana_Roo.png"); // Carga logo SEQ embebido.
-        this.logoSep = cargar("/imagenes/Logo_Acronimo SEQ_Servicios.png"); // Carga logo SEP embebido. Logo_Marca_Quintana_Roo.png
+        this.logoSep = cargar("/imagenes/Logo_Acronimo SEQ_Servicios.png"); // Carga logo SEP embebido.
+                                                                            // Logo_Marca_Quintana_Roo.png
         this.firma = cargar("/imagenes/firma_directora.png"); // Carga firma embebida.
         setPreferredSize(new Dimension(ANCHO, ALTO)); // Tamaño fijo de hoja.
         setBackground(Color.WHITE); // Fondo blanco tipo papel.
@@ -56,7 +61,9 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
     // Lee una imagen embebida del sistema; devuelve null si no existe.
     private BufferedImage cargar(String ruta) { // Carga recurso de classpath.
         try (InputStream is = getClass().getResourceAsStream(ruta)) { // Abre el recurso.
-            if (is == null) { return null; } // Si no existe, devuelve null sin fallar.
+            if (is == null) {
+                return null;
+            } // Si no existe, devuelve null sin fallar.
             return ImageIO.read(is); // Decodifica la imagen.
         } catch (Exception ex) { // Ante cualquier error de lectura...
             return null; // ...devuelve null y la hoja se imprime sin esa imagen.
@@ -68,43 +75,58 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
     protected void paintComponent(Graphics g) { // Sobrescribe el dibujo del panel.
         super.paintComponent(g); // Dibuja el fondo blanco.
         Graphics2D g2 = (Graphics2D) g; // Lápiz avanzado.
-        g2.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON); // Texto suave.
+        g2.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING,
+                java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON); // Texto suave.
 
         // --- Encabezado con logos ---
         dibujarLogo(g2, logoSep, 30, 30, 45); // Logo SEP a la izquierda, más grande y sin deformar.
-        int anchoSeq = logoSeq == null ? 0 : logoSeq.getWidth() * 75 / logoSeq.getHeight(); // Ancho real del logo derecho.
-        dibujarLogo(g2, logoSeq, ANCHO - -10 - anchoSeq, 30, 45); // Logo SEQ a la derecha, más grande y sin deformar.
+        int anchoSeq = logoSeq == null ? 0 : logoSeq.getWidth() * 45 / logoSeq.getHeight(); // Ancho real del logo
+                                                                                            // derecho.
+        dibujarLogo(g2, logoSeq, ANCHO - 10 - anchoSeq, 30, 45); // Logo Quintana Roo a la derecha, un poco más a la
+                                                                 // derecha.
 
-        int xIni = 160; // Fin del logo izquierdo + margen.
-        int xFin = 481; // Inicio del logo derecho - margen.
         g2.setColor(Color.BLACK); // Tinta negra.
         g2.setFont(new Font("Arial", Font.BOLD, 12)); // Fuente del encabezado.
-        textoCentradoZona(g2, "DIRECCIÓN DE INSTITUCIONES", 45, xIni, xFin); // Línea 1, corta arriba.
-        textoCentradoZona(g2, "FORMADORAS DE DOCENTES ZONA NORTE", 63, xIni, xFin); // Línea 2, larga abajo.
+        textoCentrado(g2, "DIRECCIÓN DE INSTITUCIONES", 45); // Línea 1, corta arriba.
+        textoCentrado(g2, "FORMADORAS DE DOCENTES EN ZONA NORTE", 63); // Línea 2, larga abajo.
         g2.setFont(new Font("Arial", Font.PLAIN, 11)); // Fuente secundaria.
-        textoCentradoZona(g2, "Jefatura de Gestion y Vinculacion Zona Norte", 81, xIni, xFin); // Línea 3.
+        textoCentrado(g2, "Departamento de Gestión y Vinculación en Zona Norte", 81); // Línea 3.
         g2.setFont(new Font("Arial", Font.BOLD, 15)); // Fuente del título.
-        textoCentrado(g2, "REPORTE DE SERVICIO SOCIAL", 115); // Título del documento.
+        textoCentrado(g2, "REPORTE DE ASISTENCIA DE SERVICIO SOCIAL", 108); // Título línea 1.
+        textoCentrado(g2, "PRÁCTICAS PROFESIONALES", 126); // Título línea 2.
 
         // --- Datos del alumno ---
         g2.setFont(new Font("Arial", Font.PLAIN, 11)); // Fuente de datos.
-        int y = 135; // Cursor vertical inicial de datos.
-        g2.drawString("Nombre: " + estudiante.getNombreCompleto(), 40, y); y += 20; // Nombre.
+        int y = 150; // Cursor vertical inicial de datos.
+        g2.drawString("Nombre: " + estudiante.getNombreCompleto(), 40, y);
+        y += 20; // Nombre.
         g2.drawString("CURP: " + estudiante.getCurp(), 40, y); // CURP a la izquierda.
-        g2.drawString("Folio: " + estudiante.getId(), 420, y); y += 20; // Folio a la derecha.
-        g2.drawString("Escuela: " + estudiante.getEscuela(), 40, y); y += 20; // Escuela.
-        g2.drawString("Nivel: " + (estudiante.getNivel() == null ? "" : estudiante.getNivel()), 40, y); // Nivel a la izquierda.
-        g2.drawString("Tipo: " + (estudiante.getTipoServicio() == null ? "" : estudiante.getTipoServicio()), 420, y); y += 20; // Tipo a la derecha.
-        g2.drawString("Matrícula: " + (estudiante.getMatricula() == null ? "" : estudiante.getMatricula()), 40, y); // Matrícula a la izquierda.
-        g2.drawString("Especialidad: " + (estudiante.getEspecialidad() == null ? "" : estudiante.getEspecialidad()), 420, y); y += 20; // Especialidad a la derecha.
+        g2.drawString("Folio: " + estudiante.getId(), 420, y);
+        y += 20; // Folio a la derecha.
+        g2.drawString("Escuela: " + estudiante.getEscuela(), 40, y);
+        y += 20; // Escuela.
+        g2.drawString("Nivel: " + (estudiante.getNivel() == null ? "" : estudiante.getNivel()), 40, y); // Nivel a la
+                                                                                                        // izquierda.
+        g2.drawString("Tipo: " + (estudiante.getTipoServicio() == null ? "" : estudiante.getTipoServicio()), 420, y);
+        y += 20; // Tipo a la derecha.
+        g2.drawString("Matrícula: " + (estudiante.getMatricula() == null ? "" : estudiante.getMatricula()), 40, y); // Matrícula
+                                                                                                                    // a
+                                                                                                                    // la
+                                                                                                                    // izquierda.
+        g2.drawString("Especialidad: " + (estudiante.getEspecialidad() == null ? "" : estudiante.getEspecialidad()),
+                420, y);
+        y += 20; // Especialidad a la derecha.
         g2.drawString("Fecha de ingreso: " + estudiante.getFechaIngreso(), 40, y); // Fecha ingreso.
-        g2.drawString("Fecha fin: " + (estudiante.getFechaFin() == null ? "" : estudiante.getFechaFin()), 420, y); y += 20; // Fecha fin a la derecha.
-        g2.drawString("Estado: " + estudiante.getEstado(), 40, y); y += 20; // Estado.
+        g2.drawString("Fecha fin: " + (estudiante.getFechaFin() == null ? "" : estudiante.getFechaFin()), 420, y);
+        y += 20; // Fecha fin a la derecha.
+        g2.drawString("Estado: " + estudiante.getEstado(), 40, y);
+        y += 20; // Estado.
         g2.drawString("Horas requeridas: " + estudiante.getHorasRequeridas() + "h", 40, y); // Horas meta.
-        g2.drawString("Horas acumuladas: " + FormatoHoras.horasMinutos(estudiante.getHorasAcumuladas()), 420, y); y += 25; // Acumulado humano (incluye ajustes, sin mostrarlos).
+        g2.drawString("Horas acumuladas: " + FormatoHoras.horasMinutos(estudiante.getHorasAcumuladas()), 420, y);
+        y += 25; // Acumulado humano (incluye ajustes, sin mostrarlos).
 
         // --- Tabla de movimientos oficiales (sin ajustes) ---
-        int[] xs = {40, 115, 235, 355, 420}; // Posiciones X de las columnas.
+        int[] xs = { 40, 115, 235, 355, 420 }; // Posiciones X de las columnas.
         g2.setFont(new Font("Arial", Font.BOLD, 10)); // Fuente de encabezados de tabla.
         g2.drawString("Fecha", xs[0], y); // Encabezado Fecha.
         g2.drawString("Entrada", xs[1], y); // Encabezado Entrada.
@@ -112,7 +134,8 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
         g2.drawString("Min", xs[3], y); // Encabezado Minutos.
         g2.drawString("Estado", xs[4], y); // Encabezado Estado.
         y += 5; // Pequeño respiro.
-        g2.drawLine(40, y, ANCHO - 40, y); y += 15; // Línea bajo encabezados.
+        g2.drawLine(40, y, ANCHO - 40, y);
+        y += 15; // Línea bajo encabezados.
 
         g2.setFont(new Font("Arial", Font.PLAIN, 9)); // Fuente compacta de filas.
         int filas = Math.min(visibles.size(), MAX_FILAS); // Limita filas visibles al espacio de la hoja.
@@ -120,34 +143,55 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
             Asistencia a = visibles.get(i); // Movimiento oficial actual.
             g2.drawString(a.getFecha(), xs[0], y); // Día.
             g2.drawString(horaCorta(a.getHoraEntrada()), xs[1], y); // Solo la hora de entrada.
-            g2.drawString(a.getHoraSalida() == null ? "EN CURSO" : horaCorta(a.getHoraSalida()), xs[2], y); // Hora de salida o aviso.
+            g2.drawString(a.getHoraSalida() == null ? "EN CURSO" : horaCorta(a.getHoraSalida()), xs[2], y); // Hora de
+                                                                                                            // salida o
+                                                                                                            // aviso.
             g2.drawString(String.valueOf(a.getMinutos()), xs[3], y); // Minutos de la sesión.
-            g2.drawString(a.getEstado(), xs[4], y); // Estado del movimiento.
+            g2.drawString("CERRADA".equals(a.getEstado()) ? "COMPLETADA" : a.getEstado(), xs[4], y); // Estado del
+                                                                                                     // movimiento.
             y += 16; // Avanza a la siguiente fila.
         } // Fin del recorrido de filas oficiales.
-        if (visibles.size() > MAX_FILAS) { g2.drawString("* Movimientos restantes no caben en esta hoja.", 40, y); y += 16; } // Nota si hay más movimientos oficiales.
+        if (visibles.size() > MAX_FILAS) {
+            g2.drawString("* Movimientos restantes no caben en esta hoja.", 40, y);
+            y += 16;
+        } // Nota si hay más movimientos oficiales.
 
-        // --- Total del periodo: se calcula con TODOS los movimientos (ajustes absorbidos) ---
+        // --- Total del periodo: se calcula con TODOS los movimientos (ajustes
+        // absorbidos) ---
         int totalMin = 0; // Acumulador de minutos reales.
-        for (Asistencia a : asistencias) { totalMin += a.getMinutos(); } // Suma incluyendo ajustes: dobles y descuentos quedan discretos.
+        for (Asistencia a : asistencias) {
+            totalMin += a.getMinutos();
+        } // Suma incluyendo ajustes: dobles y descuentos quedan discretos.
         g2.setFont(new Font("Arial", Font.BOLD, 11)); // Fuente de total.
-        g2.drawString("TOTAL DEL PERIODO: " + totalMin + " min (" + FormatoHoras.horasMinutos(totalMin / 60.0) + ")", 40, y + 10); // Total humano oficial.
+        g2.drawString("TOTAL DEL PERIODO: " + totalMin + " min (" + FormatoHoras.horasMinutos(totalMin / 60.0) + ")",
+                40, y + 10); // Total humano oficial.
         g2.setFont(new Font("Arial", Font.PLAIN, 8)); // Fuente pequeña de nota al pie.
-        g2.drawString("* Los ajustes se absorben en el total de horas.", 40, y + 26); // Remite al cotejo interno sin exhibir ajustes.
+        g2.drawString("* Los ajustes se absorben en el total de horas.", 40, y + 26); // Remite al cotejo interno sin
+                                                                                      // exhibir ajustes.
 
-        // --- Bloque de firma de la directora ---
-        int centroX = ANCHO / 2; // Centro horizontal de la hoja.
-        if (firma != null) { g2.drawImage(firma, centroX - 110, ALTO - 165, 220, 80, this); } // Firma escaneada sobre la línea.
-        g2.drawLine(centroX - 120, ALTO - 78, centroX + 120, ALTO - 78); // Línea de firma.
+        // --- Bloques de firmas: Autoriza a la izquierda, directora a la derecha ---
+        int centroIzq = 180; // Centro del bloque Autoriza.
+        int centroDer = 520; // Centro del bloque de la directora.
+        g2.drawLine(centroIzq - 120, ALTO - 78, centroIzq + 120, ALTO - 78); // Línea de Autoriza.
+        g2.setFont(new Font("Arial", Font.PLAIN, 10)); // Fuente de la etiqueta.
+        textoCentradoEn(g2, "Autoriza", ALTO - 62, centroIzq); // Etiqueta bajo la línea.
+        if (firma != null) {
+            g2.drawImage(firma, centroDer - 110, ALTO - 165, 220, 80, this);
+        } // Firma escaneada sobre la línea.
+        g2.drawLine(centroDer - 120, ALTO - 78, centroDer + 120, ALTO - 78); // Línea de firma.
         g2.setFont(new Font("Arial", Font.BOLD, 11)); // Fuente del nombre.
-        textoCentrado(g2, ConfiguracionSistema.obtenerNombreDirectora(), ALTO - 62); // Nombre leído de configuración.
+        textoCentradoEn(g2, ConfiguracionSistema.obtenerNombreDirectora(), ALTO - 62, centroDer); // Nombre leído de
+                                                                                                  // configuración.
         g2.setFont(new Font("Arial", Font.PLAIN, 10)); // Fuente del cargo.
-        textoCentrado(g2, ConfiguracionSistema.obtenerCargoDirectora(), ALTO - 47); // Cargo leído de configuración.
+        textoCentradoEn(g2, ConfiguracionSistema.obtenerCargoDirectora(), ALTO - 47, centroDer); // Cargo leído de
+                                                                                                 // configuración.
     } // Fin de paintComponent.
 
     // Devuelve solo la parte de hora (HH:mm:ss) de un timestamp completo.
     private String horaCorta(String timestamp) { // Recibe timestamp completo.
-        if (timestamp != null && timestamp.length() > 10) { return timestamp.substring(11); } // Corta la fecha y deja la hora.
+        if (timestamp != null && timestamp.length() > 10) {
+            return timestamp.substring(11);
+        } // Corta la fecha y deja la hora.
         return timestamp; // Si es corto, lo devuelve igual.
     } // Fin de horaCorta.
 
@@ -164,9 +208,17 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
         g2.drawString(s, x, y); // Dibuja centrado.
     } // Fin de textoCentrado.
 
+    // Dibuja un texto centrado en un punto X dado.
+    private void textoCentradoEn(Graphics2D g2, String s, int y, int centroX) { // Centra en el punto.
+        int x = centroX - g2.getFontMetrics().stringWidth(s) / 2; // Calcula X de centrado.
+        g2.drawString(s, x, y); // Dibuja centrado.
+    } // Fin de textoCentradoEn.
+
     // Dibuja un logo conservando su proporción, ajustado a una altura dada.
     private void dibujarLogo(Graphics2D g2, BufferedImage img, int x, int y, int alto) { // Logo sin deformar.
-        if (img == null) { return; } // Sin imagen, no dibuja nada.
+        if (img == null) {
+            return;
+        } // Sin imagen, no dibuja nada.
         int ancho = img.getWidth() * alto / img.getHeight(); // Ancho proporcional a la altura.
         g2.drawImage(img, x, y, ancho, alto, this); // Dibuja con su proporción real.
     } // Fin de dibujarLogo.
