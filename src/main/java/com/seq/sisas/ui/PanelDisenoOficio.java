@@ -46,6 +46,7 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
     private String modo; // NADA, MOVER o TAMANIO.
     private int difX; // Distancia del clic a la izquierda del bloque.
     private int difY; // Distancia del clic arriba del bloque.
+    private Runnable alCambiarSeleccion; // Aviso al cambiar la selección.
 
     public PanelDisenoOficio() { // Constructor.
         setPreferredSize(new Dimension(ANCHO, ALTO)); // Tamaño de la hoja.
@@ -64,6 +65,7 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
                 else if (enManija(seleccionado, e.getX(), e.getY())) { modo = "TAMANIO"; } // Clic en la manija.
                 else { modo = "MOVER"; difX = e.getX() - seleccionado.getX(); difY = e.getY() - seleccionado.getY(); } // Clic en el bloque.
                 repaint(); // Redibuja la selección.
+                avisarSeleccion(); // Avisa a la ventana.
             } // Fin de mousePressed.
 
             @Override
@@ -101,6 +103,37 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
         return seleccionado; // Bloque actual.
     } // Fin de getSeleccionado.
 
+    // Registra el aviso que se llama al cambiar la selección (la ventana actualiza sus controles).
+    public void setAlCambiarSeleccion(Runnable aviso) { // Aviso.
+        this.alCambiarSeleccion = aviso; // Guarda el aviso.
+    } // Fin de setAlCambiarSeleccion.
+
+    // Llama al aviso de selección, si hay uno registrado.
+    private void avisarSeleccion() { // Aviso.
+        if (alCambiarSeleccion != null) { alCambiarSeleccion.run(); } // Llama al aviso.
+    } // Fin de avisarSeleccion.
+
+    // Cambia la alineación del texto seleccionado (solo TEXTO).
+    public void setAlineacionSeleccionada(String alineacion) { // Alineación nueva.
+        if (seleccionado == null || !"TEXTO".equals(seleccionado.getTipo())) { return; } // No es texto.
+        seleccionado.setAlineacion(alineacion); // Aplica.
+        repaint(); // Redibuja.
+    } // Fin de setAlineacionSeleccionada.
+
+    // Cambia el tamaño de letra del texto seleccionado (solo TEXTO).
+    public void setTamanoSeleccionado(int tamano) { // Tamaño nuevo.
+        if (seleccionado == null || !"TEXTO".equals(seleccionado.getTipo())) { return; } // No es texto.
+        seleccionado.setTamano(tamano); // Aplica.
+        repaint(); // Redibuja.
+    } // Fin de setTamanoSeleccionado.
+
+    // Cambia la negrita del texto seleccionado (solo TEXTO).
+    public void setNegritaSeleccionada(boolean negrita) { // Negrita nueva.
+        if (seleccionado == null || !"TEXTO".equals(seleccionado.getTipo())) { return; } // No es texto.
+        seleccionado.setNegrita(negrita); // Aplica.
+        repaint(); // Redibuja.
+    } // Fin de setNegritaSeleccionada.
+
     // Guarda el diseño actual en disco.
     public void guardarDiseno() throws Exception { // Lanza Exception si falla I/O.
         DisenoOficioArchivo.guardar(elementos); // Escribe el archivo.
@@ -123,6 +156,7 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
         elementos.add(el); // Agrega el bloque.
         seleccionado = el; // Lo deja seleccionado.
         repaint(); // Redibuja.
+        avisarSeleccion(); // Avisa a la ventana.
     } // Fin de agregarImagen.
 
     // Gira 90 grados el bloque seleccionado (solo imágenes).
@@ -138,6 +172,7 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
         elementos.remove(seleccionado); // Quita el bloque.
         seleccionado = null; // Nada seleccionado.
         repaint(); // Redibuja.
+        avisarSeleccion(); // Avisa a la ventana.
     } // Fin de eliminarSeleccionado.
 
     // Cambia el membrete de fondo (lo copia a datos/oficio_membrete.png).

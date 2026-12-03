@@ -1,17 +1,20 @@
 package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
+import com.seq.sisas.modelo.ElementoOficio; // Bloque del diseño.
 import java.awt.BorderLayout; // Diseño principal.
 import java.awt.FlowLayout; // Fila de botones.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
 import java.io.File; // Archivo de imagen.
 import javax.swing.JButton; // Botón.
+import javax.swing.JComboBox; // Lista desplegable.
 import javax.swing.JFileChooser; // Selector de archivos.
 import javax.swing.JFrame; // Ventana.
 import javax.swing.JLabel; // Etiqueta.
 import javax.swing.JOptionPane; // Diálogos.
 import javax.swing.JPanel; // Contenedor.
 import javax.swing.JScrollPane; // Desplazamiento.
+import javax.swing.JToggleButton; // Botón de encendido/apagado.
 import javax.swing.filechooser.FileNameExtensionFilter; // Filtro de imágenes.
 
 /**
@@ -23,6 +26,9 @@ import javax.swing.filechooser.FileNameExtensionFilter; // Filtro de imágenes.
 public class VentanaDisenoOficio extends JFrame { // Hereda de JFrame.
 
     private PanelDisenoOficio panel; // Lienzo del oficio.
+    private JComboBox<String> cmbAlineacion; // Alineación del texto.
+    private JComboBox<String> cmbTamano; // Tamaño de letra.
+    private JToggleButton btnNegrita; // Negrita (N).
 
     // Constructor: arma la ventana con la barra y el lienzo.
     public VentanaDisenoOficio() { // Sin parámetros.
@@ -44,10 +50,25 @@ public class VentanaDisenoOficio extends JFrame { // Hereda de JFrame.
         barra.add(btnMembrete); // Agrega membrete.
         barra.add(btnGuardar); // Agrega guardar.
 
+        barra.add(new JLabel("Texto:")); // Etiqueta de texto.
+        cmbAlineacion = new JComboBox<>(new String[]{"IZQUIERDA", "CENTRO", "DERECHA", "JUSTIFICADO"}); // Alineaciones.
+        cmbTamano = new JComboBox<>(new String[]{"8", "10", "12", "14", "16", "18", "20", "24", "28", "32"}); // Tamaños.
+        btnNegrita = new JToggleButton("N"); // Botón negrita.
+        btnNegrita.setToolTipText("Negrita"); // Ayuda del botón.
+        barra.add(cmbAlineacion); // Agrega alineación.
+        barra.add(cmbTamano); // Agrega tamaño.
+        barra.add(btnNegrita); // Agrega negrita.
+
         JLabel lblAyuda = new JLabel("Clic: seleccionar. Arrastrar: mover. Esquina inferior derecha: tamaño. Doble clic en un texto: editarlo."); // Ayuda.
         add(barra, BorderLayout.NORTH); // Barra arriba.
         add(new JScrollPane(panel), BorderLayout.CENTER); // Lienzo con desplazamiento.
         add(lblAyuda, BorderLayout.SOUTH); // Ayuda abajo.
+
+        panel.setAlCambiarSeleccion(new Runnable() { // Aviso de selección.
+            @Override
+            public void run() { actualizarControlesTexto(); } // Actualiza los controles.
+        }); // Fin del aviso.
+        actualizarControlesTexto(); // Estado inicial (nada seleccionado).
 
         btnAgregar.addActionListener(new ActionListener() { // Escucha clic en agregar.
             @Override
@@ -92,7 +113,45 @@ public class VentanaDisenoOficio extends JFrame { // Hereda de JFrame.
                 catch (Exception ex) { JOptionPane.showMessageDialog(VentanaDisenoOficio.this, "No se pudo guardar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); } // Muestra error.
             } // Fin de actionPerformed.
         }); // Fin del listener.
+
+        cmbAlineacion.addActionListener(new ActionListener() { // Escucha cambio de alineación.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al cambiar...
+                panel.setAlineacionSeleccionada((String) cmbAlineacion.getSelectedItem()); // Aplica al texto.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        cmbTamano.addActionListener(new ActionListener() { // Escucha cambio de tamaño.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al cambiar...
+                try { panel.setTamanoSeleccionado(Integer.parseInt((String) cmbTamano.getSelectedItem())); } // Aplica al texto.
+                catch (Exception ex) { // Valor roto...
+                    // ...se ignora.
+                } // Fin del catch.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        btnNegrita.addActionListener(new ActionListener() { // Escucha clic en negrita.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                panel.setNegritaSeleccionada(btnNegrita.isSelected()); // Aplica al texto.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
     } // Fin del constructor.
+
+    // Actualiza los controles de texto según el bloque seleccionado.
+    private void actualizarControlesTexto() { // Sincroniza.
+        ElementoOficio el = panel.getSeleccionado(); // Bloque actual.
+        boolean esTexto = el != null && "TEXTO".equals(el.getTipo()); // Si es texto.
+        cmbAlineacion.setEnabled(esTexto); // Activa si es texto.
+        cmbTamano.setEnabled(esTexto); // Activa si es texto.
+        btnNegrita.setEnabled(esTexto); // Activa si es texto.
+        if (esTexto) { // Si es texto...
+            cmbAlineacion.setSelectedItem(el.getAlineacion()); // Muestra su alineación.
+            cmbTamano.setSelectedItem(String.valueOf(el.getTamano())); // Muestra su tamaño.
+            btnNegrita.setSelected(el.isNegrita()); // Muestra su negrita.
+        } // Fin de si es texto.
+    } // Fin de actualizarControlesTexto.
 
     // Pide un PNG o JPG con el selector de archivos (null si cancela).
     private File elegirImagen() { // Selector.
