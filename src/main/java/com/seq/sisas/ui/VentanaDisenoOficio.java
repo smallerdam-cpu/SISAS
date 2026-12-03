@@ -1,8 +1,18 @@
 package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
 import java.awt.BorderLayout; // Diseño principal.
+import java.awt.FlowLayout; // Fila de botones.
+import java.awt.event.ActionEvent; // Evento de clic.
+import java.awt.event.ActionListener; // Escuchador de clics.
+import java.io.File; // Archivo de imagen.
+import javax.swing.JButton; // Botón.
+import javax.swing.JFileChooser; // Selector de archivos.
 import javax.swing.JFrame; // Ventana.
+import javax.swing.JLabel; // Etiqueta.
+import javax.swing.JOptionPane; // Diálogos.
+import javax.swing.JPanel; // Contenedor.
 import javax.swing.JScrollPane; // Desplazamiento.
+import javax.swing.filechooser.FileNameExtensionFilter; // Filtro de imágenes.
 
 /**
  * VentanaDisenoOficio: ventana del diseñador del oficio de aceptación.
@@ -12,12 +22,82 @@ import javax.swing.JScrollPane; // Desplazamiento.
  */
 public class VentanaDisenoOficio extends JFrame { // Hereda de JFrame.
 
-    // Constructor: arma la ventana con el lienzo.
+    private PanelDisenoOficio panel; // Lienzo del oficio.
+
+    // Constructor: arma la ventana con la barra y el lienzo.
     public VentanaDisenoOficio() { // Sin parámetros.
         setTitle("SISAS - Diseñar Oficio de Aceptación"); // Título.
         setSize(780, 1000); // Tamaño de la ventana.
         setLocationRelativeTo(null); // Centra en pantalla.
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Cierra solo esta ventana.
-        add(new JScrollPane(new PanelDisenoOficio()), BorderLayout.CENTER); // Lienzo con desplazamiento.
+        panel = new PanelDisenoOficio(); // Crea el lienzo.
+
+        JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT)); // Fila de botones.
+        JButton btnAgregar = new JButton("Agregar imagen"); // Botón agregar.
+        JButton btnRotar = new JButton("Rotar"); // Botón rotar.
+        JButton btnEliminar = new JButton("Eliminar"); // Botón eliminar.
+        JButton btnMembrete = new JButton("Cambiar membrete"); // Botón membrete.
+        JButton btnGuardar = new JButton("Guardar diseño"); // Botón guardar.
+        barra.add(btnAgregar); // Agrega agregar.
+        barra.add(btnRotar); // Agrega rotar.
+        barra.add(btnEliminar); // Agrega eliminar.
+        barra.add(btnMembrete); // Agrega membrete.
+        barra.add(btnGuardar); // Agrega guardar.
+
+        JLabel lblAyuda = new JLabel("Clic: seleccionar. Arrastrar: mover. Esquina inferior derecha: tamaño. Doble clic en un texto: editarlo."); // Ayuda.
+        add(barra, BorderLayout.NORTH); // Barra arriba.
+        add(new JScrollPane(panel), BorderLayout.CENTER); // Lienzo con desplazamiento.
+        add(lblAyuda, BorderLayout.SOUTH); // Ayuda abajo.
+
+        btnAgregar.addActionListener(new ActionListener() { // Escucha clic en agregar.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                File f = elegirImagen(); // Pide el PNG.
+                if (f == null) { return; } // Canceló.
+                try { panel.agregarImagen(f); } // Agrega la imagen.
+                catch (Exception ex) { JOptionPane.showMessageDialog(VentanaDisenoOficio.this, "No se pudo agregar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); } // Muestra error.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        btnRotar.addActionListener(new ActionListener() { // Escucha clic en rotar.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                if (panel.getSeleccionado() == null) { JOptionPane.showMessageDialog(VentanaDisenoOficio.this, "Seleccione primero una imagen.", "Aviso", JOptionPane.WARNING_MESSAGE); return; } // Sin selección.
+                panel.rotarSeleccionado(); // Gira 90 grados.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        btnEliminar.addActionListener(new ActionListener() { // Escucha clic en eliminar.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                if (panel.getSeleccionado() == null) { JOptionPane.showMessageDialog(VentanaDisenoOficio.this, "Seleccione primero un elemento.", "Aviso", JOptionPane.WARNING_MESSAGE); return; } // Sin selección.
+                panel.eliminarSeleccionado(); // Borra el bloque.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        btnMembrete.addActionListener(new ActionListener() { // Escucha clic en membrete.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                File f = elegirImagen(); // Pide el PNG.
+                if (f == null) { return; } // Canceló.
+                try { panel.cambiarMembrete(f); JOptionPane.showMessageDialog(VentanaDisenoOficio.this, "Membrete cambiado. Se usará en los próximos oficios.", "Éxito", JOptionPane.INFORMATION_MESSAGE); } // Cambia el fondo.
+                catch (Exception ex) { JOptionPane.showMessageDialog(VentanaDisenoOficio.this, "No se pudo cambiar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); } // Muestra error.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        btnGuardar.addActionListener(new ActionListener() { // Escucha clic en guardar.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                try { panel.guardarDiseno(); JOptionPane.showMessageDialog(VentanaDisenoOficio.this, "Diseño guardado.", "Éxito", JOptionPane.INFORMATION_MESSAGE); } // Guarda el diseño.
+                catch (Exception ex) { JOptionPane.showMessageDialog(VentanaDisenoOficio.this, "No se pudo guardar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); } // Muestra error.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
     } // Fin del constructor.
+
+    // Pide un PNG o JPG con el selector de archivos (null si cancela).
+    private File elegirImagen() { // Selector.
+        JFileChooser ch = new JFileChooser(); // Selector.
+        ch.setFileFilter(new FileNameExtensionFilter("Imágenes PNG/JPG", "png", "jpg", "jpeg")); // Solo imágenes.
+        return ch.showOpenDialog(this) == JFileChooser.APPROVE_OPTION ? ch.getSelectedFile() : null; // Archivo o null.
+    } // Fin de elegirImagen.
 } // Fin de la clase VentanaDisenoOficio.

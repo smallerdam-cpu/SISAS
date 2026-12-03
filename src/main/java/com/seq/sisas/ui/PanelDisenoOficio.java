@@ -1,59 +1,191 @@
 package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
 import com.seq.sisas.modelo.ElementoOficio; // Bloque del diseño.
+import com.seq.sisas.utilidad.DisenoOficioArchivo; // Guarda y carga el diseño.
 import com.seq.sisas.utilidad.FuentesOficio; // Fuente Montserrat.
+import java.awt.BasicStroke; // Trazo punteado de selección.
 import java.awt.Color; // Colores.
 import java.awt.Dimension; // Medida fija de la hoja.
 import java.awt.Font; // Fuente de texto.
 import java.awt.FontMetrics; // Medidas del texto.
 import java.awt.Graphics; // Dibujo base.
 import java.awt.Graphics2D; // Dibujo con giro.
+import java.awt.event.MouseAdapter; // Escucha del ratón.
+import java.awt.event.MouseEvent; // Evento del ratón.
 import java.awt.geom.AffineTransform; // Transformación de giro.
 import java.awt.image.BufferedImage; // Imagen en memoria.
 import java.io.File; // Archivo de imagen.
 import java.io.IOException; // Error de lectura.
 import java.io.InputStream; // Lectura del recurso.
+import java.nio.file.Files; // Copia de archivos.
+import java.nio.file.StandardCopyOption; // Reemplazo al copiar.
 import java.util.ArrayList; // Lista de elementos.
 import java.util.List; // Lista.
 import javax.imageio.ImageIO; // Carga de PNG.
+import javax.swing.JOptionPane; // Diálogos.
 import javax.swing.JPanel; // Panel base.
+import javax.swing.JScrollPane; // Desplazamiento del editor de texto.
+import javax.swing.JTextArea; // Editor de texto.
 
 /**
  * PanelDisenoOficio: lienzo del oficio de aceptación (hoja carta 700x960).
  * CONEXIONES:
  * - Dibuja los elementos de com.seq.sisas.modelo.ElementoOficio.
  * - Es mostrado por com.seq.sisas.ui.VentanaDisenoOficio.
+ * - Guarda el diseño con com.seq.sisas.utilidad.DisenoOficioArchivo.
  */
 public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
 
     private static final int ANCHO = 700; // Ancho de la hoja.
     private static final int ALTO = 960; // Alto de la hoja.
+    private static final int TAM_MANIJA = 12; // Tamaño de la manija de tamaño.
 
     private List<ElementoOficio> elementos; // Bloques del diseño.
     private BufferedImage membrete; // Imagen de fondo (membrete).
+    private ElementoOficio seleccionado; // Bloque seleccionado (null si ninguno).
+    private String modo; // NADA, MOVER o TAMANIO.
+    private int difX; // Distancia del clic a la izquierda del bloque.
+    private int difY; // Distancia del clic arriba del bloque.
 
     public PanelDisenoOficio() { // Constructor.
         setPreferredSize(new Dimension(ANCHO, ALTO)); // Tamaño de la hoja.
         setBackground(Color.WHITE); // Fondo blanco.
-        this.elementos = crearDisenoBase(); // Diseño inicial de la plantilla.
+        List<ElementoOficio> guardado = DisenoOficioArchivo.cargar(); // Diseño guardado.
+        this.elementos = (guardado == null || guardado.isEmpty()) ? crearDisenoBase() : guardado; // Guardado o base.
         this.membrete = cargarMembrete(); // Carga el PNG del membrete.
+        this.seleccionado = null; // Nada seleccionado.
+        this.modo = "NADA"; // Sin acción.
+
+        addMouseListener(new MouseAdapter() { // Escucha clics.
+            @Override
+            public void mousePressed(MouseEvent e) { // Al presionar...
+                seleccionado = buscarEn(e.getX(), e.getY()); // Bloque bajo el clic.
+                if (seleccionado == null) { modo = "NADA"; } // Clic en vacío.
+                else if (enManija(seleccionado, e.getX(), e.getY())) { modo = "TAMANIO"; } // Clic en la manija.
+                else { modo = "MOVER"; difX = e.getX() - seleccionado.getX(); difY = e.getY() - seleccionado.getY(); } // Clic en el bloque.
+                repaint(); // Redibuja la selección.
+            } // Fin de mousePressed.
+
+            @Override
+            public void mouseClicked(MouseEvent e) { // Al hacer doble clic...
+                if (e.getClickCount() == 2) { // Doble clic.
+                    ElementoOficio el = buscarEn(e.getX(), e.getY()); // Bloque bajo el clic.
+                    if (el != null && "TEXTO".equals(el.getTipo())) { editarTexto(el); } // Edita el texto.
+                } // Fin de doble clic.
+            } // Fin de mouseClicked.
+        }); // Fin del listener de clics.
+
+        addMouseMotionListener(new MouseAdapter() { // Escucha arrastres.
+            @Override
+            public void mouseDragged(MouseEvent e) { // Al arrastrar...
+                if (seleccionado == null) { return; } // Nada seleccionado.
+                if ("MOVER".equals(modo)) { // Mover...
+                    seleccionado.setX(e.getX() - difX); // Nueva izquierda.
+                    seleccionado.setY(e.getY() - difY); // Nueva arriba.
+                } else if ("TAMANIO".equals(modo)) { // Cambiar tamaño...
+                    seleccionado.setAncho(Math.max(20, e.getX() - seleccionado.getX())); // Nuevo ancho.
+                    seleccionado.setAlto(Math.max(20, e.getY() - seleccionado.getY())); // Nuevo alto.
+                } // Fin del modo.
+                repaint(); // Redibuja mientras se arrastra.
+            } // Fin de mouseDragged.
+        }); // Fin del listener de arrastres.
     } // Fin del constructor.
 
-    // Devuelve los elementos (el editor los mueve en el PASO 48).
+    // Devuelve los elementos (el editor los mueve).
     public List<ElementoOficio> getElementos() { // Lectura.
         return elementos; // Lista actual.
     } // Fin de getElementos.
 
-    // Carga el membrete desde los recursos; si falta, devuelve null.
+    // Devuelve el bloque seleccionado (null si ninguno).
+    public ElementoOficio getSeleccionado() { // Lectura.
+        return seleccionado; // Bloque actual.
+    } // Fin de getSeleccionado.
+
+    // Guarda el diseño actual en disco.
+    public void guardarDiseno() throws Exception { // Lanza Exception si falla I/O.
+        DisenoOficioArchivo.guardar(elementos); // Escribe el archivo.
+    } // Fin de guardarDiseno.
+
+    // Agrega una imagen al diseño (la copia a datos/oficio/).
+    public void agregarImagen(File origen) throws Exception { // Lanza Exception si falla I/O.
+        File carpeta = new File("datos/oficio"); // Carpeta de imágenes del oficio.
+        if (!carpeta.exists()) { carpeta.mkdirs(); } // La crea si no existe.
+        String nombre = System.currentTimeMillis() + "_" + origen.getName(); // Nombre único.
+        File destino = new File(carpeta, nombre); // Archivo destino.
+        Files.copy(origen.toPath(), destino.toPath(), StandardCopyOption.REPLACE_EXISTING); // Copia el PNG.
+        ElementoOficio el = new ElementoOficio(); // Bloque vacío.
+        el.setTipo("IMAGEN"); // Es imagen.
+        el.setRutaImagen("datos/oficio/" + nombre); // Ruta guardada.
+        el.setX(250); // Posición inicial.
+        el.setY(400); // Posición inicial.
+        el.setAncho(200); // Ancho inicial.
+        el.setAlto(150); // Alto inicial.
+        elementos.add(el); // Agrega el bloque.
+        seleccionado = el; // Lo deja seleccionado.
+        repaint(); // Redibuja.
+    } // Fin de agregarImagen.
+
+    // Gira 90 grados el bloque seleccionado (solo imágenes).
+    public void rotarSeleccionado() { // Giro.
+        if (seleccionado == null || !"IMAGEN".equals(seleccionado.getTipo())) { return; } // Nada que girar.
+        seleccionado.setRotacion((seleccionado.getRotacion() + 90) % 360); // Suma 90 grados.
+        repaint(); // Redibuja.
+    } // Fin de rotarSeleccionado.
+
+    // Elimina el bloque seleccionado.
+    public void eliminarSeleccionado() { // Borrado.
+        if (seleccionado == null) { return; } // Nada que borrar.
+        elementos.remove(seleccionado); // Quita el bloque.
+        seleccionado = null; // Nada seleccionado.
+        repaint(); // Redibuja.
+    } // Fin de eliminarSeleccionado.
+
+    // Cambia el membrete de fondo (lo copia a datos/oficio_membrete.png).
+    public void cambiarMembrete(File origen) throws Exception { // Lanza Exception si falla I/O.
+        File carpeta = new File("datos"); // Carpeta datos.
+        if (!carpeta.exists()) { carpeta.mkdirs(); } // La crea si no existe.
+        Files.copy(origen.toPath(), new File("datos/oficio_membrete.png").toPath(), StandardCopyOption.REPLACE_EXISTING); // Copia el PNG.
+        this.membrete = cargarMembrete(); // Recarga el fondo.
+        repaint(); // Redibuja.
+    } // Fin de cambiarMembrete.
+
+    // Edita el texto de un bloque con un diálogo de varias líneas.
+    private void editarTexto(ElementoOficio el) { // Editor.
+        JTextArea area = new JTextArea(el.getTexto(), 8, 40); // Área con el texto actual.
+        area.setLineWrap(true); // Salto de línea automático.
+        area.setWrapStyleWord(true); // Corta por palabras.
+        int ok = JOptionPane.showConfirmDialog(this, new JScrollPane(area), "Editar texto", JOptionPane.OK_CANCEL_OPTION); // Diálogo.
+        if (ok == JOptionPane.OK_OPTION) { el.setTexto(area.getText()); repaint(); } // Guarda el texto nuevo.
+    } // Fin de editarTexto.
+
+    // Busca el bloque de más arriba bajo un punto (null si no hay ninguno).
+    private ElementoOficio buscarEn(int x, int y) { // Búsqueda.
+        for (int i = elementos.size() - 1; i >= 0; i--) { // Del último al primero.
+            ElementoOficio el = elementos.get(i); // Bloque actual.
+            if (x >= el.getX() && x <= el.getX() + el.getAncho() && y >= el.getY() && y <= el.getY() + el.getAlto()) { return el; } // Dentro.
+        } // Fin del recorrido.
+        return null; // Ninguno.
+    } // Fin de buscarEn.
+
+    // Dice si un punto cae en la manija de tamaño del bloque.
+    private boolean enManija(ElementoOficio el, int x, int y) { // Manija.
+        int mx = el.getX() + el.getAncho() - TAM_MANIJA; // Esquina izquierda de la manija.
+        int my = el.getY() + el.getAlto() - TAM_MANIJA; // Esquina superior de la manija.
+        return x >= mx && x <= mx + TAM_MANIJA && y >= my && y <= my + TAM_MANIJA; // Dentro de la manija.
+    } // Fin de enManija.
+
+    // Carga el membrete: primero el personalizado en datos/, si no el del programa.
     private BufferedImage cargarMembrete() { // Lectura del PNG.
         try { // Intenta cargar.
+            File personalizado = new File("datos/oficio_membrete.png"); // Membrete cambiado por el usuario.
+            if (personalizado.exists()) { return ImageIO.read(personalizado); } // Usa el personalizado.
             return ImageIO.read(getClass().getResourceAsStream("/imagenes/oficio_membrete_pag2.png")); // PNG del membrete original.
         } catch (IOException | IllegalArgumentException ex) { // No existe o está roto...
             return null; // ...sin fondo, la hoja queda blanca.
         } // Fin del catch.
     } // Fin de cargarMembrete.
 
-    // Dibuja la hoja: membrete y cada elemento.
+    // Dibuja la hoja: membrete, cada elemento y la selección.
     @Override
     protected void paintComponent(Graphics g) { // Dibujo.
         super.paintComponent(g); // Limpia el panel.
@@ -63,6 +195,12 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
             if ("IMAGEN".equals(el.getTipo())) { dibujarImagen(g2, el); } // Imagen.
             else { dibujarTexto(g2, el); } // Texto.
         } // Fin del recorrido.
+        if (seleccionado != null) { // Si hay selección...
+            g2.setColor(Color.BLUE); // Borde azul.
+            g2.setStroke(new BasicStroke(1, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 0, new float[]{5}, 0)); // Trazo punteado.
+            g2.drawRect(seleccionado.getX(), seleccionado.getY(), seleccionado.getAncho(), seleccionado.getAlto()); // Borde del bloque.
+            g2.fillRect(seleccionado.getX() + seleccionado.getAncho() - TAM_MANIJA, seleccionado.getY() + seleccionado.getAlto() - TAM_MANIJA, TAM_MANIJA, TAM_MANIJA); // Manija.
+        } // Fin de selección.
     } // Fin de paintComponent.
 
     // Dibuja una imagen con su giro (0 = sin giro).

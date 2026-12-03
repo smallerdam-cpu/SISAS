@@ -80,6 +80,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-03: Oficio de aceptación — lema anual editable en configuración (se cambia cada año sin recompilar) y guardar() ya no borra las demás claves.
 - 2026-12-03: Oficio de aceptación — fuentes Montserrat (Regular/Bold) y membrete del oficio agregados como recursos del programa, con FuentesOficio para cargarlos.
 - 2026-12-03: Oficio de aceptación — lienzo del oficio con el membrete y los textos del diseño base (vista del diseño, aún sin edición).
+- 2026-12-03: Oficio de aceptación — mini-paint del diseño: seleccionar, mover, cambiar tamaño, rotar, eliminar, agregar imágenes y cambiar el membrete, con el diseño guardado en datos/oficio_diseno.properties.
 
 ## Creador
 
