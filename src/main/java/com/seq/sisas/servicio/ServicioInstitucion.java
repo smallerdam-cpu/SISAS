@@ -7,7 +7,7 @@ import java.sql.SQLException; // Errores de BD.
 import java.util.List; // Listas de Java.
 
 /**
- * ServicioInstitucion: crea y lista prepas y universidades con auditoría.
+ * ServicioInstitucion: crea y lista planteles de Media Superior y Superior con auditoría.
  * CONEXIONES:
  * - Usa InstitucionDAO y AuditoriaDAO.
  * - Es invocado por la ventana de Gestión de Prepas y Universidades (paso
@@ -26,7 +26,7 @@ public class ServicioInstitucion { // Clase de servicio.
     public List<Institucion> listar() throws SQLException { // Lanza error si falla.
         return dao.obtenerTodas(); // Delega al DAO.
     } // Fin de listar.
-      // Devuelve solo las instituciones activas de un nivel (PREPA o UNIVERSIDAD).
+      // Devuelve solo las instituciones activas de un nivel (MEDIA_SUPERIOR o SUPERIOR).
 
     public List<Institucion> listarPorNivel(String nivel) throws SQLException { // Lanza error si falla.
         return dao.obtenerPorNivel(nivel); // Delega al DAO.
@@ -47,8 +47,8 @@ public class ServicioInstitucion { // Clase de servicio.
         if (inst.getNombre() == null || inst.getNombre().trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre es obligatorio.");
         } // Nombre vacío.
-        if (!"PREPA".equals(inst.getNivel()) && !"UNIVERSIDAD".equals(inst.getNivel())) {
-            throw new IllegalArgumentException("El nivel debe ser PREPA o UNIVERSIDAD.");
+        if (!"MEDIA_SUPERIOR".equals(inst.getNivel()) && !"SUPERIOR".equals(inst.getNivel())) {
+            throw new IllegalArgumentException("El nivel debe ser MEDIA_SUPERIOR o SUPERIOR.");
         } // Nivel inválido.
         for (Institucion existente : dao.obtenerTodas()) { // Revisa duplicados.
             if (existente.getNombre().equalsIgnoreCase(inst.getNombre().trim())
@@ -72,8 +72,8 @@ public class ServicioInstitucion { // Clase de servicio.
         if (inst.getNombre() == null || inst.getNombre().trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre es obligatorio.");
         } // Nombre vacío.
-        if (!"PREPA".equals(inst.getNivel()) && !"UNIVERSIDAD".equals(inst.getNivel())) {
-            throw new IllegalArgumentException("El nivel debe ser PREPA o UNIVERSIDAD.");
+        if (!"MEDIA_SUPERIOR".equals(inst.getNivel()) && !"SUPERIOR".equals(inst.getNivel())) {
+            throw new IllegalArgumentException("El nivel debe ser MEDIA_SUPERIOR o SUPERIOR.");
         } // Nivel inválido.
         for (Institucion existente : dao.obtenerTodas()) { // Revisa duplicados.
             if (existente.getId() != inst.getId()
