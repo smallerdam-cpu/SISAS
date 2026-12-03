@@ -69,6 +69,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-03: Reporte oficial v1.1 — encabezado centrado a lo ancho, Departamento de Gestión y Vinculación en Zona Norte, título REPORTE DE ASISTENCIA DE SERVICIO SOCIAL / PRÁCTICAS PROFESIONALES, logo Quintana Roo más a la derecha, Estado CERRADA se imprime como COMPLETADA y firmas en dos bloques (Autoriza a la izquierda, directora a la derecha).
 - 2026-12-03: Registro de estudiantes v1.1 — niveles MEDIA_SUPERIOR y SUPERIOR (los valores viejos PREPA/UNIVERSIDAD se muestran convertidos al editar) y tipos por nivel: Media Superior servicio social y prácticas; Superior suma estadía y estancia profesional.
 - 2026-12-03: Servicio de instituciones v1.1 — crear y editar aceptan niveles MEDIA_SUPERIOR y SUPERIOR.
+- 2026-12-03: Gestión de instituciones v1.1 — combo de nivel con MEDIA_SUPERIOR y SUPERIOR (los valores viejos se muestran convertidos al editar).
 
 ## Creador
 

@@ -23,8 +23,8 @@ import javax.swing.JTextField; // Campo de texto.
 import javax.swing.table.DefaultTableModel; // Modelo de la tabla.
 
 /**
- * VentanaGestionInstituciones: tabla de prepas y universidades con crear por
- * nombre y nivel.
+ * VentanaGestionInstituciones: tabla de planteles de Media Superior y Superior
+ * con crear por nombre y nivel.
  * CONEXIONES:
  * - Se abrirá desde el menú Gestión de com.seq.sisas.ui.VentanaPrincipal (paso
  * posterior).
@@ -113,9 +113,11 @@ public class VentanaGestionInstituciones extends JFrame { // Hereda de JFrame.
         boolean esEdicion = existente != null; // ¿Editar o crear?
         JTextField txtNombre = new JTextField(esEdicion && existente.getNombre() != null ? existente.getNombre() : ""); // Campo
                                                                                                                         // nombre.
-        JComboBox<String> cmbNivel = new JComboBox<>(new String[] { "PREPA", "UNIVERSIDAD" }); // Lista de nivel.
+        JComboBox<String> cmbNivel = new JComboBox<>(new String[] { "MEDIA_SUPERIOR", "SUPERIOR" }); // Lista de nivel.
         if (esEdicion) {
-            cmbNivel.setSelectedItem(existente.getNivel()); // Nivel actual.
+            String nivelViejo = existente.getNivel(); // Nivel guardado (puede ser PREPA o UNIVERSIDAD).
+            String nivelNuevo = "PREPA".equals(nivelViejo) ? "MEDIA_SUPERIOR" : "UNIVERSIDAD".equals(nivelViejo) ? "SUPERIOR" : nivelViejo; // Convierte valores viejos.
+            cmbNivel.setSelectedItem(nivelNuevo); // Nivel actual.
         } // Pre-llena nivel.
         JTextField txtCct = new JTextField(
                 esEdicion && existente.getClaveCentroTrabajo() != null ? existente.getClaveCentroTrabajo() : ""); // Campo
