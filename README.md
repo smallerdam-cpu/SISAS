@@ -77,6 +77,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-03: Base de datos v1.1 — migración V11: la CURP ya no es única sola, es única por CURP + tipo de servicio, para que un alumno pueda tener dos folios (uno por servicio).
 - 2026-12-03: Doble folio v1.1 — nuevo método para buscar alumno por CURP + tipo de servicio; el registro lo usará en el siguiente paso.
 - 2026-12-03: Doble folio v1.1 — registrar un alumno ya no rechaza la CURP sola: solo rechaza la misma CURP con el mismo tipo de servicio, así un alumno puede tener dos folios.
+- 2026-12-03: Oficio de aceptación — lema anual editable en configuración (se cambia cada año sin recompilar) y guardar() ya no borra las demás claves.
 
 ## Creador
 
