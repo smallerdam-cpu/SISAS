@@ -1,6 +1,8 @@
 package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
 import com.seq.sisas.modelo.Administrador; // Entidad del admin logueado.
+import com.seq.sisas.modelo.Estudiante; // Entidad alumno.
+import com.seq.sisas.servicio.ServicioEstudiante; // Lógica de alumnos.
 import java.awt.BorderLayout; // Diseño principal.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
@@ -9,6 +11,7 @@ import javax.swing.JLabel; // Etiqueta.
 import javax.swing.JMenu; // Menú desplegable de la barra.
 import javax.swing.JMenuBar; // Barra de menú superior.
 import javax.swing.JMenuItem; // Opción dentro de un menú.
+import javax.swing.JOptionPane; // Diálogo de aviso.
 
 /**
  * VentanaPrincipal (V12): barra de menú ordenada estilo SIOSAD, sin botones
@@ -168,5 +171,24 @@ public class VentanaPrincipal extends JFrame { // Hereda de JFrame.
                                                                                                               // personalizado.
         lblBienvenida.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 20)); // Fuente destacada.
         add(lblBienvenida, BorderLayout.NORTH); // Saludo arriba; el resto de la ventana queda despejada.
+
+        // --- Aviso al arrancar: alumnos con datos incompletos por actualizar. ---
+        try { // Intenta revisar los datos.
+            ServicioEstudiante servicioEst = new ServicioEstudiante(); // Lógica de alumnos.
+            int incompletos = 0; // Contador.
+            for (Estudiante est : servicioEst.listarEstudiantes()) { // Recorre alumnos.
+                boolean sinNivel = est.getNivel() == null || est.getNivel().trim().isEmpty(); // Sin nivel.
+                boolean sinTipo = est.getTipoServicio() == null || est.getTipoServicio().trim().isEmpty(); // Sin tipo.
+                boolean sinEscuela = est.getInstitucionId() == 0; // Sin plantel ligado.
+                if (sinNivel || sinTipo || sinEscuela) { incompletos++; } // Falta algo.
+            } // Fin del recorrido.
+            if (incompletos > 0) { // Si hay alumnos por actualizar...
+                JOptionPane.showMessageDialog(this,
+                        "Hay " + incompletos + " alumno(s) con datos incompletos (nivel, tipo o escuela).\nActualízalos en Gestión > Gestión de Estudiantes.",
+                        "Datos incompletos", JOptionPane.WARNING_MESSAGE); // Avisa una vez al arrancar.
+            } // Fin del aviso.
+        } catch (Exception ex) { // Si falla la revisión, no bloquea el arranque.
+            System.out.println("SISAS: no se pudo revisar alumnos incompletos: " + ex.getMessage()); // Solo consola.
+        } // Fin de revisión.
     } // Fin del constructor.
 } // Fin de la clase VentanaPrincipal.

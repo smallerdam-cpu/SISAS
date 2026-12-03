@@ -71,6 +71,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-03: Servicio de instituciones v1.1 — crear y editar aceptan niveles MEDIA_SUPERIOR y SUPERIOR.
 - 2026-12-03: Gestión de instituciones v1.1 — combo de nivel con MEDIA_SUPERIOR y SUPERIOR (los valores viejos se muestran convertidos al editar).
 - 2026-12-03: Base de datos v1.1 — migración V10 convierte los niveles viejos (PREPA a MEDIA_SUPERIOR, UNIVERSIDAD a SUPERIOR) en instituciones y estudiantes al arrancar.
+- 2026-12-03: Panel principal v1.1 — al arrancar avisa cuántos alumnos tienen datos incompletos (sin nivel, sin tipo o sin escuela) para actualizarlos.
 
 ## Creador
 
