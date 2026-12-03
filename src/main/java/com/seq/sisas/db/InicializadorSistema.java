@@ -129,11 +129,8 @@ public class InicializadorSistema { // Clase de instalación/arranque de la BD.
                 if (!cols.contains("direccion")) {
                     st.executeUpdate("ALTER TABLE estudiantes ADD COLUMN direccion TEXT");
                 } // Agrega dirección si falta.
-                st.executeUpdate("CREATE UNIQUE INDEX IF NOT EXISTS idx_est_curp ON estudiantes(curp)"); // Índice
-                                                                                                         // único:
-                                                                                                         // impide CURPs
-                                                                                                         // duplicadas a
-                                                                                                         // nivel de BD.
+                // Índice idx_est_curp eliminado en V11: la CURP ya no es única sola,
+                // es única por CURP + tipo_servicio (doble folio).
             } // Cierra Statement de migración.
 
             // --- Migración V7: agrega columna de fotografía sin borrar datos. ---
@@ -228,6 +225,13 @@ public class InicializadorSistema { // Clase de instalación/arranque de la BD.
                 st.executeUpdate("UPDATE estudiantes SET nivel = 'SUPERIOR' WHERE nivel = 'UNIVERSIDAD'"); // Alumnos universidad a Superior.
             } // Cierra Statement de migración V10.
             System.out.println("SISAS: Migración V10 aplicada (niveles a MEDIA_SUPERIOR y SUPERIOR)."); // Confirma V10.
+
+            // --- Migración V11: CURP única por tipo de servicio (doble folio). ---
+            try (Statement st = con.createStatement()) { // Statement para la migración.
+                st.executeUpdate("DROP INDEX IF EXISTS idx_est_curp"); // Quita el índice de CURP única sola.
+                st.executeUpdate("CREATE UNIQUE INDEX IF NOT EXISTS idx_est_curp_tipo ON estudiantes(curp, tipo_servicio)"); // CURP + tipo únicos.
+            } // Cierra Statement de migración V11.
+            System.out.println("SISAS: Migración V11 aplicada (CURP única por tipo de servicio)."); // Confirma V11.
 
         } // La conexión se cierra automáticamente aquí.
     } // Fin del método inicializar.
