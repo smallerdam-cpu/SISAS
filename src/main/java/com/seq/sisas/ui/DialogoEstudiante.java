@@ -56,6 +56,8 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
     private JComboBox<String> cmbNivel; // Lista nivel MEDIA_SUPERIOR/SUPERIOR.
     private JComboBox<Institucion> cmbEscuela; // Lista escuela filtrada por nivel.
     private JComboBox<String> cmbTipo; // Lista tipo según el nivel.
+    private JComboBox<String> cmbGenero; // Lista género.
+    private JComboBox<String> cmbEstadoCivil; // Lista estado civil.
     private JLabel lblTipo; // Etiqueta tipo, siempre visible.
     private JTextField txtMatricula; // Campo matrícula (opcional).
     private JTextField txtEspecialidad; // Campo especialidad (opcional).
@@ -87,7 +89,7 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         this.servicioInstitucion = new ServicioInstitucion(); // Inicializa servicio de planteles.
 
         setTitle(existente == null ? "Registrar Estudiante" : "Editar Estudiante"); // Título según modo.
-        setSize(680, 800); // Tamaño inicial del diálogo.
+        setSize(680, 860); // Tamaño inicial del diálogo.
         setLocationRelativeTo(owner); // Centra sobre el padre.
 
         // --- Casillas con medida fija ---
@@ -101,6 +103,13 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
                 "ESTANCIA_PROFESIONAL" }); // Lista tipo.
         cmbTipo.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Vuelve 200x26.
         lblTipo = new JLabel("Tipo (*):"); // Etiqueta tipo.
+        cmbGenero = new JComboBox<>(new String[] { "", "Femenino", "Masculino", "Otro" }); // Lista género.
+        cmbGenero.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Vuelve 200x26.
+        cmbEstadoCivil = new JComboBox<>(
+                new String[] { "", "Soltero(a)", "Casado(a)", "Unión libre", "Divorciado(a)", "Viudo(a)" }); // Lista
+                                                                                                             // estado
+                                                                                                             // civil.
+        cmbEstadoCivil.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Vuelve 200x26.
         txtMatricula = new JTextField(); // Campo matrícula.
         txtMatricula.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Vuelve 200x26.
         txtEspecialidad = new JTextField(); // Campo especialidad.
@@ -175,6 +184,10 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
             txtEspecialidad.setText(existente.getEspecialidad() == null ? "" : existente.getEspecialidad()); // Carga
                                                                                                              // especialidad.
             txtFechaFin.setText(existente.getFechaFin() == null ? "" : existente.getFechaFin()); // Carga fecha fin.
+            cmbGenero.setSelectedItem(existente.getGenero() == null ? "" : existente.getGenero()); // Carga género.
+            cmbEstadoCivil.setSelectedItem(existente.getEstadoCivil() == null ? "" : existente.getEstadoCivil()); // Carga
+                                                                                                                  // estado
+                                                                                                                  // civil.
             actualizarTipo(); // Filtra tipos del nivel cargado.
             txtCurp.setText(existente.getCurp()); // Carga CURP.
             txtFechaNacimiento.setText(existente.getFechaNacimiento()); // Carga fecha nac.
@@ -321,21 +334,33 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         gbc.anchor = GridBagConstraints.WEST;
         panelCampos.add(txtEspecialidad, gbc);
         gbc.gridx = 0;
-        gbc.gridy = 12;
+        gbc.gridy = 14;
+        gbc.anchor = GridBagConstraints.EAST;
+        panelCampos.add(new JLabel("Género:"), gbc);
+        gbc.gridx = 1;
+        gbc.anchor = GridBagConstraints.WEST;
+        panelCampos.add(cmbGenero, gbc);
+        gbc.gridx = 0;
+        gbc.gridy = 13;
+        gbc.anchor = GridBagConstraints.EAST;
+        panelCampos.add(new JLabel("Estado civil:"), gbc);
+        gbc.gridx = 1;
+        gbc.anchor = GridBagConstraints.WEST;
+        panelCampos.add(cmbEstadoCivil, gbc);
         gbc.anchor = GridBagConstraints.EAST;
         panelCampos.add(new JLabel("Horas requeridas (*):"), gbc);
         gbc.gridx = 1;
         gbc.anchor = GridBagConstraints.WEST;
         panelCampos.add(txtHoras, gbc);
         gbc.gridx = 0;
-        gbc.gridy = 13;
+        gbc.gridy = 15;
         gbc.anchor = GridBagConstraints.EAST;
         panelCampos.add(new JLabel("Foto de perfil:"), gbc);
         gbc.gridx = 1;
         gbc.anchor = GridBagConstraints.WEST;
         panelCampos.add(panelFoto, gbc);
         gbc.gridx = 0;
-        gbc.gridy = 14;
+        gbc.gridy = 16;
         gbc.anchor = GridBagConstraints.EAST;
         panelCampos.add(new JLabel("Vista previa:"), gbc);
         gbc.gridx = 1;
@@ -445,6 +470,8 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         String matricula = txtMatricula.getText().trim(); // Lee matrícula.
         String especialidad = txtEspecialidad.getText().trim(); // Lee especialidad.
         String fechaFin = txtFechaFin.getText().trim(); // Lee fecha fin.
+        String genero = (String) cmbGenero.getSelectedItem(); // Lee género.
+        String estadoCivil = (String) cmbEstadoCivil.getSelectedItem(); // Lee estado civil.
         int institucionId = instSel == null ? 0 : instSel.getId(); // ID de la escuela elegida.
 
         if (instSel == null) { // Sin escuela elegida.
@@ -518,6 +545,8 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
                 nuevo.setMatricula(matricula); // Asigna matrícula.
                 nuevo.setEspecialidad(especialidad); // Asigna especialidad.
                 nuevo.setFechaFin(fechaFin.isEmpty() ? null : fechaFin); // Asigna fecha fin.
+                nuevo.setGenero(genero); // Asigna género.
+                nuevo.setEstadoCivil(estadoCivil); // Asigna estado civil.
                 String codigo = servicio.registrarEstudiante(nuevo, adminId, fotoSeleccionada); // Registra con foto
                                                                                                 // opcional.
                 guardado = estudianteExistente; // Alumno actualizado.
@@ -538,6 +567,8 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
                 estudianteExistente.setMatricula(matricula); // Actualiza matrícula.
                 estudianteExistente.setEspecialidad(especialidad); // Actualiza especialidad.
                 estudianteExistente.setFechaFin(fechaFin.isEmpty() ? null : fechaFin); // Actualiza fecha fin.
+                estudianteExistente.setGenero(genero); // Actualiza género.
+                estudianteExistente.setEstadoCivil(estadoCivil); // Actualiza estado civil.
                 servicio.actualizarEstudiante(estudianteExistente, adminId, fotoSeleccionada); // Actualiza con foto
                                                                                                // opcional.
                 JOptionPane.showMessageDialog(this, "Datos actualizados correctamente.", "Éxito",
