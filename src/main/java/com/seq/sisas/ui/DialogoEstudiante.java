@@ -9,14 +9,14 @@ import java.util.List; // Lista en memoria.
 import javax.swing.JComboBox; // Lista desplegable.
 import java.awt.BorderLayout; // Diseño principal del diálogo.
 import java.awt.Dimension; // Medidas fijas en píxeles.
-import java.awt.FlowLayout; // Diseño en fila que no estira components.
+import java.awt.FlowLayout; // Diseño en fila que no estira componentes.
 import java.awt.GridBagConstraints; // Reglas de colocación de GridBagLayout.
-import java.awt.GridBagLayout; // Diseño que NO estira los components.
-import java.awt.Insets; // Márgenes entre components.
+import java.awt.GridBagLayout; // Diseño que NO estira los componentes.
+import java.awt.Insets; // Márgenes entre componentes.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
-import java.io.File; // Archivo de photo seleccionado.
-import java.time.LocalDate; // Fecha para calculator edad.
+import java.io.File; // Archivo de foto seleccionado.
+import java.time.LocalDate; // Fecha para calcular edad.
 import java.time.Period; // Cálculo de años.
 import javax.swing.JButton; // Botón.
 import javax.swing.JDialog; // Ventana modal.
@@ -30,15 +30,15 @@ import javax.swing.JTextField; // Campo de texto.
 import javax.swing.event.DocumentEvent; // Evento de escritura.
 import javax.swing.event.DocumentListener; // Escuchador de escritura.
 import javax.swing.filechooser.FileNameExtensionFilter; // Filtro de tipos de archivo.
-import java.awt.Image; // Imagen para mostrar la photo.
-import javax.swing.ImageIcon; // Icono para mostrar la photo.
+import java.awt.Image; // Imagen para mostrar la foto.
+import javax.swing.ImageIcon; // Icono para mostrar la foto.
 
 /**
- * DialogoEstudiante (V11): formulario con medidas fijas independientes de la
- * ventana.
+ * DialogoEstudiante (V12): formulario por secciones con medidas fijas
+ * independientes de la ventana.
  * CONEXIONES:
  * - Es abierto por com.seq.sisas.ui.VentanaGestionEstudiantes.
- * - Usa com.seq.sisas.servicio.ServicioEstudiante pasando la photo
+ * - Usa com.seq.sisas.servicio.ServicioEstudiante pasando la foto
  * seleccionada.
  */
 public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
@@ -59,14 +59,13 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
     private JComboBox<String> cmbTipo; // Lista tipo según el nivel.
     private JComboBox<String> cmbGenero; // Lista género.
     private JComboBox<String> cmbEstadoCivil; // Lista estado civil.
-    private JLabel lblTipo; // Etiqueta tipo, siempre visible.
     private JTextField txtMatricula; // Campo matrícula (opcional).
     private JTextField txtEspecialidad; // Campo especialidad (opcional).
     private JTextField txtFechaFin; // Campo fecha fin aaaa-mm-dd (opcional).
     private ServicioInstitucion servicioInstitucion; // Lógica de planteles.
     private List<Institucion> listaEscuelas = new java.util.ArrayList<>(); // Lista en memoria sincronizada con
                                                                            // cmbEscuela.
-    private JTextField txtCurp; // Campo CURP (obligatorio).
+    private JTextField txtCurp; // Campo CURP (opcional).
     private JTextField txtFechaNacimiento; // Campo fecha nacimiento (obligatorio).
     private JTextField txtDireccion; // Campo dirección (opcional).
     private JTextField txtContacto; // Campo contacto (opcional).
@@ -103,7 +102,6 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         cmbTipo = new JComboBox<>(new String[] { "SERVICIO_SOCIAL", "PRACTICAS_PROFESIONALES", "ESTADIA_PROFESIONAL",
                 "ESTANCIA_PROFESIONAL" }); // Lista tipo.
         cmbTipo.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Vuelve 200x26.
-        lblTipo = new JLabel("Tipo (*):"); // Etiqueta tipo.
         cmbGenero = new JComboBox<>(new String[] { "", "Femenino", "Masculino", "Otro" }); // Lista género.
         cmbGenero.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Vuelve 200x26.
         cmbEstadoCivil = new JComboBox<>(
@@ -190,7 +188,7 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
                                                                                                                   // estado
                                                                                                                   // civil.
             actualizarTipo(); // Filtra tipos del nivel cargado.
-            txtCurp.setText(existente.getCurp()); // Carga CURP.
+            txtCurp.setText(existente.getCurp() == null ? "" : existente.getCurp()); // Carga CURP.
             txtFechaNacimiento.setText(existente.getFechaNacimiento()); // Carga fecha nac.
             txtDireccion.setText(existente.getDireccion()); // Carga dirección.
             txtContacto.setText(existente.getContacto()); // Carga contacto.
@@ -250,125 +248,31 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
         gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen uniforme.
 
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Nivel (*):"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(cmbNivel, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Nombre completo (*):"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(txtNombre, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 2;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Escuela (*):"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(cmbEscuela, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 3;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(lblTipo, gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(cmbTipo, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 4;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("CURP (*):"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(txtCurp, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 5;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Fecha nacimiento (*):"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(panelFechaNac, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 6;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Direccion (opcional):"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(txtDireccion, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 7;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Contacto:"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(txtContacto, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 8;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Fecha ingreso (*) aaaa-mm-dd:"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(txtFecha, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 9;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Fecha fin (aaaa-mm-dd):"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(txtFechaFin, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 10;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Matrícula:"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(txtMatricula, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 11;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Especialidad:"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(txtEspecialidad, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 12;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Género:"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(cmbGenero, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 13;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Estado civil:"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(cmbEstadoCivil, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 14;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Horas requeridas (*):"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(txtHoras, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 15;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Foto de perfil:"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(panelFoto, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 16;
-        gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Vista previa:"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        panelCampos.add(lblFotoPreview, gbc);
+        // Sección 1: datos escolares.
+        agregarSeccion(panelCampos, gbc, 0, "Datos escolares"); // Título + línea.
+        agregarCampo(panelCampos, gbc, 2, "Nivel (*):", cmbNivel); // Nivel.
+        agregarCampo(panelCampos, gbc, 3, "Escuela (*):", cmbEscuela); // Escuela.
+        agregarCampo(panelCampos, gbc, 4, "Tipo (*):", cmbTipo); // Tipo.
+        agregarCampo(panelCampos, gbc, 5, "Matrícula:", txtMatricula); // Matrícula.
+        agregarCampo(panelCampos, gbc, 6, "Especialidad:", txtEspecialidad); // Especialidad.
+        agregarCampo(panelCampos, gbc, 7, "Fecha ingreso (*) aaaa-mm-dd:", txtFecha); // Fecha ingreso.
+        agregarCampo(panelCampos, gbc, 8, "Fecha fin (aaaa-mm-dd):", txtFechaFin); // Fecha fin.
+        agregarCampo(panelCampos, gbc, 9, "Horas requeridas (*):", txtHoras); // Horas.
+
+        // Sección 2: datos personales.
+        agregarSeccion(panelCampos, gbc, 10, "Datos personales"); // Título + línea.
+        agregarCampo(panelCampos, gbc, 12, "Nombre completo (*):", txtNombre); // Nombre.
+        agregarCampo(panelCampos, gbc, 13, "CURP (opcional):", txtCurp); // CURP opcional.
+        agregarCampo(panelCampos, gbc, 14, "Fecha nacimiento (opcional):", panelFechaNac); // Fecha nac + edad.
+        agregarCampo(panelCampos, gbc, 15, "Género:", cmbGenero); // Género.
+        agregarCampo(panelCampos, gbc, 16, "Estado civil:", cmbEstadoCivil); // Estado civil.
+        agregarCampo(panelCampos, gbc, 17, "Direccion (opcional):", txtDireccion); // Dirección.
+        agregarCampo(panelCampos, gbc, 18, "Contacto:", txtContacto); // Contacto.
+
+        // Sección 3: foto de perfil.
+        agregarSeccion(panelCampos, gbc, 19, "Foto de perfil"); // Título + línea.
+        agregarCampo(panelCampos, gbc, 21, "Foto de perfil:", panelFoto); // Botón + estado.
+        agregarCampo(panelCampos, gbc, 22, "Vista previa:", lblFotoPreview); // Vista previa.
 
         // --- Botones inferiores con medida fija ---
         JButton btnGuardar = new JButton("Guardar"); // Botón guardar.
@@ -398,6 +302,38 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
             } // Cierra sin guardar.
         }); // Fin del listener.
     } // Fin del constructor.
+
+    // Agrega un título de sección con su línea separadora (ocupa 2 filas: título y
+    // línea).
+    private void agregarSeccion(JPanel panel, GridBagConstraints gbc, int fila, String titulo) { // Título + línea.
+        JLabel lbl = new JLabel(titulo); // Título de la sección.
+        lbl.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 13)); // Negrita, un poco más grande.
+        gbc.gridx = 0; // Primera columna.
+        gbc.gridy = fila; // Fila del título.
+        gbc.gridwidth = 2; // Ocupa las dos columnas.
+        gbc.anchor = GridBagConstraints.WEST; // Alineado a la izquierda.
+        gbc.insets = new Insets(10, ESPACIO, 2, ESPACIO); // Más aire arriba.
+        panel.add(lbl, gbc); // Agrega el título.
+        gbc.gridy = fila + 1; // La línea va en la fila siguiente.
+        gbc.fill = GridBagConstraints.HORIZONTAL; // La línea se estira a lo ancho.
+        gbc.insets = new Insets(0, ESPACIO, ESPACIO, ESPACIO); // Margen normal.
+        panel.add(new javax.swing.JSeparator(), gbc); // Agrega la línea.
+        gbc.fill = GridBagConstraints.NONE; // Vuelve a no estirar.
+        gbc.gridwidth = 1; // Vuelve a una columna.
+        gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen normal.
+    } // Fin de agregarSeccion.
+
+    // Agrega una fila etiqueta + campo a la cuadrícula.
+    private void agregarCampo(JPanel panel, GridBagConstraints gbc, int fila, String etiqueta,
+            java.awt.Component campo) { // Una fila.
+        gbc.gridx = 0; // Primera columna.
+        gbc.gridy = fila; // Fila del campo.
+        gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        panel.add(new JLabel(etiqueta), gbc); // Agrega la etiqueta.
+        gbc.gridx = 1; // Segunda columna.
+        gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        panel.add(campo, gbc); // Agrega el campo.
+    } // Fin de agregarCampo.
 
     // Carga en cmbEscuela solo las instituciones activas del nivel elegido.
     private void cargarEscuelas() { // Recarga escuelas por nivel.
@@ -446,7 +382,7 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         } // Fin del catch.
     } // Fin de calcularEdad.
 
-    // Escala la Foto a 120x120 y la muestra en lblFotoPreview
+    // Escala la foto a 120x120 y la muestra en lblFotoPreview
     private void mostrarFoto(File foto) { // Muestra la foto en la vista previa.
         ImageIcon original = new ImageIcon(foto.getAbsolutePath()); // Carga la imagen.
         Image escala = original.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH); // Escala suavemente.
@@ -492,26 +428,24 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
             return; // Corta ejecución.
         } // Fin de validación básica.
 
-        if (curp.isEmpty()) { // CURP obligatoria.
-            JOptionPane.showMessageDialog(this, "La CURP es obligatoria.", "Validacion", JOptionPane.WARNING_MESSAGE); // Avisa.
-            return; // Corta ejecución.
-        } // Fin de validación de CURP.
-
-        if (!curp.matches("[A-Z]{4}\\d{6}[HM][A-Z]{5}[A-Z0-9]{2}")) { // Formato oficial CURP.
+        if (!curp.isEmpty() && !curp.matches("[A-Z]{4}\\d{6}[HM][A-Z]{5}[A-Z0-9]{2}")) { // Formato oficial CURP, solo
+                                                                                         // si la escribió.
             JOptionPane.showMessageDialog(this, "Formato de CURP invalido. Debe tener 18 caracteres.", "Validacion",
                     JOptionPane.WARNING_MESSAGE); // Avisa.
             return; // Corta ejecución.
         } // Fin de validación de formato.
 
-        LocalDate fechaNac; // Variable de fecha de nacimiento.
-        try { // Intenta interpretar.
-            fechaNac = LocalDate.parse(fechaNacTexto); // Convierte y valida.
-        } catch (Exception ex) { // Si es inválida...
-            JOptionPane.showMessageDialog(this, "Fecha de nacimiento obligatoria e invalida. Use aaaa-mm-dd.",
-                    "Validacion",
-                    JOptionPane.WARNING_MESSAGE); // Avisa.
-            return; // Corta ejecución.
-        } // Fin de validación de fecha.
+        LocalDate fechaNac = null; // Fecha de nacimiento (opcional).
+        if (!fechaNacTexto.isEmpty()) { // Solo se valida si la escribió.
+            try { // Intenta interpretar.
+                fechaNac = LocalDate.parse(fechaNacTexto); // Convierte y valida.
+            } catch (Exception ex) { // Si es inválida...
+                JOptionPane.showMessageDialog(this, "Fecha de nacimiento inválida. Use aaaa-mm-dd o déjela vacía.",
+                        "Validacion",
+                        JOptionPane.WARNING_MESSAGE); // Avisa.
+                return; // Corta ejecución.
+            } // Fin de validación de fecha.
+        } // Fin de fecha opcional.
 
         if (!fechaFin.isEmpty()) { // Fecha fin opcional, pero si la escribe debe ser válida.
             try {
@@ -538,8 +472,9 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
                 Estudiante nuevo = new Estudiante(); // Crea objeto vacío.
                 nuevo.setNombreCompleto(nombre); // Asigna nombre.
                 nuevo.setEscuela(escuela); // Asigna escuela.
-                nuevo.setCurp(curp); // Asigna CURP.
-                nuevo.setFechaNacimiento(fechaNac.toString()); // Asigna fecha nac.
+                nuevo.setCurp(curp.isEmpty() ? null : curp); // Asigna CURP (null si no la escribió).
+                nuevo.setFechaNacimiento(fechaNac == null ? null : fechaNac.toString()); // Asigna fecha nac (null si no
+                                                                                         // la escribió).
                 nuevo.setDireccion(direccion); // Asigna dirección.
                 nuevo.setContacto(contacto); // Asigna contacto.
                 nuevo.setFechaIngreso(fecha); // Asigna fecha ingreso.
@@ -554,14 +489,17 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
                 nuevo.setEstadoCivil(estadoCivil); // Asigna estado civil.
                 String codigo = servicio.registrarEstudiante(nuevo, adminId, fotoSeleccionada); // Registra con foto
                                                                                                 // opcional.
-                guardado = estudianteExistente; // Alumno actualizado.
+                guardado = nuevo; // Alumno registrado.
                 JOptionPane.showMessageDialog(this, "Estudiante registrado.\nCódigo QR: " + codigo, "Éxito",
                         JOptionPane.INFORMATION_MESSAGE); // Muestra código.
             } else { // Modo edición.
                 estudianteExistente.setNombreCompleto(nombre); // Actualiza nombre.
                 estudianteExistente.setEscuela(escuela); // Actualiza escuela.
-                estudianteExistente.setCurp(curp); // Actualiza CURP.
-                estudianteExistente.setFechaNacimiento(fechaNac.toString()); // Actualiza fecha nac.
+                estudianteExistente.setCurp(curp.isEmpty() ? null : curp); // Actualiza CURP (null si no la escribió).
+                estudianteExistente.setFechaNacimiento(fechaNac == null ? null : fechaNac.toString()); // Actualiza
+                                                                                                       // fecha nac
+                                                                                                       // (null si no la
+                                                                                                       // escribió).
                 estudianteExistente.setDireccion(direccion); // Actualiza dirección.
                 estudianteExistente.setContacto(contacto); // Actualiza contacto.
                 estudianteExistente.setFechaIngreso(fecha); // Actualiza fecha ingreso.
@@ -576,6 +514,7 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
                 estudianteExistente.setEstadoCivil(estadoCivil); // Actualiza estado civil.
                 servicio.actualizarEstudiante(estudianteExistente, adminId, fotoSeleccionada); // Actualiza con foto
                                                                                                // opcional.
+                guardado = estudianteExistente; // Alumno actualizado.
                 JOptionPane.showMessageDialog(this, "Datos actualizados correctamente.", "Éxito",
                         JOptionPane.INFORMATION_MESSAGE); // Confirma.
             } // Fin de evaluación de modo.
