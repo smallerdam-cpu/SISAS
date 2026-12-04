@@ -19,16 +19,16 @@ import java.util.List; // Interfaz de listas.
 public class EstudianteDAO { // Clase DAO.
 
     // Lista de columnas completa reutilizada en todos los SELECT.
-    private static final String COLUMNAS = "id, nombre_completo, escuela, contacto, fecha_ingreso, horas_requeridas, horas_acumuladas, codigo_unico, estado, curp, fecha_nacimiento, direccion, foto, institucion_id, nivel, tipo_servicio, matricula, especialidad, fecha_fin"; // Columnas
-                                                                                                                                                                                                                                                                                 // de
-                                                                                                                                                                                                                                                                                 // la
-                                                                                                                                                                                                                                                                                 // tabla.
+    private static final String COLUMNAS = "id, nombre_completo, escuela, contacto, fecha_ingreso, horas_requeridas, horas_acumuladas, codigo_unico, estado, curp, fecha_nacimiento, direccion, foto, institucion_id, nivel, tipo_servicio, matricula, especialidad, fecha_fin, genero, estado_civil"; // Columnas
+    // de
+    // la
+    // tabla.
 
     // Inserta un nuevo estudiante con todos sus campos.
     public void insertar(Estudiante e) throws SQLException { // Lanza error si falla.
-        String sql = "INSERT INTO estudiantes (nombre_completo, escuela, contacto, fecha_ingreso, horas_requeridas, codigo_unico, curp, fecha_nacimiento, direccion, foto, institucion_id, nivel, tipo_servicio, matricula, especialidad, fecha_fin) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"; // Query
-                                                                                                                                                                                                                                                                                                               // INSERT
-                                                                                                                                                                                                                                                                                                               // completo.
+        String sql = "INSERT INTO estudiantes (nombre_completo, escuela, contacto, fecha_ingreso, horas_requeridas, codigo_unico, curp, fecha_nacimiento, direccion, foto, institucion_id, nivel, tipo_servicio, matricula, especialidad, fecha_fin, genero, estado_civil) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"; // Query
+        // INSERT
+        // completo.
         // INSERT
         // completo.
         try (Connection con = ConexionDB.conectar(); // Abre conexión.
@@ -49,6 +49,8 @@ public class EstudianteDAO { // Clase DAO.
             ps.setString(14, e.getMatricula()); // Asigna matrícula.
             ps.setString(15, e.getEspecialidad()); // Asigna especialidad.
             ps.setString(16, e.getFechaFin()); // Asigna fin del periodo.
+            ps.setString(17, e.getGenero()); // Asigna género.
+            ps.setString(18, e.getEstadoCivil()); // Asigna estado civil.
             ps.executeUpdate(); // Ejecuta inserción.
         } // Cierra recursos.
     } // Fin de insertar.
@@ -98,8 +100,10 @@ public class EstudianteDAO { // Clase DAO.
     } // Fin de obtenerPorCurp.
 
     // Busca por CURP y tipo de servicio (doble folio: misma CURP, distinto tipo).
-    public Estudiante obtenerPorCurpYTipo(String curp, String tipoServicio) throws SQLException { // Lanza error si falla.
-        String sql = "SELECT " + COLUMNAS + " FROM estudiantes WHERE curp = ? AND tipo_servicio = ?"; // Query por CURP + tipo.
+    public Estudiante obtenerPorCurpYTipo(String curp, String tipoServicio) throws SQLException { // Lanza error si
+                                                                                                  // falla.
+        String sql = "SELECT " + COLUMNAS + " FROM estudiantes WHERE curp = ? AND tipo_servicio = ?"; // Query por CURP
+                                                                                                      // + tipo.
         try (Connection con = ConexionDB.conectar(); // Abre conexión.
                 PreparedStatement ps = con.prepareStatement(sql)) { // Prepara query.
             ps.setString(1, curp); // CURP a buscar.
@@ -135,15 +139,15 @@ public class EstudianteDAO { // Clase DAO.
 
     // Actualiza los datos editables incluyendo la foto.
     public void actualizar(Estudiante e) throws SQLException { // Lanza error si falla.
-        String sql = "UPDATE estudiantes SET nombre_completo=?, escuela=?, contacto=?, fecha_ingreso=?, horas_requeridas=?, curp=?, fecha_nacimiento=?, direccion=?, foto=?, institucion_id=?, nivel=?, tipo_servicio=?, matricula=?, especialidad=?, fecha_fin=? WHERE id=?"; // Query
-                                                                                                                                                                                                                                                                               // UPDATE
-                                                                                                                                                                                                                                                                               // completo.foto=?
-                                                                                                                                                                                                                                                                               // WHERE
-                                                                                                                                                                                                                                                                               // id=?";
-                                                                                                                                                                                                                                                                               // //
-                                                                                                                                                                                                                                                                               // Query
-                                                                                                                                                                                                                                                                               // UPDATE
-                                                                                                                                                                                                                                                                               // completo.
+        String sql = "UPDATE estudiantes SET nombre_completo=?, escuela=?, contacto=?, fecha_ingreso=?, horas_requeridas=?, curp=?, fecha_nacimiento=?, direccion=?, foto=?, institucion_id=?, nivel=?, tipo_servicio=?, matricula=?, especialidad=?, fecha_fin=?, genero=?, estado_civil=? WHERE id=?"; // Query
+        // UPDATE
+        // completo.foto=?
+        // WHERE
+        // id=?";
+        // //
+        // Query
+        // UPDATE
+        // completo.
         try (Connection con = ConexionDB.conectar(); // Abre conexión.
                 PreparedStatement ps = con.prepareStatement(sql)) { // Prepara query.
             ps.setString(1, e.getNombreCompleto()); // Nuevo nombre.
@@ -161,7 +165,9 @@ public class EstudianteDAO { // Clase DAO.
             ps.setString(13, e.getMatricula()); // Nueva matrícula.
             ps.setString(14, e.getEspecialidad()); // Nueva especialidad.
             ps.setString(15, e.getFechaFin()); // Nuevo fin del periodo.
-            ps.setInt(16, e.getId()); // ID a actualizar.
+            ps.setInt(18, e.getId()); // ID a actualizar.
+            ps.setString(16, e.getGenero()); // Nuevo género.
+            ps.setString(17, e.getEstadoCivil()); // Nuevo estado civil.
             ps.executeUpdate(); // Ejecuta actualización.
         } // Cierra recursos.
     } // Fin de actualizar.
@@ -211,6 +217,8 @@ public class EstudianteDAO { // Clase DAO.
         e.setMatricula(rs.getString("matricula")); // Mapea matrícula.
         e.setEspecialidad(rs.getString("especialidad")); // Mapea especialidad.
         e.setFechaFin(rs.getString("fecha_fin")); // Mapea fin del periodo.
+        e.setGenero(rs.getString("genero")); // Mapea género.
+        e.setEstadoCivil(rs.getString("estado_civil")); // Mapea estado civil.
         return e; // Devuelve el objeto lleno.
     } // Fin de mapear.
 
