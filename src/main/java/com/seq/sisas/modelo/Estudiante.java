@@ -28,6 +28,8 @@ public class Estudiante { // Clase POJO.
     private String matricula; // Matrícula del alumno (opcional).
     private String especialidad; // Carrera/especialidad (opcional).
     private String fechaFin; // Fin del periodo de servicio (inicio = fechaIngreso).
+    private String genero; // Género (opcional).
+    private String estadoCivil; // Estado civil (opcional).
 
     public Estudiante() {
     } // Constructor vacío.
@@ -183,4 +185,20 @@ public class Estudiante { // Clase POJO.
     public void setFechaFin(String fechaFin) {
         this.fechaFin = fechaFin;
     } // Asigna fin del periodo.
+
+    public String getGenero() {
+        return genero;
+    } // Obtiene género.
+
+    public void setGenero(String genero) {
+        this.genero = genero;
+    } // Asigna género.
+
+    public String getEstadoCivil() {
+        return estadoCivil;
+    } // Obtiene estado civil.
+
+    public void setEstadoCivil(String estadoCivil) {
+        this.estadoCivil = estadoCivil;
+    } // Asigna estado civil.
 } // Fin de la clase Estudiante.
