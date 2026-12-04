@@ -84,6 +84,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-03: Oficio de aceptación — mini-paint del diseño: seleccionar, mover, cambiar tamaño, rotar, eliminar, agregar imágenes, cambiar el membrete y formato de texto (alineación, tamaño, negrita), con el diseño guardado en datos/oficio_diseno.properties.
 - 2026-12-03: Oficio de aceptación — formulario con los datos del alumno pre-llenados, negritas elegibles en el cuerpo (nombre, matrícula, especialidad, tipo) y vista previa del oficio para imprimir o guardar en PDF.
 - 2026-12-04: Oficio de aceptación — ventanas con minimizar y movimiento libre, guardar cambios del alumno desde el formulario y número de oficio persistente (el siguiente ya viene sugerido).
+- 2026-12-04: Oficio de aceptación — al registrar o editar un alumno, el programa pregunta si se genera su oficio de aceptación.
 
 ## Creador
 

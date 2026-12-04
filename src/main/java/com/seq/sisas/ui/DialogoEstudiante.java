@@ -61,7 +61,8 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
     private JTextField txtEspecialidad; // Campo especialidad (opcional).
     private JTextField txtFechaFin; // Campo fecha fin aaaa-mm-dd (opcional).
     private ServicioInstitucion servicioInstitucion; // Lógica de planteles.
-    private List<Institucion> listaEscuelas = new java.util.ArrayList<>(); // Lista en memoria sincronizada con cmbEscuela.
+    private List<Institucion> listaEscuelas = new java.util.ArrayList<>(); // Lista en memoria sincronizada con
+                                                                           // cmbEscuela.
     private JTextField txtCurp; // Campo CURP (obligatorio).
     private JTextField txtFechaNacimiento; // Campo fecha nacimiento (obligatorio).
     private JTextField txtDireccion; // Campo dirección (opcional).
@@ -96,7 +97,8 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         cmbNivel.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Vuelve 200x26.
         cmbEscuela = new JComboBox<>(); // Lista escuela, se llena por nivel.
         cmbEscuela.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Vuelve 200x26.
-        cmbTipo = new JComboBox<>(new String[] { "SERVICIO_SOCIAL", "PRACTICAS_PROFESIONALES", "ESTADIA_PROFESIONAL", "ESTANCIA_PROFESIONAL" }); // Lista tipo.
+        cmbTipo = new JComboBox<>(new String[] { "SERVICIO_SOCIAL", "PRACTICAS_PROFESIONALES", "ESTADIA_PROFESIONAL",
+                "ESTANCIA_PROFESIONAL" }); // Lista tipo.
         cmbTipo.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Vuelve 200x26.
         lblTipo = new JLabel("Tipo (*):"); // Etiqueta tipo.
         txtMatricula = new JTextField(); // Campo matrícula.
@@ -141,7 +143,8 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
             txtNombre.setText(existente.getNombreCompleto()); // Carga nombre.
             if (existente.getNivel() != null && !existente.getNivel().isEmpty()) {
                 String nivelViejo = existente.getNivel(); // Nivel guardado (puede ser PREPA o UNIVERSIDAD).
-                String nivelNuevo = "PREPA".equals(nivelViejo) ? "MEDIA_SUPERIOR" : "UNIVERSIDAD".equals(nivelViejo) ? "SUPERIOR" : nivelViejo; // Convierte valores viejos.
+                String nivelNuevo = "PREPA".equals(nivelViejo) ? "MEDIA_SUPERIOR"
+                        : "UNIVERSIDAD".equals(nivelViejo) ? "SUPERIOR" : nivelViejo; // Convierte valores viejos.
                 cmbNivel.setSelectedItem(nivelNuevo);
             } // Carga nivel.
             cargarEscuelas(); // Recarga escuelas del nivel cargado.
@@ -392,8 +395,12 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
             cmbTipo.addItem("ESTADIA_PROFESIONAL"); // Solo Superior.
             cmbTipo.addItem("ESTANCIA_PROFESIONAL"); // Solo Superior.
         } // Fin de tipos de Superior.
-        if (anterior != null) { cmbTipo.setSelectedItem(anterior); } // Conserva el tipo si sigue válido.
-        if (cmbTipo.getSelectedItem() == null) { cmbTipo.setSelectedIndex(0); } // Si no, el primero.
+        if (anterior != null) {
+            cmbTipo.setSelectedItem(anterior);
+        } // Conserva el tipo si sigue válido.
+        if (cmbTipo.getSelectedItem() == null) {
+            cmbTipo.setSelectedIndex(0);
+        } // Si no, el primero.
         revalidate(); // Recalcula el diseño.
         repaint(); // Repinta el diálogo.
     } // Fin de actualizarTipo.
@@ -432,7 +439,9 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         String horasTexto = txtHoras.getText().trim(); // Lee horas.
         String nivel = (String) cmbNivel.getSelectedItem(); // Lee nivel.
         String tipo = (String) cmbTipo.getSelectedItem(); // Lee tipo, el combo ya trae solo los del nivel.
-        if (tipo == null) { tipo = "SERVICIO_SOCIAL"; } // Sin tipo, cae a servicio social.
+        if (tipo == null) {
+            tipo = "SERVICIO_SOCIAL";
+        } // Sin tipo, cae a servicio social.
         String matricula = txtMatricula.getText().trim(); // Lee matrícula.
         String especialidad = txtEspecialidad.getText().trim(); // Lee especialidad.
         String fechaFin = txtFechaFin.getText().trim(); // Lee fecha fin.
@@ -466,7 +475,8 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         try { // Intenta interpretar.
             fechaNac = LocalDate.parse(fechaNacTexto); // Convierte y valida.
         } catch (Exception ex) { // Si es inválida...
-            JOptionPane.showMessageDialog(this, "Fecha de nacimiento obligatoria e invalida. Use aaaa-mm-dd.", "Validacion",
+            JOptionPane.showMessageDialog(this, "Fecha de nacimiento obligatoria e invalida. Use aaaa-mm-dd.",
+                    "Validacion",
                     JOptionPane.WARNING_MESSAGE); // Avisa.
             return; // Corta ejecución.
         } // Fin de validación de fecha.
@@ -491,6 +501,7 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         } // Fin de validación numérica.
 
         try { // Intenta guardar en base de datos.
+            Estudiante guardado = null; // Alumno guardado (para el oficio).
             if (estudianteExistente == null) { // Modo creación.
                 Estudiante nuevo = new Estudiante(); // Crea objeto vacío.
                 nuevo.setNombreCompleto(nombre); // Asigna nombre.
@@ -509,6 +520,7 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
                 nuevo.setFechaFin(fechaFin.isEmpty() ? null : fechaFin); // Asigna fecha fin.
                 String codigo = servicio.registrarEstudiante(nuevo, adminId, fotoSeleccionada); // Registra con foto
                                                                                                 // opcional.
+                guardado = estudianteExistente; // Alumno actualizado.
                 JOptionPane.showMessageDialog(this, "Estudiante registrado.\nCódigo QR: " + codigo, "Éxito",
                         JOptionPane.INFORMATION_MESSAGE); // Muestra código.
             } else { // Modo edición.
@@ -531,6 +543,13 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
                 JOptionPane.showMessageDialog(this, "Datos actualizados correctamente.", "Éxito",
                         JOptionPane.INFORMATION_MESSAGE); // Confirma.
             } // Fin de evaluación de modo.
+            int respuesta = JOptionPane.showConfirmDialog(this, "¿Generar oficio de aceptación para este alumno?",
+                    "Oficio de aceptación", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE); // Pregunta por el
+                                                                                                      // oficio.
+            if (respuesta == JOptionPane.YES_OPTION) { // Si acepta...
+                new DialogoOficio((JFrame) getOwner(), guardado, adminId).setVisible(true); // Abre el formulario del
+                                                                                            // oficio.
+            } // Fin de aceptación.
             dispose(); // Cierra el diálogo.
         } catch (Exception ex) { // Captura error de BD, CURP duplicada o archivo.
             JOptionPane.showMessageDialog(this, "Error al guardar: " + ex.getMessage(), "Error",
