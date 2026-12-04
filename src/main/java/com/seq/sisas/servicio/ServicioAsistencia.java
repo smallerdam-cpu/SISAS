@@ -7,8 +7,11 @@ import com.seq.sisas.repositorio.AuditoriaDAO; // DAO de auditoría.
 import com.seq.sisas.repositorio.EstudianteDAO; // DAO de alumnos.
 import java.sql.SQLException; // Errores de BD.
 import java.time.Duration; // Cálculo de diferencias de tiempo.
+import java.time.LocalDate; // Fecha de la hoja firmada.
 import java.time.LocalDateTime; // Fecha y hora actual.
+import java.time.LocalTime; // Horas de entrada y salida.
 import java.time.format.DateTimeFormatter; // Formato de timestamps.
+import java.util.List; // Lista para revisar duplicados.
 
 /**
  * ServicioAsistencia: decide si un escaneo es ENTRADA o SALIDA y calcula horas.
@@ -32,7 +35,6 @@ public class ServicioAsistencia { // Clase de servicio.
         this.asistenciaDAO = new AsistenciaDAO(); // Inicializa DAO movimientos.
         this.auditoriaDAO = new AuditoriaDAO(); // Inicializa DAO auditoría.
     } // Fin del constructor.
-    
 
     // Método central: procesa un código y devuelve el mensaje para pantalla.
     public String registrarMovimiento(String codigo, Integer adminId) throws SQLException { // Lanza error si falla.
@@ -94,9 +96,46 @@ public class ServicioAsistencia { // Clase de servicio.
             auditoriaDAO.registrar(adminId, "REGISTRO_ENTRADA", est.getNombreCompleto()); // Audita la entrada.
             return "ENTRADA de " + est.getNombreCompleto() + " a las " + ahora.format(FORMATO); // Mensaje de entrada.
         } // Fin de evaluación de sesión.
-        
+
     } // Fin de registrarMovimiento.
-        // Devuelve la ficha del estudiante (nombre y foto) para mostrarla en pantalla.
+
+    // Registra un día de la hoja firmada: fecha, entrada y salida dadas por el admin.
+    public String registrarAsistenciaManual(int estudianteId, String fecha, String horaEntrada, String horaSalida, Integer adminId) throws SQLException { // Lanza error si falla.
+        LocalDate dia; // Fecha validada.
+        LocalTime entrada; // Hora de entrada validada.
+        LocalTime salida; // Hora de salida validada.
+        try { // Valida los formatos.
+            dia = LocalDate.parse(fecha.trim()); // Fecha aaaa-mm-dd.
+            entrada = LocalTime.parse(horaEntrada.trim()); // Hora HH:mm.
+            salida = LocalTime.parse(horaSalida.trim()); // Hora HH:mm.
+        } catch (Exception e) { // Formato inválido.
+            return "Fecha u hora inválida. Fecha aaaa-mm-dd, horas HH:mm."; // Mensaje de error.
+        } // Fin de validación de formatos.
+        String fechaOk = dia.format(FORMATO_FECHA); // Fecha normalizada.
+        if (!salida.isAfter(entrada)) { return "La hora de salida debe ser mayor que la de entrada."; } // Sin turnos nocturnos.
+        List<Asistencia> eseDia = asistenciaDAO.obtenerPorEstudiante(estudianteId, fechaOk, fechaOk); // Movimientos de ese día.
+        for (Asistencia a : eseDia) { // Revisa cada movimiento.
+            if ("CERRADA".equals(a.getEstado())) { return "Ese día ya tiene asistencia registrada."; } // Anti-duplicado.
+        } // Fin de revisión de duplicados.
+        Estudiante est = estudianteDAO.obtenerPorId(estudianteId); // Busca al alumno.
+        if (est == null) { return "Estudiante no encontrado."; } // Alumno inexistente.
+        long minutos = Duration.between(entrada, salida).toMinutes(); // Minutos del día.
+        asistenciaDAO.registrarEntrada(estudianteId, fechaOk, fechaOk + " " + horaEntrada.trim() + ":00"); // Inserta sesión ABIERTA.
+        Asistencia abierta = asistenciaDAO.obtenerAbierta(estudianteId); // Recién insertada.
+        asistenciaDAO.cerrar(abierta.getId(), fechaOk + " " + horaSalida.trim() + ":00", (int) minutos); // Cierra con minutos.
+        double horas = minutos / 60.0; // Convierte minutos a horas decimales.
+        estudianteDAO.sumarHoras(estudianteId, horas); // Acumula horas al estudiante.
+        double nuevoTotal = est.getHorasAcumuladas() + horas; // Total actualizado en memoria.
+        auditoriaDAO.registrar(adminId, "REGISTRO_MANUAL", est.getNombreCompleto() + " | " + fechaOk + " | " + minutos + " min"); // Audita la carga manual.
+        String msg = "Día " + fechaOk + " guardado: " + minutos + " min. Total: " + String.format("%.2f", nuevoTotal) + " hrs."; // Mensaje de éxito.
+        if (nuevoTotal >= est.getHorasRequeridas()) { // Si alcanzó la meta...
+            estudianteDAO.cambiarEstado(estudianteId, "FINALIZADO"); // ...marca como finalizado.
+            msg += " SERVICIO FINALIZADO."; // Agrega aviso al mensaje.
+        } // Fin de verificación de meta.
+        return msg; // Devuelve mensaje.
+    } // Fin de registrarAsistenciaManual.
+
+    // Devuelve la ficha del estudiante (nombre y foto) para mostrarla en pantalla.
     public Estudiante obtenerEstudiantePorCodigo(String codigo) throws SQLException { // Lanza error si falla.
         return estudianteDAO.obtenerPorCodigo(codigo); // Delega al DAO.
     } // Fin de obtenerEstudiantePorCodigo.
