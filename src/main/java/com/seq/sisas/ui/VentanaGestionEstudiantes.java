@@ -31,7 +31,8 @@ import javax.swing.JPopupMenu; // Menú contextual de 3 puntos.
  * VentanaGestionEstudiantes (V11): búsqueda y botones fijos; tabla adaptable.
  * CONEXIONES:
  * - Es abierta por com.seq.sisas.ui.VentanaPrincipal.
- * - Usa ServicioEstudiante para listar, buscar, crear, editar, cambiar estado y eliminar.
+ * - Usa ServicioEstudiante para listar, buscar, crear, editar, cambiar estado y
+ * eliminar.
  * - Abre com.seq.sisas.ui.DialogoEstudiante para crear/editar.
  */
 public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
@@ -62,7 +63,8 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
 
         // --- Barra de búsqueda superior con medida fija ---
         txtBuscar = new JTextField(); // Campo de búsqueda sin columnas.
-        txtBuscar.setPreferredSize(new Dimension(ANCHO_BUSCADOR, ALTO_CAMPO)); // Medida fija independiente de la ventana.
+        txtBuscar.setPreferredSize(new Dimension(ANCHO_BUSCADOR, ALTO_CAMPO)); // Medida fija independiente de la
+                                                                               // ventana.
         JPanel panelBusqueda = new JPanel(new FlowLayout()); // Fila centrada que no estira.
         panelBusqueda.add(new JLabel("Buscar (nombre, apellidos o CURP):")); // Etiqueta descriptiva.
         panelBusqueda.add(txtBuscar); // Agrega el campo de búsqueda.
@@ -75,7 +77,10 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
                 return false; // Solo lectura visual.
             } // Fin de isCellEditable.
         }; // Fin del modelo anónimo.
-        modelo.setColumnIdentifiers(new String[]{"Folio", "Nombre", "Escuela", "CURP", "Código QR", "Horas", "Estado"}); // Encabezados con Folio oficial.
+        modelo.setColumnIdentifiers(
+                new String[] { "Folio", "Nombre", "Escuela", "CURP", "Código QR", "Horas", "Estado" }); // Encabezados
+                                                                                                        // con Folio
+                                                                                                        // oficial.
 
         tabla = new JTable(modelo); // Crea la tabla con el modelo.
         tabla.setRowHeight(ALTO_FILA_TABLA); // Alto de fila fijo para lectura cómoda.
@@ -98,6 +103,8 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
         JPopupMenu menuPuntos = new JPopupMenu(); // Menú contextual desplegable.
         JMenuItem itemAjuste = new JMenuItem("Ajustar horas (agregar/quitar)"); // Opción de ajuste manual.
         menuPuntos.add(itemAjuste); // Agrega la opción al menú de puntos.
+        JMenuItem itemOficio = new JMenuItem("Oficio de aceptación"); // Opción del oficio.
+        menuPuntos.add(itemOficio); // Agrega la opción al menú de puntos.
 
         JPanel panelBotones = new JPanel(new FlowLayout()); // Fila centrada que no estira.
         panelBotones.add(btnNuevo); // Agrega nuevo.
@@ -110,15 +117,27 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
 
         // La búsqueda filtra la tabla en vivo con cada tecla escrita.
         txtBuscar.getDocument().addDocumentListener(new DocumentListener() { // Listener de escritura.
-            @Override public void insertUpdate(DocumentEvent e) { cargarDatos(); } // Al escribir.
-            @Override public void removeUpdate(DocumentEvent e) { cargarDatos(); } // Al borrar.
-            @Override public void changedUpdate(DocumentEvent e) { cargarDatos(); } // Al cambiar.
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                cargarDatos();
+            } // Al escribir.
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                cargarDatos();
+            } // Al borrar.
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                cargarDatos();
+            } // Al cambiar.
         }); // Fin del DocumentListener.
 
         btnNuevo.addActionListener(new ActionListener() { // Clic en Nuevo.
             @Override
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
-                new DialogoEstudiante(VentanaGestionEstudiantes.this, servicio, adminLogueado.getId(), null).setVisible(true); // Abre formulario de creación.
+                new DialogoEstudiante(VentanaGestionEstudiantes.this, servicio, adminLogueado.getId(), null)
+                        .setVisible(true); // Abre formulario de creación.
                 cargarDatos(); // Refresca la tabla respetando el filtro.
             } // Fin de actionPerformed.
         }); // Fin del listener.
@@ -128,7 +147,8 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
                 Estudiante sel = obtenerSeleccionado(); // Obtiene la fila seleccionada.
                 if (sel != null) { // Si hay selección válida...
-                    new DialogoEstudiante(VentanaGestionEstudiantes.this, servicio, adminLogueado.getId(), sel).setVisible(true); // Abre formulario de edición.
+                    new DialogoEstudiante(VentanaGestionEstudiantes.this, servicio, adminLogueado.getId(), sel)
+                            .setVisible(true); // Abre formulario de edición.
                     cargarDatos(); // Refresca la tabla.
                 } // Fin de validación.
             } // Fin de actionPerformed.
@@ -136,22 +156,30 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
 
         btnEstado.addActionListener(new ActionListener() { // Clic en Cambiar Estado.
             @Override
-            public void actionPerformed(ActionEvent e) { cambiarEstado(); } // Ejecuta lógica de estado.
+            public void actionPerformed(ActionEvent e) {
+                cambiarEstado();
+            } // Ejecuta lógica de estado.
         }); // Fin del listener.
 
         btnVerQR.addActionListener(new ActionListener() { // Clic en Ver QR.
             @Override
-            public void actionPerformed(ActionEvent e) { verQR(); } // Muestra la imagen del QR.
+            public void actionPerformed(ActionEvent e) {
+                verQR();
+            } // Muestra la imagen del QR.
         }); // Fin del listener.
 
         btnEliminar.addActionListener(new ActionListener() { // Clic en Eliminar.
             @Override
-            public void actionPerformed(ActionEvent e) { eliminarSeleccionado(); } // Ejecuta borrado seguro.
+            public void actionPerformed(ActionEvent e) {
+                eliminarSeleccionado();
+            } // Ejecuta borrado seguro.
         }); // Fin del listener.
 
-                btnMenu.addActionListener(new ActionListener() { // Escucha clic en los 3 puntos.
+        btnMenu.addActionListener(new ActionListener() { // Escucha clic en los 3 puntos.
             @Override
-            public void actionPerformed(ActionEvent e) { menuPuntos.show(btnMenu, 0, btnMenu.getHeight()); } // Despliega el menú bajo el botón.
+            public void actionPerformed(ActionEvent e) {
+                menuPuntos.show(btnMenu, 0, btnMenu.getHeight());
+            } // Despliega el menú bajo el botón.
         }); // Fin del listener.
 
         itemAjuste.addActionListener(new ActionListener() { // Escucha clic en ajustar horas.
@@ -159,8 +187,20 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
                 Estudiante sel = obtenerSeleccionado(); // Obtiene la fila seleccionada.
                 if (sel != null) { // Si hay selección válida...
-                    new DialogoAjusteHoras(VentanaGestionEstudiantes.this, sel, adminLogueado, servicio).setVisible(true); // Abre el diálogo con contraseña.
+                    new DialogoAjusteHoras(VentanaGestionEstudiantes.this, sel, adminLogueado, servicio)
+                            .setVisible(true); // Abre el diálogo con contraseña.
                     cargarDatos(); // Refresca la tabla tras el ajuste.
+                } // Fin de validación.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        itemOficio.addActionListener(new ActionListener() { // Escucha clic en oficio.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                Estudiante sel = obtenerSeleccionado(); // Obtiene la fila seleccionada.
+                if (sel != null) { // Si hay selección válida...
+                    new DialogoOficio(VentanaGestionEstudiantes.this, sel).setVisible(true); // Abre el formulario del
+                                                                                             // oficio.
                 } // Fin de validación.
             } // Fin de actionPerformed.
         }); // Fin del listener.
@@ -179,10 +219,14 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             } // Fin de evaluación de filtro.
             modelo.setRowCount(0); // Limpia filas actuales.
             for (Estudiante e : listaActual) { // Recorre cada estudiante.
-                modelo.addRow(new Object[]{e.getId(), e.getNombreCompleto(), e.getEscuela(), e.getCurp(), e.getCodigoUnico(), FormatoHoras.horasMinutos(e.getHorasAcumuladas()) + " / " + e.getHorasRequeridas() + "h", e.getEstado()}); // Horas en formato humano cerrado.
+                modelo.addRow(new Object[] { e.getId(), e.getNombreCompleto(), e.getEscuela(), e.getCurp(),
+                        e.getCodigoUnico(),
+                        FormatoHoras.horasMinutos(e.getHorasAcumuladas()) + " / " + e.getHorasRequeridas() + "h",
+                        e.getEstado() }); // Horas en formato humano cerrado.
             } // Fin del recorrido.
         } catch (SQLException ex) { // Captura error de BD.
-            JOptionPane.showMessageDialog(this, "Error al cargar datos: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); // Muestra error.
+            JOptionPane.showMessageDialog(this, "Error al cargar datos: " + ex.getMessage(), "Error",
+                    JOptionPane.ERROR_MESSAGE); // Muestra error.
         } // Fin del catch.
     } // Fin de cargarDatos.
 
@@ -190,7 +234,8 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
     private Estudiante obtenerSeleccionado() { // Obtiene selección.
         int fila = tabla.getSelectedRow(); // Índice de la fila seleccionada.
         if (fila == -1) { // Si no hay selección...
-            JOptionPane.showMessageDialog(this, "Seleccione un estudiante de la tabla.", "Aviso", JOptionPane.WARNING_MESSAGE); // ...avisa.
+            JOptionPane.showMessageDialog(this, "Seleccione un estudiante de la tabla.", "Aviso",
+                    JOptionPane.WARNING_MESSAGE); // ...avisa.
             return null; // Devuelve null.
         } // Fin de validación.
         return listaActual.get(fila); // Devuelve el objeto sincronizado con la fila.
@@ -199,20 +244,26 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
     // Elimina todo el rastro del alumno seleccionado previa confirmación explícita.
     private void eliminarSeleccionado() { // Borrado seguro con confirmación.
         Estudiante sel = obtenerSeleccionado(); // Obtiene selección.
-        if (sel == null) { return; } // Corta si no hay selección.
+        if (sel == null) {
+            return;
+        } // Corta si no hay selección.
         int confirmacion = JOptionPane.showConfirmDialog(this, // Pregunta al administrador.
-            "Se eliminara PERMANENTEMENTE a:\n" + sel.getNombreCompleto() + " (Folio " + sel.getId() + ")" + // Identifica al alumno.
-            "\nIncluye: asistencias, QR y fotografia." + // Lista lo que se borra.
-            "\nEl folio " + sel.getId() + " NO volvera a utilizarse." + // Aclara el retiro del folio.
-            "\nLa accion quedara firmada en auditoria." + // Aclara la responsabilidad.
-            "\n¿Desea continuar?", // Pregunta final.
-            "Eliminar registro", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE); // Título y tipo de diálogo.
+                "Se eliminara PERMANENTEMENTE a:\n" + sel.getNombreCompleto() + " (Folio " + sel.getId() + ")" + // Identifica
+                                                                                                                 // al
+                                                                                                                 // alumno.
+                        "\nIncluye: asistencias, QR y fotografia." + // Lista lo que se borra.
+                        "\nEl folio " + sel.getId() + " NO volvera a utilizarse." + // Aclara el retiro del folio.
+                        "\nLa accion quedara firmada en auditoria." + // Aclara la responsabilidad.
+                        "\n¿Desea continuar?", // Pregunta final.
+                "Eliminar registro", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE); // Título y tipo de
+                                                                                              // diálogo.
         if (confirmacion == JOptionPane.YES_OPTION) { // Solo si confirmó explícitamente...
             try { // Intenta el borrado completo.
                 servicio.eliminarEstudiante(sel.getId(), adminLogueado.getId()); // Borra rastro y firma auditoría.
                 cargarDatos(); // Refresca la tabla.
             } catch (Exception ex) { // Captura cualquier error.
-                JOptionPane.showMessageDialog(this, "Error al eliminar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); // Muestra error.
+                JOptionPane.showMessageDialog(this, "Error al eliminar: " + ex.getMessage(), "Error",
+                        JOptionPane.ERROR_MESSAGE); // Muestra error.
             } // Fin del catch.
         } // Fin de validación de confirmación.
     } // Fin de eliminarSeleccionado.
@@ -220,9 +271,12 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
     // Alterna el estado ACTIVO/INACTIVO del estudiante seleccionado.
     private void cambiarEstado() { // Lógica de estado.
         Estudiante sel = obtenerSeleccionado(); // Obtiene selección.
-        if (sel == null) { return; } // Corta si no hay selección.
+        if (sel == null) {
+            return;
+        } // Corta si no hay selección.
         if (sel.getEstado().equals("FINALIZADO")) { // Si ya finalizó...
-            JOptionPane.showMessageDialog(this, "Un estudiante FINALIZADO no puede cambiar de estado.", "Aviso", JOptionPane.WARNING_MESSAGE); // ...bloquea.
+            JOptionPane.showMessageDialog(this, "Un estudiante FINALIZADO no puede cambiar de estado.", "Aviso",
+                    JOptionPane.WARNING_MESSAGE); // ...bloquea.
             return; // Corta ejecución.
         } // Fin de validación.
         String nuevoEstado = sel.getEstado().equals("ACTIVO") ? "INACTIVO" : "ACTIVO"; // Alterna estado.
@@ -230,21 +284,27 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             servicio.cambiarEstadoEstudiante(sel.getId(), nuevoEstado, adminLogueado.getId()); // Guarda con auditoría.
             cargarDatos(); // Refresca la tabla.
         } catch (SQLException ex) { // Captura error de BD.
-            JOptionPane.showMessageDialog(this, "Error al cambiar estado: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); // Muestra error.
+            JOptionPane.showMessageDialog(this, "Error al cambiar estado: " + ex.getMessage(), "Error",
+                    JOptionPane.ERROR_MESSAGE); // Muestra error.
         } // Fin del catch.
     } // Fin de cambiarEstado.
 
     // Muestra la imagen PNG del QR del estudiante seleccionado.
     private void verQR() { // Visor de QR.
         Estudiante sel = obtenerSeleccionado(); // Obtiene selección.
-        if (sel == null) { return; } // Corta si no hay selección.
+        if (sel == null) {
+            return;
+        } // Corta si no hay selección.
         File archivo = new File("datos/qr/" + sel.getCodigoUnico() + ".png"); // Ruta del PNG.
         if (!archivo.exists()) { // Si no existe...
-            JOptionPane.showMessageDialog(this, "No se encontró el archivo QR en disco.", "Error", JOptionPane.ERROR_MESSAGE); // ...avisa.
+            JOptionPane.showMessageDialog(this, "No se encontró el archivo QR en disco.", "Error",
+                    JOptionPane.ERROR_MESSAGE); // ...avisa.
             return; // Corta ejecución.
         } // Fin de validación.
         ImageIcon icono = new ImageIcon(archivo.getAbsolutePath()); // Carga la imagen.
         JLabel lblQR = new JLabel(icono); // Etiqueta con la imagen.
-        JOptionPane.showMessageDialog(this, lblQR, "QR de " + sel.getNombreCompleto(), JOptionPane.PLAIN_MESSAGE); // Muestra el QR.
+        JOptionPane.showMessageDialog(this, lblQR, "QR de " + sel.getNombreCompleto(), JOptionPane.PLAIN_MESSAGE); // Muestra
+                                                                                                                   // el
+                                                                                                                   // QR.
     } // Fin de verQR.
 } // Fin de la clase VentanaGestionEstudiantes.
