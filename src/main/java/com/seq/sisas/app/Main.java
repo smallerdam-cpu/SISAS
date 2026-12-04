@@ -4,6 +4,7 @@ import com.seq.sisas.db.InicializadorSistema; // Garantiza que la BD exista.
 import com.seq.sisas.ui.VentanaLogin; // Ventana gráfica de autenticación.
 import java.sql.SQLException; // Captura errores de base de datos.
 import javax.swing.SwingUtilities; // Utilidad para manejar el hilo de interfaz gráfica (EDT).
+import javax.swing.JOptionPane; // Muestra el aviso de error sin cerrar el programa.
 import javax.swing.UIManager; // Para cambiar el aspecto visual de las ventanas.
 
 /**
@@ -15,6 +16,21 @@ import javax.swing.UIManager; // Para cambiar el aspecto visual de las ventanas.
 public class Main { // Clase principal.
 
     public static void main(String[] args) { // Punto de entrada.
+
+        // 0. Manejador global: si un error inesperado ocurre en cualquier ventana,
+// muestra el aviso y el programa sigue, en vez de cerrarse de golpe.
+Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+    @Override
+    public void uncaughtException(Thread hilo, Throwable error) {
+        error.printStackTrace(); // Deja la traza en la consola para diagnosticar.
+        JOptionPane.showMessageDialog(null,
+                "Ocurrió un error inesperado, pero el programa sigue abierto.\n"
+                + "Error: " + error.getMessage()
+                + "\n\nSi se repite, anota qué estabas haciendo y avísame.",
+                "Error inesperado",
+                JOptionPane.ERROR_MESSAGE); // Aviso sin cerrar el programa.
+    }
+});
 
         // 1. Preparar la base de datos antes de abrir cualquier ventana.
         try { // Intenta inicializar SQLite.

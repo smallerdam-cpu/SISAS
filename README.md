@@ -96,7 +96,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-04: Registro de estudiantes — corrección: el campo Horas requeridas estaba tapado por el combo de Estado civil, ahora tiene su propia fila.
 - 2026-12-04: Registro de estudiantes — corrección: la etiqueta de Estado civil estaba perdida y el combo quedaba en su lugar.
 - 2026-12-04: Registro de estudiantes — formulario por secciones (escolares, personales, foto), CURP y fecha de nacimiento opcionales (el folio es el identificador) y corrección del oficio al registrar.
-
+- 2026-12-04: Main con manejador global de errores — si ocurre un error inesperado en cualquier ventana, muestra el aviso y el programa sigue abierto en vez de cerrarse.
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
