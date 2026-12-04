@@ -103,6 +103,8 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
         JPopupMenu menuPuntos = new JPopupMenu(); // Menú contextual desplegable.
         JMenuItem itemAjuste = new JMenuItem("Ajustar horas (agregar/quitar)"); // Opción de ajuste manual.
         menuPuntos.add(itemAjuste); // Agrega la opción al menú de puntos.
+        JMenuItem itemManual = new JMenuItem("Registrar asistencia manual"); // Opción de carga de hoja firmada.
+        menuPuntos.add(itemManual); // Agrega la opción al menú de puntos.
         JMenuItem itemOficio = new JMenuItem("Oficio de aceptación"); // Opción del oficio.
         menuPuntos.add(itemOficio); // Agrega la opción al menú de puntos.
 
@@ -199,7 +201,23 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
                 Estudiante sel = obtenerSeleccionado(); // Obtiene la fila seleccionada.
                 if (sel != null) { // Si hay selección válida...
-                    new DialogoOficio(VentanaGestionEstudiantes.this, sel, adminLogueado.getId()).setVisible(true); // Abre el formulario del oficio.
+                    new DialogoOficio(VentanaGestionEstudiantes.this, sel, adminLogueado.getId()).setVisible(true); // Abre
+                                                                                                                    // el
+                                                                                                                    // formulario
+                                                                                                                    // del
+                                                                                                                    // oficio.
+                } // Fin de validación.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        itemManual.addActionListener(new ActionListener() { // Escucha clic en asistencia manual.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                Estudiante sel = obtenerSeleccionado(); // Obtiene la fila seleccionada.
+                if (sel != null) { // Si hay selección válida...
+                    new DialogoAsistenciaManual(VentanaGestionEstudiantes.this, sel, adminLogueado.getId())
+                            .setVisible(true); // Abre la carga de días.
+                    cargarDatos(); // Refresca la tabla tras la carga.
                 } // Fin de validación.
             } // Fin de actionPerformed.
         }); // Fin del listener.
