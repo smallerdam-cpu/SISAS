@@ -335,7 +335,7 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         gbc.anchor = GridBagConstraints.WEST;
         panelCampos.add(txtEspecialidad, gbc);
         gbc.gridx = 0;
-        gbc.gridy = 14;
+        gbc.gridy = 12;
         gbc.anchor = GridBagConstraints.EAST;
         panelCampos.add(new JLabel("Género:"), gbc);
         gbc.gridx = 1;
@@ -344,10 +344,9 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         gbc.gridx = 0;
         gbc.gridy = 13;
         gbc.anchor = GridBagConstraints.EAST;
-        panelCampos.add(new JLabel("Estado civil:"), gbc);
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
         panelCampos.add(cmbEstadoCivil, gbc);
+        gbc.gridx = 0;
+        gbc.gridy = 14;
         gbc.anchor = GridBagConstraints.EAST;
         panelCampos.add(new JLabel("Horas requeridas (*):"), gbc);
         gbc.gridx = 1;
