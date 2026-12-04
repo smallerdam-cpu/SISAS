@@ -25,6 +25,7 @@ import javax.swing.JFrame; // Ventana padre.
 import javax.swing.JLabel; // Etiqueta.
 import javax.swing.JOptionPane; // Diálogos de aviso.
 import javax.swing.JPanel; // Contenedor.
+import javax.swing.JScrollPane; // Barra de desplazamiento.
 import javax.swing.JTextField; // Campo de texto.
 import javax.swing.event.DocumentEvent; // Evento de escritura.
 import javax.swing.event.DocumentListener; // Escuchador de escritura.
@@ -89,7 +90,7 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         this.servicioInstitucion = new ServicioInstitucion(); // Inicializa servicio de planteles.
 
         setTitle(existente == null ? "Registrar Estudiante" : "Editar Estudiante"); // Título según modo.
-        setSize(680, 860); // Tamaño inicial del diálogo.
+        setSize(680, 760); // Tamaño inicial del diálogo.
         setLocationRelativeTo(owner); // Centra sobre el padre.
 
         // --- Casillas con medida fija ---
@@ -376,7 +377,9 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
         panelBotones.add(btnGuardar); // Agrega guardar.
         panelBotones.add(btnCancelar); // Agrega cancelar.
 
-        add(panelCampos, BorderLayout.CENTER); // Cuadrícula al centro.
+        JScrollPane scroll = new JScrollPane(panelCampos); // Barra para bajar en pantallas chicas.
+        scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED); // Solo aparece si hace falta.
+        add(scroll, BorderLayout.CENTER); // Cuadrícula con barra al centro.
         add(panelBotones, BorderLayout.SOUTH); // Botones abajo.
 
         btnGuardar.addActionListener(new ActionListener() { // Escucha clic en guardar.

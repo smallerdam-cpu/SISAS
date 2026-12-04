@@ -92,6 +92,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-04: Historial de hoja firmada — el servicio ya puede registrar un día manual con fecha, entrada y salida.
 - 2026-12-04: Historial de hoja firmada — ventana para cargar los días uno por uno (avanza la fecha sola al guardar).
 - 2026-12-04: Historial de hoja firmada — opción "Registrar asistencia manual" en el menú de Gestión de Estudiantes.
+- 2026-12-04: Registro de estudiantes — la ventana ahora tiene barra de desplazamiento y los botones Guardar/Cancelar siempre visibles en pantallas chicas.
 
 ## Creador
 
