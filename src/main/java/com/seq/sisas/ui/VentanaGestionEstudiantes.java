@@ -199,8 +199,7 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
                 Estudiante sel = obtenerSeleccionado(); // Obtiene la fila seleccionada.
                 if (sel != null) { // Si hay selección válida...
-                    new DialogoOficio(VentanaGestionEstudiantes.this, sel).setVisible(true); // Abre el formulario del
-                                                                                             // oficio.
+                    new DialogoOficio(VentanaGestionEstudiantes.this, sel, adminLogueado.getId()).setVisible(true); // Abre el formulario del oficio.
                 } // Fin de validación.
             } // Fin de actionPerformed.
         }); // Fin del listener.

@@ -13,7 +13,6 @@ import java.awt.print.PrinterException; // Error de impresión.
 import java.awt.print.PrinterJob; // Trabajo de impresión del sistema.
 import java.util.Map; // Mapa de datos.
 import javax.swing.JButton; // Botón.
-import javax.swing.JDialog; // Ventana modal.
 import javax.swing.JFrame; // Ventana padre.
 import javax.swing.JOptionPane; // Diálogos.
 import javax.swing.JPanel; // Contenedor.
@@ -25,13 +24,13 @@ import javax.swing.JScrollPane; // Scroll para la hoja.
  * - Es abierto por com.seq.sisas.ui.DialogoOficio con los datos llenados.
  * - Contiene y dibuja com.seq.sisas.ui.PanelDisenoOficio (sin edición).
  */
-public class DialogoVistaPreviaOficio extends JDialog { // Hereda de JDialog.
+public class DialogoVistaPreviaOficio extends JFrame { // Hereda de JFrame (con minimizar).
 
     private PanelDisenoOficio hoja; // La hoja del oficio dibujada.
 
     // Constructor: recibe los datos del oficio.
     public DialogoVistaPreviaOficio(JFrame owner, Map<String, String> datos) { // Recibe datos.
-        super(owner, false); // false = no modal: permite moverse entre ventanas.
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Cierra solo esta ventana.
         setTitle("Vista Previa - Oficio de Aceptación"); // Título del visor.
         setSize(780, 900); // Tamaño del visor.
         setLocationRelativeTo(owner); // Centra sobre el padre.

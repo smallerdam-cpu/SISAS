@@ -18,7 +18,7 @@ import java.util.Map; // Mapa.
 import javax.swing.JButton; // Botón.
 import javax.swing.JComboBox; // Lista desplegable.
 import javax.swing.JComponent; // Componente genérico.
-import javax.swing.JDialog; // Ventana modal.
+import com.seq.sisas.servicio.ServicioEstudiante; // Lógica de alumnos.
 import javax.swing.JFrame; // Ventana padre.
 import javax.swing.JLabel; // Etiqueta.
 import javax.swing.JOptionPane; // Diálogos.
@@ -33,7 +33,7 @@ import javax.swing.JCheckBox; // Casilla de verificación.
  * - Es abierto por com.seq.sisas.ui.VentanaGestionEstudiantes.
  * - Abre com.seq.sisas.ui.DialogoVistaPreviaOficio con los datos llenados.
  */
-public class DialogoOficio extends JDialog { // Hereda de JDialog (modal).
+public class DialogoOficio extends JFrame { // Hereda de JFrame (con minimizar).
 
     private static final int ANCHO_CAMPO = 320; // Ancho fijo de las casillas.
     private static final int ALTO_CAMPO = 26; // Alto fijo de las casillas.
@@ -42,6 +42,9 @@ public class DialogoOficio extends JDialog { // Hereda de JDialog (modal).
             "septiembre", "octubre", "noviembre", "diciembre" }; // Meses en español.
 
     private JFrame owner; // Ventana padre.
+    private Estudiante estudiante; // Alumno del oficio.
+    private ServicioEstudiante servicio; // Lógica de alumnos.
+    private Integer adminId; // Admin responsable.
     private JTextField txtNumero; // Número de oficio.
     private JTextField txtAnio; // Año del oficio.
     private JTextField txtAsunto; // Asunto.
@@ -72,9 +75,12 @@ public class DialogoOficio extends JDialog { // Hereda de JDialog (modal).
     private JCheckBox chkTipoNegrita; // Negrita en el tipo.
 
     // Constructor: recibe al padre y al alumno del oficio.
-    public DialogoOficio(JFrame owner, Estudiante estudiante) { // Recibe datos.
-        super(owner, true); // true = modal.
+    public DialogoOficio(JFrame owner, Estudiante estudiante, Integer adminId) { // Recibe datos.
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Cierra solo esta ventana.
         this.owner = owner; // Guarda al padre.
+        this.estudiante = estudiante; // Guarda al alumno.
+        this.servicio = new ServicioEstudiante(); // Inicializa el servicio.
+        this.adminId = adminId; // Guarda al admin.
         setTitle("Oficio de Aceptación - " + estudiante.getNombreCompleto()); // Título.
         setSize(560, 720); // Tamaño del diálogo.
         setLocationRelativeTo(owner); // Centra sobre el padre.
@@ -83,7 +89,7 @@ public class DialogoOficio extends JDialog { // Hereda de JDialog (modal).
         String escuela = inst == null ? nulo(estudiante.getEscuela()) : inst.getNombre(); // Nombre del plantel.
         String director = inst == null ? "" : nulo(inst.getDirector()); // Director del plantel.
 
-        txtNumero = campo(""); // Número manual (vacío).
+        txtNumero = campo(siguienteNumeroOficio()); // Número siguiente al último guardado.
         txtAnio = campo(String.valueOf(LocalDate.now().getYear())); // Año actual.
         txtAsunto = campo(asuntoPorTipo(estudiante.getTipoServicio())); // Asunto según el tipo.
         txtFecha = campo(fechaHoy()); // Fecha de hoy.
@@ -149,12 +155,15 @@ public class DialogoOficio extends JDialog { // Hereda de JDialog (modal).
         agregarFila(panel, gbc, fila++, "Firma (nombre):", txtFirmaNombre); // Firma nombre.
         agregarFila(panel, gbc, fila++, "Firma (cargo):", txtFirmaCargo); // Firma cargo.
 
+        JButton btnGuardar = new JButton("Guardar cambios"); // Botón guardar.
+        btnGuardar.setPreferredSize(new Dimension(150, 30)); // Medida fija.
         JButton btnVistaPrevia = new JButton("Vista previa"); // Botón vista previa.
         btnVistaPrevia.setPreferredSize(new Dimension(130, 30)); // Medida fija.
         JButton btnCerrar = new JButton("Cerrar"); // Botón cerrar.
         btnCerrar.setPreferredSize(new Dimension(130, 30)); // Medida fija.
         JPanel panelBotones = new JPanel(new FlowLayout()); // Fila centrada.
         panelBotones.add(btnVistaPrevia); // Agrega vista previa.
+        panelBotones.add(btnGuardar); // Agrega guardar.
         panelBotones.add(btnCerrar); // Agrega cerrar.
 
         add(new JScrollPane(panel), BorderLayout.CENTER); // Formulario con desplazamiento.
@@ -168,8 +177,19 @@ public class DialogoOficio extends JDialog { // Hereda de JDialog (modal).
                             JOptionPane.WARNING_MESSAGE);
                     return;
                 } // Falta el número.
+                try {
+                    ConfiguracionSistema.guardarUltimoNumeroOficio(txtNumero.getText().trim());
+                } catch (Exception ex) {
+                } // Guarda el folio.
                 new DialogoVistaPreviaOficio(owner, armarDatos()).setVisible(true); // Abre la vista previa.
             } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        btnGuardar.addActionListener(new ActionListener() { // Escucha clic en guardar.
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                guardarCambios();
+            } // Guarda los datos.
         }); // Fin del listener.
 
         btnCerrar.addActionListener(new ActionListener() { // Escucha clic en cerrar.
@@ -251,6 +271,97 @@ public class DialogoOficio extends JDialog { // Hereda de JDialog (modal).
     private String enNegrita(String valor, boolean negrita) { // Negrita.
         return negrita && !valor.isEmpty() ? "*" + valor + "*" : valor; // Con o sin asteriscos.
     } // Fin de enNegrita.
+
+    // Guarda en la base de datos los cambios hechos en el formulario.
+    private void guardarCambios() { // Guardado.
+        String nombreNuevo = txtNombre.getText().trim(); // Nombre escrito.
+        if (nombreNuevo.equalsIgnoreCase(nulo(estudiante.getNombreCompleto()))) {
+            nombreNuevo = estudiante.getNombreCompleto();
+        } // Conserva las mayúsculas originales.
+        estudiante.setNombreCompleto(nombreNuevo); // Nombre.
+        estudiante.setMatricula(txtMatricula.getText().trim()); // Matrícula.
+        String espNueva = txtEspecialidad.getText().trim(); // Especialidad escrita.
+        if (espNueva.equalsIgnoreCase(nulo(estudiante.getEspecialidad()))) {
+            espNueva = estudiante.getEspecialidad();
+        } // Conserva las mayúsculas originales.
+        estudiante.setEspecialidad(espNueva); // Especialidad.
+        estudiante.setTipoServicio((String) cmbTipo.getSelectedItem()); // Tipo.
+        estudiante.setFechaIngreso(parsearFecha(txtFechaIngreso.getText().trim(), estudiante.getFechaIngreso())); // Ingreso.
+        estudiante.setFechaFin(parsearFecha(txtFechaFin.getText().trim(), estudiante.getFechaFin())); // Fin.
+        try {
+            estudiante.setHorasRequeridas(Integer.parseInt(txtHoras.getText().trim()));
+        } catch (Exception ex) {
+        } // Horas.
+        estudiante.setEscuela(txtEscuela.getText().trim()); // Escuela.
+        Institucion inst = buscarInstitucionPorNombre(txtEscuela.getText().trim()); // Plantel por nombre.
+        if (inst != null) {
+            estudiante.setInstitucionId(inst.getId());
+        } // Actualiza el plantel.
+        try { // Intenta guardar.
+            servicio.actualizarEstudiante(estudiante, adminId, null); // Guarda con auditoría (sin cambiar la foto).
+            JOptionPane.showMessageDialog(this, "Datos del alumno actualizados.", "Éxito",
+                    JOptionPane.INFORMATION_MESSAGE); // Confirma.
+        } catch (Exception ex) { // Si falla...
+            JOptionPane.showMessageDialog(this, "No se pudo guardar: " + ex.getMessage(), "Error",
+                    JOptionPane.ERROR_MESSAGE); // Muestra error.
+        } // Fin del catch.
+    } // Fin de guardarCambios.
+
+    // Convierte "07 de septiembre del 2026" a "2026-09-07" (o deja el original si
+    // no se entiende).
+    private String parsearFecha(String texto, String original) { // Conversión.
+        if (texto == null || texto.trim().isEmpty()) {
+            return original;
+        } // Vacío: deja el original.
+        String t = texto.trim(); // Texto limpio.
+        if (t.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            return t;
+        } // Ya está en formato de BD.
+        try { // Intenta convertir.
+            String[] partes = t.split(" de | del "); // Día, mes y año.
+            if (partes.length == 3) { // Tres partes...
+                int dia = Integer.parseInt(partes[0].trim()); // Día.
+                int mes = 0; // Mes numérico.
+                for (int i = 0; i < MESES.length; i++) {
+                    if (MESES[i].equals(partes[1].trim())) {
+                        mes = i + 1;
+                    }
+                } // Busca el mes.
+                int anio = Integer.parseInt(partes[2].trim()); // Año.
+                if (mes > 0) {
+                    return String.format("%04d-%02d-%02d", anio, mes, dia);
+                } // Fecha BD.
+            } // Fin de tres partes.
+        } catch (Exception ex) { // Si falla...
+            // ...se deja el original.
+        } // Fin del catch.
+        return original; // Sin cambios.
+    } // Fin de parsearFecha.
+
+    // Número siguiente al último folio guardado (vacío si nunca se guardó uno).
+    private String siguienteNumeroOficio() { // Siguiente folio.
+        String ultimo = ConfiguracionSistema.obtenerUltimoNumeroOficio(); // Último guardado.
+        try {
+            return String.valueOf(Integer.parseInt(ultimo.trim()) + 1);
+        } // Siguiente.
+        catch (Exception ex) {
+            return "";
+        } // Sin último: vacío.
+    } // Fin de siguienteNumeroOficio.
+
+    // Busca el plantel por nombre (null si no existe).
+    private Institucion buscarInstitucionPorNombre(String nombre) { // Búsqueda.
+        try { // Intenta leer.
+            for (Institucion inst : new ServicioInstitucion().listar()) { // Recorre planteles.
+                if (inst.getNombre() != null && inst.getNombre().equalsIgnoreCase(nombre.trim())) {
+                    return inst;
+                } // Encontrado.
+            } // Fin del recorrido.
+        } catch (Exception ex) { // Si falla la lectura...
+            // ...se ignora.
+        } // Fin del catch.
+        return null; // No encontrado.
+    } // Fin de buscarInstitucionPorNombre.
 
     // Busca el plantel por id (null si no existe).
     private Institucion buscarInstitucion(int id) { // Búsqueda.
