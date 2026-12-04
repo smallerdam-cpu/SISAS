@@ -129,8 +129,8 @@ public class InicializadorSistema { // Clase de instalación/arranque de la BD.
                 if (!cols.contains("direccion")) {
                     st.executeUpdate("ALTER TABLE estudiantes ADD COLUMN direccion TEXT");
                 } // Agrega dirección si falta.
-                // Índice idx_est_curp eliminado en V11: la CURP ya no es única sola,
-                // es única por CURP + tipo_servicio (doble folio).
+                  // Índice idx_est_curp eliminado en V11: la CURP ya no es única sola,
+                  // es única por CURP + tipo_servicio (doble folio).
             } // Cierra Statement de migración.
 
             // --- Migración V7: agrega columna de fotografía sin borrar datos. ---
@@ -219,19 +219,48 @@ public class InicializadorSistema { // Clase de instalación/arranque de la BD.
 
             // --- Migración V10: niveles PREPA/UNIVERSIDAD a MEDIA_SUPERIOR/SUPERIOR. ---
             try (Statement st = con.createStatement()) { // Statement para la migración.
-                st.executeUpdate("UPDATE instituciones SET nivel = 'MEDIA_SUPERIOR' WHERE nivel = 'PREPA'"); // Prepas a Media Superior.
-                st.executeUpdate("UPDATE instituciones SET nivel = 'SUPERIOR' WHERE nivel = 'UNIVERSIDAD'"); // Universidades a Superior.
-                st.executeUpdate("UPDATE estudiantes SET nivel = 'MEDIA_SUPERIOR' WHERE nivel = 'PREPA'"); // Alumnos prepa a Media Superior.
-                st.executeUpdate("UPDATE estudiantes SET nivel = 'SUPERIOR' WHERE nivel = 'UNIVERSIDAD'"); // Alumnos universidad a Superior.
+                st.executeUpdate("UPDATE instituciones SET nivel = 'MEDIA_SUPERIOR' WHERE nivel = 'PREPA'"); // Prepas a
+                                                                                                             // Media
+                                                                                                             // Superior.
+                st.executeUpdate("UPDATE instituciones SET nivel = 'SUPERIOR' WHERE nivel = 'UNIVERSIDAD'"); // Universidades
+                                                                                                             // a
+                                                                                                             // Superior.
+                st.executeUpdate("UPDATE estudiantes SET nivel = 'MEDIA_SUPERIOR' WHERE nivel = 'PREPA'"); // Alumnos
+                                                                                                           // prepa a
+                                                                                                           // Media
+                                                                                                           // Superior.
+                st.executeUpdate("UPDATE estudiantes SET nivel = 'SUPERIOR' WHERE nivel = 'UNIVERSIDAD'"); // Alumnos
+                                                                                                           // universidad
+                                                                                                           // a
+                                                                                                           // Superior.
             } // Cierra Statement de migración V10.
             System.out.println("SISAS: Migración V10 aplicada (niveles a MEDIA_SUPERIOR y SUPERIOR)."); // Confirma V10.
 
             // --- Migración V11: CURP única por tipo de servicio (doble folio). ---
             try (Statement st = con.createStatement()) { // Statement para la migración.
                 st.executeUpdate("DROP INDEX IF EXISTS idx_est_curp"); // Quita el índice de CURP única sola.
-                st.executeUpdate("CREATE UNIQUE INDEX IF NOT EXISTS idx_est_curp_tipo ON estudiantes(curp, tipo_servicio)"); // CURP + tipo únicos.
+                st.executeUpdate(
+                        "CREATE UNIQUE INDEX IF NOT EXISTS idx_est_curp_tipo ON estudiantes(curp, tipo_servicio)"); // CURP
+                                                                                                                    // +
+                                                                                                                    // tipo
+                                                                                                                    // únicos.
             } // Cierra Statement de migración V11.
             System.out.println("SISAS: Migración V11 aplicada (CURP única por tipo de servicio)."); // Confirma V11.
+
+            // --- Migración V12: agrega género y estado civil a estudiantes sin borrar
+            // datos. ---
+            try (Statement st = con.createStatement()) { // Statement para la migración.
+                try {
+                    st.executeUpdate("ALTER TABLE estudiantes ADD COLUMN genero TEXT");
+                } catch (SQLException e) {
+                } // La columna ya existe: se ignora.
+                try {
+                    st.executeUpdate("ALTER TABLE estudiantes ADD COLUMN estado_civil TEXT");
+                } catch (SQLException e) {
+                } // La columna ya existe: se ignora.
+            } // Cierra Statement de migración V12.
+            System.out.println("SISAS: Migración V12 aplicada (género y estado civil en estudiantes)."); // Confirma
+                                                                                                         // V12.
 
         } // La conexión se cierra automáticamente aquí.
     } // Fin del método inicializar.

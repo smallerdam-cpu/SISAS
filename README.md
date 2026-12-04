@@ -86,6 +86,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-04: Oficio de aceptación — ventanas con minimizar y movimiento libre, guardar cambios del alumno desde el formulario y número de oficio persistente (el siguiente ya viene sugerido).
 - 2026-12-04: Oficio de aceptación — al registrar o editar un alumno, el programa pregunta si se genera su oficio de aceptación.
 - 2026-12-04: Registro de estudiantes — género y estado civil (campos nuevos en el modelo).
+- 2026-12-04: Registro de estudiantes — migración V12 agrega género y estado civil a la base de datos.
 
 ## Creador
 
