@@ -105,6 +105,9 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-04: Ayuda actualizada — sin Excel, CURP y fecha de nacimiento opcionales, niveles y tipos v1.1, doble folio, oficio, ajuste y asistencia manual, y guardia de una sola tarea.
 - 2026-12-04: Acerca de oficial v1.0.0 — escudo propio de la Dirección (birrete, libro y laureles), escala proporcional sin estirar, descripción en 2 líneas, dependencia Departamento de Gestión y Vinculación en Zona Norte, sin logos SEQ.
 - 2026-12-04: Botón de 3 puntos con fuente Segoe UI Symbol: Segoe UI no tiene el glifo ⋮ y salía un cuadro vacío.
+- 2026-12-04: Tema claro cálido de alto contraste — fondo crema, letra 15, filas de tabla más altas; botones con fondo nativo de Windows y letra oscura (el tema de Windows ignora el fondo del botón); no toca el reporte ni el Acerca de.
+- 2026-12-04: Diálogos chicos (Configuración, Administrador, Ajuste de Horas, Asistencia Manual) con tamaño automático y campos flexibles: ya no se aplastan con la letra 15.
+- 2026-12-04: Menú de 3 puntos con MenuUtil: se abre hacia arriba cuando no cabe abajo, nunca se esconde bajo la barra de Windows; botones de Gestión sin ancho fijo.
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
