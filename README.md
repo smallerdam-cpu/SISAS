@@ -104,6 +104,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-04: Diálogos chicos (Configuración, Administrador, Respaldo, Acerca de) ya se pueden estirar.
 - 2026-12-04: Ayuda actualizada — sin Excel, CURP y fecha de nacimiento opcionales, niveles y tipos v1.1, doble folio, oficio, ajuste y asistencia manual, y guardia de una sola tarea.
 - 2026-12-04: Acerca de oficial v1.0.0 — escudo propio de la Dirección (birrete, libro y laureles), escala proporcional sin estirar, descripción en 2 líneas, dependencia Departamento de Gestión y Vinculación en Zona Norte, sin logos SEQ.
+- 2026-12-04: Botón de 3 puntos con fuente Segoe UI Symbol: Segoe UI no tiene el glifo ⋮ y salía un cuadro vacío.
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,

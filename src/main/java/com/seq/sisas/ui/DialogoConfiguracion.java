@@ -19,6 +19,11 @@ import javax.swing.JTextField; // Campo de texto.
 
 /**
  * DialogoConfiguracion (corregido): casillas anchas y editables sin depender de copias parciales.
+ * PASO 75: tamaño automático con pack() y campos flexibles. Antes tenía tamaño
+ * fijo (470x230) y campos fijos de 320x26: con la letra 15 del tema, las etiquetas
+ * son más anchas y el contenido no cabía, así que GridBagLayout aplastaba los
+ * campos hasta dejarlos como rayitas. Ahora el diálogo se ajusta a su contenido
+ * y los campos se estiran en vez de aplastarse.
  * CONEXIONES:
  * - Es abierto desde el menú Reportes de com.seq.sisas.ui.VentanaPrincipal.
  * - Lee y escribe com.seq.sisas.utilidad.ConfiguracionSistema.
@@ -26,8 +31,6 @@ import javax.swing.JTextField; // Campo de texto.
 public class DialogoConfiguracion extends JDialog { // Hereda de JDialog (modal).
 
     // ====== MEDIDAS EDITABLES (en píxeles) ======
-    private static final int ANCHO_CAMPO = 320; // Ancho fijo de las casillas.
-    private static final int ALTO_CAMPO = 26; // Alto fijo de las casillas.
     private static final int ANCHO_BOTON = 110; // Ancho fijo de los botones.
     private static final int ALTO_BOTON = 30; // Alto fijo de los botones.
     private static final int ESPACIO = 6; // Margen entre componentes.
@@ -41,39 +44,35 @@ public class DialogoConfiguracion extends JDialog { // Hereda de JDialog (modal)
     public DialogoConfiguracion(JFrame owner) { // Recibe al padre.
         super(owner, true); // true = modal.
         setTitle("Configuración de Firma, Cargo y Lema Anual"); // Título del diálogo.
-        setSize(470, 230); // Tamaño del diálogo.
-        setLocationRelativeTo(owner); // Centra sobre el padre.
 
         // Constructor con 30 columnas: garantiza ancho aunque falle cualquier otra medida.
+        // Sin tamaño fijo: el campo toma su alto de la letra 15 (ya no se corta el texto).
         txtNombre = new JTextField(30); // Campo de nombre con ancho base de 30 columnas.
         txtNombre.setText(ConfiguracionSistema.obtenerNombreDirectora()); // Carga el nombre actual.
-        txtNombre.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija exacta.
 
         txtCargo = new JTextField(30); // Campo de cargo con ancho base de 30 columnas.
         txtCargo.setText(ConfiguracionSistema.obtenerCargoDirectora()); // Carga el cargo actual.
-        txtCargo.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija exacta.
 
         txtLema = new JTextField(30); // Campo de lema con ancho base de 30 columnas.
         txtLema.setText(ConfiguracionSistema.obtenerLemaAnual()); // Carga el lema actual.
-        txtLema.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija exacta.
 
         JPanel panel = new JPanel(new GridBagLayout()); // Cuadrícula que no estira.
         GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
         gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen uniforme.
 
-        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel("Nombre de la directora:"), gbc); // Etiqueta de nombre.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Campo flexible: se estira, no se aplasta.
         panel.add(txtNombre, gbc); // Campo de nombre.
 
-        gbc.gridx = 0; gbc.gridy = 1; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel("Cargo:"), gbc); // Etiqueta de cargo.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Campo flexible: se estira, no se aplasta.
         panel.add(txtCargo, gbc); // Campo de cargo.
 
-        gbc.gridx = 0; gbc.gridy = 2; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel("Lema anual:"), gbc); // Etiqueta de lema.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Campo flexible: se estira, no se aplasta.
         panel.add(txtLema, gbc); // Campo de lema.
 
         JButton btnGuardar = new JButton("Guardar"); // Botón guardar.
@@ -86,6 +85,9 @@ public class DialogoConfiguracion extends JDialog { // Hereda de JDialog (modal)
 
         add(panel, BorderLayout.CENTER); // Cuadrícula al centro.
         add(panelBotones, BorderLayout.SOUTH); // Botones abajo.
+
+        pack(); // Tamaño automático según el contenido (letra 15 incluida).
+        setLocationRelativeTo(owner); // Centra sobre el padre (después de pack).
 
         btnGuardar.addActionListener(new ActionListener() { // Escucha clic en guardar.
             @Override

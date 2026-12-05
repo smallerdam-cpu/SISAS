@@ -22,6 +22,10 @@ import javax.swing.JTextField; // Campo de texto.
 
 /**
  * DialogoAdministrador: formulario para crear o editar cuentas de administración.
+ * PASO 75: tamaño automático con pack() y campos flexibles. Tenía el mismo
+ * problema que Configuración: tamaño fijo (420x240) y campos fijos de 220x26;
+ * con la letra 15 del tema, GridBagLayout aplastaba los campos. Ahora el
+ * diálogo se ajusta a su contenido y los campos se estiran.
  * CONEXIONES:
  * - Es abierto por com.seq.sisas.ui.VentanaGestionAdministradores.
  * - Usa com.seq.sisas.servicio.ServicioAdministradores.
@@ -29,8 +33,6 @@ import javax.swing.JTextField; // Campo de texto.
 public class DialogoAdministrador extends JDialog { // Hereda de JDialog (modal).
 
     // ====== MEDIDAS EDITABLES (en píxeles) ======
-    private static final int ANCHO_CAMPO = 220; // Ancho fijo de casillas.
-    private static final int ALTO_CAMPO = 26; // Alto fijo de casillas.
     private static final int ANCHO_BOTON = 110; // Ancho fijo de botones.
     private static final int ALTO_BOTON = 30; // Alto fijo de botones.
     private static final int ESPACIO = 6; // Margen entre componentes.
@@ -52,15 +54,11 @@ public class DialogoAdministrador extends JDialog { // Hereda de JDialog (modal)
         this.existente = existente; // Guarda la cuenta a editar (o null).
 
         setTitle(existente == null ? "Nuevo Administrador" : "Editar Administrador"); // Título según modo.
-        setSize(420, 240); // Tamaño del diálogo.
-        setLocationRelativeTo(owner); // Centra sobre el padre.
 
+        // Sin tamaño fijo: el campo toma su alto de la letra 15 (ya no se corta el texto).
         txtNombre = new JTextField(20); // Campo nombre.
-        txtNombre.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
         txtUsuario = new JTextField(20); // Campo usuario.
-        txtUsuario.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
         txtPassword = new JPasswordField(20); // Campo contraseña.
-        txtPassword.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
         chkActivo = new JCheckBox("Cuenta activa", true); // Casilla activa por defecto.
 
         // Si es edición, pre-llena nombre y usuario y estado.
@@ -74,22 +72,22 @@ public class DialogoAdministrador extends JDialog { // Hereda de JDialog (modal)
         GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
         gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen uniforme.
 
-        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel("Nombre completo:"), gbc); // Etiqueta nombre.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Campo flexible: se estira, no se aplasta.
         panel.add(txtNombre, gbc); // Campo nombre.
 
-        gbc.gridx = 0; gbc.gridy = 1; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel("Usuario:"), gbc); // Etiqueta usuario.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Campo flexible: se estira, no se aplasta.
         panel.add(txtUsuario, gbc); // Campo usuario.
 
-        gbc.gridx = 0; gbc.gridy = 2; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel(existente == null ? "Contraseña (mín. 6):" : "Nueva contraseña (opcional):"), gbc); // Etiqueta según modo.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Campo flexible: se estira, no se aplasta.
         panel.add(txtPassword, gbc); // Campo contraseña.
 
-        gbc.gridx = 1; gbc.gridy = 3; gbc.anchor = GridBagConstraints.WEST; // Casilla alineada con campos.
+        gbc.gridx = 1; gbc.gridy = 3; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.WEST; // Casilla alineada con campos.
         panel.add(chkActivo, gbc); // Casilla de cuenta activa.
 
         JButton btnGuardar = new JButton("Guardar"); // Botón guardar.
@@ -102,6 +100,9 @@ public class DialogoAdministrador extends JDialog { // Hereda de JDialog (modal)
 
         add(panel, BorderLayout.CENTER); // Cuadrícula al centro.
         add(panelBotones, BorderLayout.SOUTH); // Botones abajo.
+
+        pack(); // Tamaño automático según el contenido (letra 15 incluida).
+        setLocationRelativeTo(owner); // Centra sobre el padre (después de pack).
 
         btnGuardar.addActionListener(new ActionListener() { // Escucha clic en guardar.
             @Override

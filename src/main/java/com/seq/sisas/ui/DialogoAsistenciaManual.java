@@ -21,6 +21,10 @@ import javax.swing.JTextField; // Campos de texto.
 
 /**
  * DialogoAsistenciaManual: carga días de la hoja firmada a un alumno ya registrado.
+ * PASO 75: tamaño automático con pack() y campos flexibles. Tenía el mismo
+ * problema que Configuración: tamaño fijo (450x320) y campos fijos de 220x26;
+ * con la letra 15 del tema, GridBagLayout aplastaba los campos. Ahora el
+ * diálogo se ajusta a su contenido y los campos se estiran.
  * CONEXIONES:
  * - Es abierto desde el menú de 3 puntos de com.seq.sisas.ui.VentanaGestionEstudiantes.
  * - Usa com.seq.sisas.servicio.ServicioAsistencia.registrarAsistenciaManual.
@@ -28,8 +32,6 @@ import javax.swing.JTextField; // Campos de texto.
 public class DialogoAsistenciaManual extends JFrame { // Hereda de JFrame (con minimizar).
 
     // ====== MEDIDAS EDITABLES (en píxeles) ======
-    private static final int ANCHO_CAMPO = 220; // Ancho fijo de casillas.
-    private static final int ALTO_CAMPO = 26; // Alto fijo de casillas.
     private static final int ANCHO_BOTON = 130; // Ancho fijo de botones.
     private static final int ALTO_BOTON = 30; // Alto fijo de botones.
     private static final int ESPACIO = 6; // Margen entre componentes.
@@ -51,44 +53,40 @@ public class DialogoAsistenciaManual extends JFrame { // Hereda de JFrame (con m
         this.servicio = new ServicioAsistencia(); // Crea el servicio.
 
         setTitle("Registrar asistencia manual"); // Título del diálogo.
-        setSize(450, 320); // Tamaño del diálogo.
-        setLocationRelativeTo(owner); // Centra sobre el padre.
 
         JLabel lblInfo = new JLabel("<html>Alumno: " + estudiante.getNombreCompleto() + // Muestra al alumno afectado.
             "<br>Carga los días de su hoja firmada, uno por uno.</html>"); // Explica el uso.
 
-        txtFecha = new JTextField(); // Campo de fecha.
-        txtFecha.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
-        txtEntrada = new JTextField(); // Campo de entrada.
-        txtEntrada.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
-        txtSalida = new JTextField(); // Campo de salida.
-        txtSalida.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
+        // 20 columnas: ancho natural con la letra 15, sin tamaño fijo (ya no se corta el texto).
+        txtFecha = new JTextField(20); // Campo de fecha.
+        txtEntrada = new JTextField(20); // Campo de entrada.
+        txtSalida = new JTextField(20); // Campo de salida.
         lblResultado = new JLabel(" "); // Mensaje vacío al inicio.
 
         JPanel panel = new JPanel(new GridBagLayout()); // Cuadrícula que no estira.
         GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
         gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen uniforme.
 
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2; gbc.anchor = GridBagConstraints.WEST; // Información en 2 columnas.
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.WEST; // Información en 2 columnas.
         panel.add(lblInfo, gbc); // Muestra alumno y explicación.
         gbc.gridwidth = 1; // Vuelve a una columna.
 
-        gbc.gridx = 0; gbc.gridy = 1; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel("Fecha (*) aaaa-mm-dd:"), gbc); // Etiqueta de fecha.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Campo flexible: se estira, no se aplasta.
         panel.add(txtFecha, gbc); // Campo de fecha.
 
-        gbc.gridx = 0; gbc.gridy = 2; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel("Hora entrada (*) HH:mm:"), gbc); // Etiqueta de entrada.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Campo flexible: se estira, no se aplasta.
         panel.add(txtEntrada, gbc); // Campo de entrada.
 
-        gbc.gridx = 0; gbc.gridy = 3; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 3; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel("Hora salida (*) HH:mm:"), gbc); // Etiqueta de salida.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Campo flexible: se estira, no se aplasta.
         panel.add(txtSalida, gbc); // Campo de salida.
 
-        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2; gbc.anchor = GridBagConstraints.WEST; // Resultado en 2 columnas.
+        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.WEST; // Resultado en 2 columnas.
         panel.add(lblResultado, gbc); // Mensaje del último día.
         gbc.gridwidth = 1; // Vuelve a una columna.
 
@@ -102,6 +100,9 @@ public class DialogoAsistenciaManual extends JFrame { // Hereda de JFrame (con m
 
         add(panel, BorderLayout.CENTER); // Cuadrícula al centro.
         add(panelBotones, BorderLayout.SOUTH); // Botones abajo.
+
+        pack(); // Tamaño automático según el contenido (letra 15 incluida).
+        setLocationRelativeTo(owner); // Centra sobre el padre (después de pack).
 
         btnGuardar.addActionListener(new ActionListener() { // Escucha clic en guardar.
             @Override

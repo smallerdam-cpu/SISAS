@@ -6,6 +6,7 @@ import com.seq.sisas.servicio.ServicioEstudiante; // Lógica de negocio.
 import java.awt.BorderLayout; // Diseño principal.
 import java.awt.Dimension; // Medidas fijas en píxeles.
 import java.awt.FlowLayout; // Diseño en fila que no estira componentes.
+import java.awt.Font; // Fuente de símbolos del botón de 3 puntos.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
 import java.awt.event.WindowAdapter; // Escuchador de cierre de ventana.
@@ -27,11 +28,15 @@ import javax.swing.event.DocumentListener; // Escuchador de escritura en vivo.
 import javax.swing.table.DefaultTableModel; // Modelo de la tabla.
 import com.seq.sisas.utilidad.FormatoHoras; // Formato humano de horas acumuladas.
 import com.seq.sisas.utilidad.GestorVentanas; // Guardia de una sola tarea abierta.
+import com.seq.sisas.utilidad.MenuUtil; // Menú que no se esconde bajo la barra de Windows.
 import javax.swing.JMenuItem; // Opción del menú de puntos.
 import javax.swing.JPopupMenu; // Menú contextual de 3 puntos.
 
 /**
  * VentanaGestionEstudiantes (V11): búsqueda y botones fijos; tabla adaptable.
+ * PASO 76: el menú de 3 puntos se abre con MenuUtil (hacia arriba cuando no
+ * cabe abajo, sin esconderse bajo la barra de Windows) y los botones ya no
+ * tienen ancho fijo, para que "Cambiar Estado" no se corte con la letra 15.
  * CONEXIONES:
  * - Es abierta por com.seq.sisas.ui.VentanaPrincipal.
  * - Usa ServicioEstudiante para listar, buscar, crear, editar, cambiar estado y
@@ -43,7 +48,6 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
     // ====== MEDIDAS EDITABLES (en píxeles) ======
     private static final int ANCHO_BUSCADOR = 350; // Ancho fijo de la barra de búsqueda.
     private static final int ALTO_CAMPO = 26; // Alto fijo de la barra de búsqueda.
-    private static final int ANCHO_BOTON = 130; // Ancho fijo de cada botón de acción.
     private static final int ALTO_BOTON = 30; // Alto fijo de cada botón de acción.
     private static final int ALTO_FILA_TABLA = 28; // Alto de cada fila de la tabla (legibilidad).
     // ============================================
@@ -90,18 +94,15 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
         JScrollPane scroll = new JScrollPane(tabla); // Barra de desplazamiento.
         add(scroll, BorderLayout.CENTER); // La tabla SÍ se adapta a la ventana (es la zona de datos).
 
-        // --- Botones de acción con medida fija ---
+        // --- Botones de acción sin ancho fijo: toman su tamaño del texto (letra 15),
+        // así "Cambiar Estado" ya no se corta como "Cambiar Est..." ---
         JButton btnNuevo = new JButton("Nuevo"); // Crea estudiante.
-        btnNuevo.setPreferredSize(new Dimension(ANCHO_BOTON, ALTO_BOTON)); // Medida fija.
         JButton btnEditar = new JButton("Editar"); // Modifica seleccionado.
-        btnEditar.setPreferredSize(new Dimension(ANCHO_BOTON, ALTO_BOTON)); // Medida fija.
         JButton btnEstado = new JButton("Cambiar Estado"); // Activa/inactiva.
-        btnEstado.setPreferredSize(new Dimension(ANCHO_BOTON, ALTO_BOTON)); // Medida fija.
         JButton btnVerQR = new JButton("Ver QR"); // Muestra la imagen.
-        btnVerQR.setPreferredSize(new Dimension(ANCHO_BOTON, ALTO_BOTON)); // Medida fija.
         JButton btnEliminar = new JButton("Eliminar"); // Borra todo el rastro.
-        btnEliminar.setPreferredSize(new Dimension(ANCHO_BOTON, ALTO_BOTON)); // Medida fija.
         JButton btnMenu = new JButton("⋮"); // Botón de tres puntos con opciones adicionales.
+        btnMenu.setFont(new Font("Segoe UI Symbol", Font.BOLD, 15)); // Segoe UI no tiene el glifo ⋮ (sale un cuadro); Segoe UI Symbol sí lo tiene.
         btnMenu.setPreferredSize(new Dimension(50, ALTO_BOTON)); // Medida fija pequeña.
         JPopupMenu menuPuntos = new JPopupMenu(); // Menú contextual desplegable.
         JMenuItem itemAjuste = new JMenuItem("Ajustar horas (agregar/quitar)"); // Opción de ajuste manual.
@@ -203,8 +204,8 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
         btnMenu.addActionListener(new ActionListener() { // Escucha clic en los 3 puntos.
             @Override
             public void actionPerformed(ActionEvent e) {
-                menuPuntos.show(btnMenu, 0, btnMenu.getHeight());
-            } // Despliega el menú bajo el botón.
+                MenuUtil.mostrar(menuPuntos, btnMenu); // Abre el menú donde quepa: abajo, o arriba si no cabe (nunca bajo la barra de Windows).
+            } // Despliega el menú ajustado.
         }); // Fin del listener.
 
         itemAjuste.addActionListener(new ActionListener() { // Escucha clic en ajustar horas.

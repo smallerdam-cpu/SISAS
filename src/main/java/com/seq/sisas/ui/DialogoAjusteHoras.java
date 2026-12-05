@@ -25,6 +25,10 @@ import javax.swing.JTextField; // Campos de texto.
 
 /**
  * DialogoAjusteHoras: ajuste manual de horas con motivo y contraseña del administrador.
+ * PASO 75: tamaño automático con pack() y campos flexibles. Tenía el mismo
+ * problema que Configuración: tamaño fijo (450x320) y campos fijos de 220x26;
+ * con la letra 15 del tema, GridBagLayout aplastaba los campos. Ahora el
+ * diálogo se ajusta a su contenido y los campos se estiran.
  * CONEXIONES:
  * - Es abierto desde el menú de 3 puntos de com.seq.sisas.ui.VentanaGestionEstudiantes.
  * - Usa com.seq.sisas.servicio.ServicioEstudiante.ajustarHoras y SeguridadUtil.
@@ -32,8 +36,6 @@ import javax.swing.JTextField; // Campos de texto.
 public class DialogoAjusteHoras extends JFrame { // Hereda de JFrame (con minimizar).
 
     // ====== MEDIDAS EDITABLES (en píxeles) ======
-    private static final int ANCHO_CAMPO = 220; // Ancho fijo de casillas.
-    private static final int ALTO_CAMPO = 26; // Alto fijo de casillas.
     private static final int ANCHO_BOTON = 110; // Ancho fijo de botones.
     private static final int ALTO_BOTON = 30; // Alto fijo de botones.
     private static final int ESPACIO = 6; // Margen entre componentes.
@@ -56,8 +58,6 @@ public class DialogoAjusteHoras extends JFrame { // Hereda de JFrame (con minimi
         this.servicio = servicio; // Guarda el servicio.
 
         setTitle("Ajuste de Horas"); // Título del diálogo.
-        setSize(450, 320); // Tamaño del diálogo.
-        setLocationRelativeTo(owner); // Centra sobre el padre.
 
         JLabel lblInfo = new JLabel("<html>Alumno: " + estudiante.getNombreCompleto() + // Muestra al alumno afectado.
             "<br>Acumulado: " + FormatoHoras.horasMinutos(estudiante.getHorasAcumuladas()) + " de " + estudiante.getHorasRequeridas() + "h</html>"); // Muestra el acumulado actual.
@@ -71,39 +71,37 @@ public class DialogoAjusteHoras extends JFrame { // Hereda de JFrame (con minimi
         panelRadios.add(rbAgregar); // Agrega radio agregar.
         panelRadios.add(rbQuitar); // Agrega radio quitar.
 
-        txtCantidad = new JTextField(); // Campo de cantidad.
-        txtCantidad.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
-        txtMotivo = new JTextField(); // Campo de motivo.
-        txtMotivo.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
-        txtPassword = new JPasswordField(); // Campo de contraseña de confirmación.
-        txtPassword.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
+        // 20 columnas: ancho natural con la letra 15, sin tamaño fijo (ya no se corta el texto).
+        txtCantidad = new JTextField(20); // Campo de cantidad.
+        txtMotivo = new JTextField(20); // Campo de motivo.
+        txtPassword = new JPasswordField(20); // Campo de contraseña de confirmación.
 
         JPanel panel = new JPanel(new GridBagLayout()); // Cuadrícula que no estira.
         GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
         gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen uniforme.
 
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2; gbc.anchor = GridBagConstraints.WEST; // Información en 2 columnas.
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.WEST; // Información en 2 columnas.
         panel.add(lblInfo, gbc); // Muestra alumno y acumulado.
         gbc.gridwidth = 1; // Vuelve a una columna.
 
-        gbc.gridx = 0; gbc.gridy = 1; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel("Operación:"), gbc); // Etiqueta de operación.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Control a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Control flexible.
         panel.add(panelRadios, gbc); // Radios agregar/quitar.
 
-        gbc.gridx = 0; gbc.gridy = 2; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel("Horas (ej. 4 o 4.5):"), gbc); // Etiqueta de cantidad.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Campo flexible: se estira, no se aplasta.
         panel.add(txtCantidad, gbc); // Campo de cantidad.
 
-        gbc.gridx = 0; gbc.gridy = 3; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 3; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel("Motivo (*):"), gbc); // Etiqueta de motivo obligatorio.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Campo flexible: se estira, no se aplasta.
         panel.add(txtMotivo, gbc); // Campo de motivo.
 
-        gbc.gridx = 0; gbc.gridy = 4; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
+        gbc.gridx = 0; gbc.gridy = 4; gbc.weightx = 0.0; gbc.fill = GridBagConstraints.NONE; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel("Contraseña admin (*):"), gbc); // Etiqueta de confirmación.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.anchor = GridBagConstraints.WEST; // Campo flexible: se estira, no se aplasta.
         panel.add(txtPassword, gbc); // Campo de contraseña.
 
         JButton btnGuardar = new JButton("Aplicar"); // Botón aplicar ajuste.
@@ -116,6 +114,9 @@ public class DialogoAjusteHoras extends JFrame { // Hereda de JFrame (con minimi
 
         add(panel, BorderLayout.CENTER); // Cuadrícula al centro.
         add(panelBotones, BorderLayout.SOUTH); // Botones abajo.
+
+        pack(); // Tamaño automático según el contenido (letra 15 incluida).
+        setLocationRelativeTo(owner); // Centra sobre el padre (después de pack).
 
         btnGuardar.addActionListener(new ActionListener() { // Escucha clic en aplicar.
             @Override
