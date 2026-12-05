@@ -54,7 +54,6 @@ public class DialogoAdministrador extends JDialog { // Hereda de JDialog (modal)
         setTitle(existente == null ? "Nuevo Administrador" : "Editar Administrador"); // Título según modo.
         setSize(420, 240); // Tamaño del diálogo.
         setLocationRelativeTo(owner); // Centra sobre el padre.
-        setResizable(false); // Bloquea redimensionado.
 
         txtNombre = new JTextField(20); // Campo nombre.
         txtNombre.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.

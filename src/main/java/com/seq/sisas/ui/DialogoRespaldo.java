@@ -48,7 +48,6 @@ public class DialogoRespaldo extends JDialog { // Hereda de JDialog (modal).
         setTitle("Respaldo y Restauración de Información"); // Título del diálogo.
         setSize(540, 300); // Tamaño ampliado para el botón de restaurar.
         setLocationRelativeTo(owner); // Centra sobre el padre.
-        setResizable(false); // Bloquea redimensionado.
 
         lblPesoActual = new JLabel(pesoActual()); // Muestra el peso actual de datos/ al abrir.
         comboPeriodo = new JComboBox<>(new String[]{"Anual", "Semestral (6 meses)"}); // Opciones de periodo.

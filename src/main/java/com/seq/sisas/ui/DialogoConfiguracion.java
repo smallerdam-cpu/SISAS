@@ -43,7 +43,6 @@ public class DialogoConfiguracion extends JDialog { // Hereda de JDialog (modal)
         setTitle("Configuración de Firma, Cargo y Lema Anual"); // Título del diálogo.
         setSize(470, 230); // Tamaño del diálogo.
         setLocationRelativeTo(owner); // Centra sobre el padre.
-        setResizable(false); // Bloquea redimensionado.
 
         // Constructor con 30 columnas: garantiza ancho aunque falle cualquier otra medida.
         txtNombre = new JTextField(30); // Campo de nombre con ancho base de 30 columnas.

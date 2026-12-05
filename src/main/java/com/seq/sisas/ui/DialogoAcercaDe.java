@@ -37,7 +37,6 @@ public class DialogoAcercaDe extends JDialog { // Hereda de JDialog (modal).
         setTitle("Acerca de SISAS"); // Título del cuadro.
         setSize(430, 480); // Tamaño del cuadro.
         setLocationRelativeTo(owner); // Centra sobre el padre.
-        setResizable(false); // Bloquea redimensionado.
 
         lblImagen = new JLabel("SIN IMAGEN", JLabel.CENTER); // Recuadro por defecto si no hay recurso.
         lblImagen.setOpaque(true); // Fondo sólido.
