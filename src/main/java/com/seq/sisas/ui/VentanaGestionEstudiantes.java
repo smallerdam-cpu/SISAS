@@ -8,6 +8,8 @@ import java.awt.Dimension; // Medidas fijas en píxeles.
 import java.awt.FlowLayout; // Diseño en fila que no estira componentes.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
+import java.awt.event.WindowAdapter; // Escuchador de cierre de ventana.
+import java.awt.event.WindowEvent; // Evento de cierre.
 import java.io.File; // Verificación de archivo QR en disco.
 import java.sql.SQLException; // Errores de BD.
 import java.util.List; // Lista de estudiantes en memoria.
@@ -24,6 +26,7 @@ import javax.swing.event.DocumentEvent; // Evento de escritura.
 import javax.swing.event.DocumentListener; // Escuchador de escritura en vivo.
 import javax.swing.table.DefaultTableModel; // Modelo de la tabla.
 import com.seq.sisas.utilidad.FormatoHoras; // Formato humano de horas acumuladas.
+import com.seq.sisas.utilidad.GestorVentanas; // Guardia de una sola tarea abierta.
 import javax.swing.JMenuItem; // Opción del menú de puntos.
 import javax.swing.JPopupMenu; // Menú contextual de 3 puntos.
 
@@ -138,9 +141,19 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
         btnNuevo.addActionListener(new ActionListener() { // Clic en Nuevo.
             @Override
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
-                new DialogoEstudiante(VentanaGestionEstudiantes.this, servicio, adminLogueado.getId(), null)
-                        .setVisible(true); // Abre formulario de creación.
-                cargarDatos(); // Refresca la tabla respetando el filtro.
+                if (!GestorVentanas.intentarAbrir("Registro de estudiante")) { // Ya hay una tarea abierta.
+                    return; // No abre la segunda ventana.
+                } // Fin de guardia.
+                DialogoEstudiante dialogo = new DialogoEstudiante(VentanaGestionEstudiantes.this, servicio,
+                        adminLogueado.getId(), null); // Formulario de creación.
+                dialogo.addWindowListener(new WindowAdapter() { // Al cerrar la ventana...
+                    @Override
+                    public void windowClosed(WindowEvent ev) {
+                        GestorVentanas.cerrar(); // Libera la tarea.
+                        cargarDatos(); // Refresca la tabla respetando el filtro.
+                    } // Fin de windowClosed.
+                }); // Fin del listener de cierre.
+                dialogo.setVisible(true); // Abre el formulario (ya no bloquea).
             } // Fin de actionPerformed.
         }); // Fin del listener.
 
@@ -149,9 +162,19 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
                 Estudiante sel = obtenerSeleccionado(); // Obtiene la fila seleccionada.
                 if (sel != null) { // Si hay selección válida...
-                    new DialogoEstudiante(VentanaGestionEstudiantes.this, servicio, adminLogueado.getId(), sel)
-                            .setVisible(true); // Abre formulario de edición.
-                    cargarDatos(); // Refresca la tabla.
+                    if (!GestorVentanas.intentarAbrir("Editar estudiante")) { // Ya hay una tarea abierta.
+                        return; // No abre la segunda ventana.
+                    } // Fin de guardia.
+                    DialogoEstudiante dialogo = new DialogoEstudiante(VentanaGestionEstudiantes.this, servicio,
+                            adminLogueado.getId(), sel); // Formulario de edición.
+                    dialogo.addWindowListener(new WindowAdapter() { // Al cerrar la ventana...
+                        @Override
+                        public void windowClosed(WindowEvent ev) {
+                            GestorVentanas.cerrar(); // Libera la tarea.
+                            cargarDatos(); // Refresca la tabla.
+                        } // Fin de windowClosed.
+                    }); // Fin del listener de cierre.
+                    dialogo.setVisible(true); // Abre el formulario (ya no bloquea).
                 } // Fin de validación.
             } // Fin de actionPerformed.
         }); // Fin del listener.

@@ -19,7 +19,6 @@ import java.io.File; // Archivo de foto seleccionado.
 import java.time.LocalDate; // Fecha para calcular edad.
 import java.time.Period; // Cálculo de años.
 import javax.swing.JButton; // Botón.
-import javax.swing.JDialog; // Ventana modal.
 import javax.swing.JFileChooser; // Selector de archivos del sistema.
 import javax.swing.JFrame; // Ventana padre.
 import javax.swing.JLabel; // Etiqueta.
@@ -41,7 +40,7 @@ import javax.swing.ImageIcon; // Icono para mostrar la foto.
  * - Usa com.seq.sisas.servicio.ServicioEstudiante pasando la foto
  * seleccionada.
  */
-public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
+public class DialogoEstudiante extends JFrame { // Hereda de JFrame (con minimizar).
 
     // ====== MEDIDAS EDITABLES (en píxeles) ======
     private static final int ANCHO_CAMPO = 200; // Ancho fijo de casillas de texto.
@@ -82,7 +81,7 @@ public class DialogoEstudiante extends JDialog { // Hereda de JDialog (modal).
     // Constructor: owner = ventana padre; existente = null para crear nuevo.
     public DialogoEstudiante(JFrame owner, ServicioEstudiante servicio, Integer adminId, Estudiante existente) { // Recibe
                                                                                                                  // dependencias.
-        super(owner, true); // true = modal.
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Cierra solo esta ventana.
         this.servicio = servicio; // Guarda el servicio.
         this.adminId = adminId; // Guarda el ID del responsable.
         this.estudianteExistente = existente; // Guarda estudiante a editar (o null).
