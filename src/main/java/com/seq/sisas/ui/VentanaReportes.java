@@ -5,11 +5,14 @@ import com.seq.sisas.modelo.Asistencia; // Entidad de movimiento.
 import com.seq.sisas.modelo.Estudiante; // Entidad de alumno.
 import com.seq.sisas.servicio.ServicioEstudiante; // Servicio para listar/buscar alumnos.
 import com.seq.sisas.servicio.ServicioReportes; // Servicio de reportes y Excel.
+import com.seq.sisas.utilidad.GestorVentanas; // Guardia de una sola tarea abierta.
 import java.awt.BorderLayout; // Diseño principal.
 import java.awt.Dimension; // Medidas fijas en píxeles.
 import java.awt.FlowLayout; // Diseño en fila que no estira componentes.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
+import java.awt.event.WindowAdapter; // Escuchador de cierre de ventana.
+import java.awt.event.WindowEvent; // Evento de cierre.
 import java.sql.SQLException; // Errores de BD.
 import java.util.List; // Listas en memoria.
 import javax.swing.JButton; // Botón.
@@ -218,6 +221,16 @@ public class VentanaReportes extends JFrame { // Hereda de JFrame.
                     JOptionPane.WARNING_MESSAGE); // ...avisa.
             return; // Corta ejecución.
         } // Fin de validación.
-        new DialogoVistaPrevia(this, sel, listaAsistencias).setVisible(true); // Abre la hoja oficial.
+        if (!GestorVentanas.intentarAbrir("Vista previa del reporte")) { // Ya hay una tarea abierta.
+            return; // No abre la segunda ventana.
+        } // Fin de guardia.
+        DialogoVistaPrevia visor = new DialogoVistaPrevia(this, sel, listaAsistencias); // Hoja oficial.
+        visor.addWindowListener(new WindowAdapter() { // Al cerrar el visor...
+            @Override
+            public void windowClosed(WindowEvent ev) {
+                GestorVentanas.cerrar(); // Libera la tarea.
+            } // Fin de windowClosed.
+        }); // Fin del listener de cierre.
+        visor.setVisible(true); // Abre la hoja oficial.
     } // Fin de abrirVistaPrevia.
 } // Fin de la clase VentanaReportes.

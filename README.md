@@ -98,6 +98,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-04: Registro de estudiantes — formulario por secciones (escolares, personales, foto), CURP y fecha de nacimiento opcionales (el folio es el identificador) y corrección del oficio al registrar.
 - 2026-12-04: Main con manejador global de errores — si ocurre un error inesperado en cualquier ventana, muestra el aviso y el programa sigue abierto en vez de cerrarse.
 - 2026-12-04: Guardia de una sola tarea (GestorVentanas) — si intentas abrir otra ventana de trabajo con una tarea sin guardar ni cerrar, avisa y no la abre; el registro de estudiante ya es ventana con minimizar y se puede estirar.
+- 2026-12-04: Vista previa del reporte ya es ventana con minimizar y se puede estirar, con la guardia de una sola tarea.
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,

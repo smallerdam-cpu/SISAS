@@ -15,7 +15,6 @@ import java.awt.print.PrinterException; // Error de impresión.
 import java.awt.print.PrinterJob; // Trabajo de impresión del sistema.
 import java.util.List; // Lista de movimientos.
 import javax.swing.JButton; // Botón.
-import javax.swing.JDialog; // Ventana modal.
 import javax.swing.JFrame; // Ventana padre.
 import javax.swing.JOptionPane; // Diálogos.
 import javax.swing.JPanel; // Contenedor.
@@ -27,13 +26,13 @@ import javax.swing.JScrollPane; // Scroll para la hoja.
  * - Es abierto por com.seq.sisas.ui.VentanaReportes tras consultar.
  * - Contiene y dibuja com.seq.sisas.ui.PanelHojaReporte.
  */
-public class DialogoVistaPrevia extends JDialog { // Hereda de JDialog.
+public class DialogoVistaPrevia extends JFrame { // Hereda de JFrame (con minimizar).
 
     private PanelHojaReporte hoja; // La hoja oficial dibujada.
 
     // Constructor: recibe alumno y movimientos consultados.
     public DialogoVistaPrevia(JFrame owner, Estudiante estudiante, List<Asistencia> asistencias) { // Recibe datos.
-        super(owner, false); // false = no modal: permite moverse entre ventanas.
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Cierra solo este visor.
         setTitle("Vista Previa - Reporte Oficial"); // Título del visor.
         setSize(780, 900); // Tamaño del visor.
         setLocationRelativeTo(owner); // Centra sobre el padre.
