@@ -4,6 +4,7 @@ import com.seq.sisas.modelo.Estudiante; // Entidad alumno.
 import com.seq.sisas.servicio.ServicioEstudiante; // Lógica de negocio.
 import com.seq.sisas.modelo.Institucion; // Entidad plantel.
 import com.seq.sisas.servicio.ServicioInstitucion; // Lógica de planteles.
+import com.seq.sisas.utilidad.GestorVentanas; // Guardia de una sola tarea abierta.
 import java.sql.SQLException; // Errores de BD.
 import java.util.List; // Lista en memoria.
 import javax.swing.JComboBox; // Lista desplegable.
@@ -15,6 +16,8 @@ import java.awt.GridBagLayout; // Diseño que NO estira los componentes.
 import java.awt.Insets; // Márgenes entre componentes.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
+import java.awt.event.WindowAdapter; // Escuchador de cierre de ventana.
+import java.awt.event.WindowEvent; // Evento de cierre.
 import java.io.File; // Archivo de foto seleccionado.
 import java.time.LocalDate; // Fecha para calcular edad.
 import java.time.Period; // Cálculo de años.
@@ -520,11 +523,21 @@ public class DialogoEstudiante extends JFrame { // Hereda de JFrame (con minimiz
             int respuesta = JOptionPane.showConfirmDialog(this, "¿Generar oficio de aceptación para este alumno?",
                     "Oficio de aceptación", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE); // Pregunta por el
                                                                                                       // oficio.
+            dispose(); // Cierra el registro primero: libera la guardia para el oficio.
+            GestorVentanas.cerrar(); // Libera la tarea ya (el evento de cierre llega después).
             if (respuesta == JOptionPane.YES_OPTION) { // Si acepta...
-                new DialogoOficio((JFrame) getOwner(), guardado, adminId).setVisible(true); // Abre el formulario del
-                                                                                            // oficio.
+                if (!GestorVentanas.intentarAbrir("Oficio de aceptación")) { // Ya hay una tarea abierta.
+                    return; // No abre el oficio.
+                } // Fin de guardia.
+                DialogoOficio oficio = new DialogoOficio((JFrame) getOwner(), guardado, adminId); // Formulario del oficio.
+                oficio.addWindowListener(new WindowAdapter() { // Al cerrar el oficio...
+                    @Override
+                    public void windowClosed(WindowEvent ev) {
+                        GestorVentanas.cerrar(); // Libera la tarea.
+                    } // Fin de windowClosed.
+                }); // Fin del listener de cierre.
+                oficio.setVisible(true); // Abre el formulario del oficio.
             } // Fin de aceptación.
-            dispose(); // Cierra el diálogo.
         } catch (Exception ex) { // Captura error de BD, CURP duplicada o archivo.
             JOptionPane.showMessageDialog(this, "Error al guardar: " + ex.getMessage(), "Error",
                     JOptionPane.ERROR_MESSAGE); // Muestra error.

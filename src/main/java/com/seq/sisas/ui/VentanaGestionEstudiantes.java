@@ -224,11 +224,17 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
                 Estudiante sel = obtenerSeleccionado(); // Obtiene la fila seleccionada.
                 if (sel != null) { // Si hay selección válida...
-                    new DialogoOficio(VentanaGestionEstudiantes.this, sel, adminLogueado.getId()).setVisible(true); // Abre
-                                                                                                                    // el
-                                                                                                                    // formulario
-                                                                                                                    // del
-                                                                                                                    // oficio.
+                    if (!GestorVentanas.intentarAbrir("Oficio de aceptación")) { // Ya hay una tarea abierta.
+                        return; // No abre la segunda ventana.
+                    } // Fin de guardia.
+                    DialogoOficio oficio = new DialogoOficio(VentanaGestionEstudiantes.this, sel, adminLogueado.getId()); // Formulario del oficio.
+                    oficio.addWindowListener(new WindowAdapter() { // Al cerrar el oficio...
+                        @Override
+                        public void windowClosed(WindowEvent ev) {
+                            GestorVentanas.cerrar(); // Libera la tarea.
+                        } // Fin de windowClosed.
+                    }); // Fin del listener de cierre.
+                    oficio.setVisible(true); // Abre el formulario del oficio.
                 } // Fin de validación.
             } // Fin de actionPerformed.
         }); // Fin del listener.
