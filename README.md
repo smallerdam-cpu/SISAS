@@ -102,6 +102,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-04: Oficio de aceptación con la guardia de una sola tarea — no se abre si hay otra tarea en curso, y al guardar con Sí al oficio el registro se cierra primero para que el oficio sí abra.
 - 2026-12-04: Ajuste de horas y asistencia manual ya son ventanas con minimizar y se pueden estirar, con la guardia de una sola tarea.
 - 2026-12-04: Diálogos chicos (Configuración, Administrador, Respaldo, Acerca de) ya se pueden estirar.
+- 2026-12-04: Ayuda actualizada — sin Excel, CURP y fecha de nacimiento opcionales, niveles y tipos v1.1, doble folio, oficio, ajuste y asistencia manual, y guardia de una sola tarea.
 
 ## Creador
 
