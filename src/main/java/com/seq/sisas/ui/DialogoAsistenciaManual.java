@@ -13,7 +13,6 @@ import java.awt.event.ActionListener; // Escuchador de clics.
 import java.sql.SQLException; // Errores de BD.
 import java.time.LocalDate; // Avance de fecha al guardar.
 import javax.swing.JButton; // Botón.
-import javax.swing.JDialog; // Ventana modal.
 import javax.swing.JFrame; // Ventana padre.
 import javax.swing.JLabel; // Etiqueta.
 import javax.swing.JOptionPane; // Diálogos.
@@ -26,7 +25,7 @@ import javax.swing.JTextField; // Campos de texto.
  * - Es abierto desde el menú de 3 puntos de com.seq.sisas.ui.VentanaGestionEstudiantes.
  * - Usa com.seq.sisas.servicio.ServicioAsistencia.registrarAsistenciaManual.
  */
-public class DialogoAsistenciaManual extends JDialog { // Hereda de JDialog (modal).
+public class DialogoAsistenciaManual extends JFrame { // Hereda de JFrame (con minimizar).
 
     // ====== MEDIDAS EDITABLES (en píxeles) ======
     private static final int ANCHO_CAMPO = 220; // Ancho fijo de casillas.
@@ -46,7 +45,7 @@ public class DialogoAsistenciaManual extends JDialog { // Hereda de JDialog (mod
 
     // Constructor: recibe alumno seleccionado y admin logueado.
     public DialogoAsistenciaManual(JFrame owner, Estudiante estudiante, Integer adminId) { // Recibe dependencias.
-        super(owner, true); // true = modal.
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Cierra solo este diálogo.
         this.estudiante = estudiante; // Guarda al alumno.
         this.adminId = adminId; // Guarda al admin.
         this.servicio = new ServicioAsistencia(); // Crea el servicio.
@@ -54,7 +53,6 @@ public class DialogoAsistenciaManual extends JDialog { // Hereda de JDialog (mod
         setTitle("Registrar asistencia manual"); // Título del diálogo.
         setSize(450, 320); // Tamaño del diálogo.
         setLocationRelativeTo(owner); // Centra sobre el padre.
-        setResizable(false); // Bloquea redimensionado.
 
         JLabel lblInfo = new JLabel("<html>Alumno: " + estudiante.getNombreCompleto() + // Muestra al alumno afectado.
             "<br>Carga los días de su hoja firmada, uno por uno.</html>"); // Explica el uso.

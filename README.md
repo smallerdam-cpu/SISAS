@@ -100,6 +100,8 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-04: Guardia de una sola tarea (GestorVentanas) — si intentas abrir otra ventana de trabajo con una tarea sin guardar ni cerrar, avisa y no la abre; el registro de estudiante ya es ventana con minimizar y se puede estirar.
 - 2026-12-04: Vista previa del reporte ya es ventana con minimizar y se puede estirar, con la guardia de una sola tarea.
 - 2026-12-04: Oficio de aceptación con la guardia de una sola tarea — no se abre si hay otra tarea en curso, y al guardar con Sí al oficio el registro se cierra primero para que el oficio sí abra.
+- 2026-12-04: Ajuste de horas y asistencia manual ya son ventanas con minimizar y se pueden estirar, con la guardia de una sola tarea.
+
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,

@@ -212,9 +212,18 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
                 Estudiante sel = obtenerSeleccionado(); // Obtiene la fila seleccionada.
                 if (sel != null) { // Si hay selección válida...
-                    new DialogoAjusteHoras(VentanaGestionEstudiantes.this, sel, adminLogueado, servicio)
-                            .setVisible(true); // Abre el diálogo con contraseña.
-                    cargarDatos(); // Refresca la tabla tras el ajuste.
+                    if (!GestorVentanas.intentarAbrir("Ajuste de horas")) { // Ya hay una tarea abierta.
+                        return; // No abre la segunda ventana.
+                    } // Fin de guardia.
+                    DialogoAjusteHoras dialogo = new DialogoAjusteHoras(VentanaGestionEstudiantes.this, sel, adminLogueado, servicio); // Diálogo con contraseña.
+                    dialogo.addWindowListener(new WindowAdapter() { // Al cerrar el diálogo...
+                        @Override
+                        public void windowClosed(WindowEvent ev) {
+                            GestorVentanas.cerrar(); // Libera la tarea.
+                            cargarDatos(); // Refresca la tabla tras el ajuste.
+                        } // Fin de windowClosed.
+                    }); // Fin del listener de cierre.
+                    dialogo.setVisible(true); // Abre el diálogo (ya no bloquea).
                 } // Fin de validación.
             } // Fin de actionPerformed.
         }); // Fin del listener.
@@ -244,9 +253,18 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
                 Estudiante sel = obtenerSeleccionado(); // Obtiene la fila seleccionada.
                 if (sel != null) { // Si hay selección válida...
-                    new DialogoAsistenciaManual(VentanaGestionEstudiantes.this, sel, adminLogueado.getId())
-                            .setVisible(true); // Abre la carga de días.
-                    cargarDatos(); // Refresca la tabla tras la carga.
+                    if (!GestorVentanas.intentarAbrir("Registrar asistencia manual")) { // Ya hay una tarea abierta.
+                        return; // No abre la segunda ventana.
+                    } // Fin de guardia.
+                    DialogoAsistenciaManual dialogo = new DialogoAsistenciaManual(VentanaGestionEstudiantes.this, sel, adminLogueado.getId()); // Carga de días.
+                    dialogo.addWindowListener(new WindowAdapter() { // Al cerrar el diálogo...
+                        @Override
+                        public void windowClosed(WindowEvent ev) {
+                            GestorVentanas.cerrar(); // Libera la tarea.
+                            cargarDatos(); // Refresca la tabla tras la carga.
+                        } // Fin de windowClosed.
+                    }); // Fin del listener de cierre.
+                    dialogo.setVisible(true); // Abre la carga de días (ya no bloquea).
                 } // Fin de validación.
             } // Fin de actionPerformed.
         }); // Fin del listener.

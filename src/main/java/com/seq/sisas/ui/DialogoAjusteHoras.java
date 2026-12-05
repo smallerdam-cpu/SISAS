@@ -15,7 +15,6 @@ import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
 import javax.swing.ButtonGroup; // Grupo excluyente de radios.
 import javax.swing.JButton; // Botón.
-import javax.swing.JDialog; // Ventana modal.
 import javax.swing.JFrame; // Ventana padre.
 import javax.swing.JLabel; // Etiqueta.
 import javax.swing.JOptionPane; // Diálogos.
@@ -30,7 +29,7 @@ import javax.swing.JTextField; // Campos de texto.
  * - Es abierto desde el menú de 3 puntos de com.seq.sisas.ui.VentanaGestionEstudiantes.
  * - Usa com.seq.sisas.servicio.ServicioEstudiante.ajustarHoras y SeguridadUtil.
  */
-public class DialogoAjusteHoras extends JDialog { // Hereda de JDialog (modal).
+public class DialogoAjusteHoras extends JFrame { // Hereda de JFrame (con minimizar).
 
     // ====== MEDIDAS EDITABLES (en píxeles) ======
     private static final int ANCHO_CAMPO = 220; // Ancho fijo de casillas.
@@ -51,7 +50,7 @@ public class DialogoAjusteHoras extends JDialog { // Hereda de JDialog (modal).
 
     // Constructor: recibe alumno seleccionado, admin logueado y servicio.
     public DialogoAjusteHoras(JFrame owner, Estudiante estudiante, Administrador admin, ServicioEstudiante servicio) { // Recibe dependencias.
-        super(owner, true); // true = modal.
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Cierra solo este diálogo.
         this.estudiante = estudiante; // Guarda al alumno.
         this.admin = admin; // Guarda al admin.
         this.servicio = servicio; // Guarda el servicio.
@@ -59,7 +58,6 @@ public class DialogoAjusteHoras extends JDialog { // Hereda de JDialog (modal).
         setTitle("Ajuste de Horas"); // Título del diálogo.
         setSize(450, 320); // Tamaño del diálogo.
         setLocationRelativeTo(owner); // Centra sobre el padre.
-        setResizable(false); // Bloquea redimensionado.
 
         JLabel lblInfo = new JLabel("<html>Alumno: " + estudiante.getNombreCompleto() + // Muestra al alumno afectado.
             "<br>Acumulado: " + FormatoHoras.horasMinutos(estudiante.getHorasAcumuladas()) + " de " + estudiante.getHorasRequeridas() + "h</html>"); // Muestra el acumulado actual.
