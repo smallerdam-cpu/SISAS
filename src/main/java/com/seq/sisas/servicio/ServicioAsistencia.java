@@ -261,6 +261,14 @@ return msg; // Devuelve mensaje.
 
 } // Fin de eliminarAsistencia.
 
+// Devuelve todos los movimientos del alumno (días y ajustes) para elegir cuál borrar.
+
+public List<Asistencia> obtenerMovimientos(int estudianteId) throws SQLException { // Lanza error si falla.
+
+return asistenciaDAO.obtenerPorEstudiante(estudianteId, null, null); // Sin filtro de fechas.
+
+} // Fin de obtenerMovimientos.
+
 // Devuelve la ficha del estudiante (nombre y foto) para mostrarla en pantalla.
 
 public Estudiante obtenerEstudiantePorCodigo(String codigo) throws SQLException { // Lanza error si falla.
