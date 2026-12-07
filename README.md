@@ -108,6 +108,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-04: Tema claro cálido de alto contraste — fondo crema, letra 15, filas de tabla más altas; botones con fondo nativo de Windows y letra oscura (el tema de Windows ignora el fondo del botón); no toca el reporte ni el Acerca de.
 - 2026-12-04: Diálogos chicos (Configuración, Administrador, Ajuste de Horas, Asistencia Manual) con tamaño automático y campos flexibles: ya no se aplastan con la letra 15.
 - 2026-12-04: Menú de 3 puntos con MenuUtil: se abre hacia arriba cuando no cabe abajo, nunca se esconde bajo la barra de Windows; botones de Gestión sin ancho fijo.
+2026-12-07 - PASO 80: Eliminar asistencia (borra un día cargado mal o un ajuste erróneo) con motivo obligatorio, resta las horas y firma en auditoría.
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
