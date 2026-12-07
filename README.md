@@ -112,6 +112,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-07 - PASO 81: Diálogo Eliminar asistencia (tabla de movimientos, motivo obligatorio y contraseña del admin).
 -2026-12-07 - PASO 82: Ítem Eliminar asistencia en el menú ⋮ (abre el diálogo de borrado con motivo y contraseña).
 -2026-12-07 - PASO 83: Reporte oficial paginado (20 movimientos por hoja, ajustes/total/firmas en la última, "Página X de Y" en todas).
+-2026-12-07 - Version 1.0.1: eliminar asistencia (PASO 80-82) y reporte paginado (PASO 83).
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
