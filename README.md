@@ -111,6 +111,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-07 - PASO 80: Eliminar asistencia (borra un día cargado mal o un ajuste erróneo) con motivo obligatorio, resta las horas y firma en auditoría.
 -2026-12-07 - PASO 81: Diálogo Eliminar asistencia (tabla de movimientos, motivo obligatorio y contraseña del admin).
 -2026-12-07 - PASO 82: Ítem Eliminar asistencia en el menú ⋮ (abre el diálogo de borrado con motivo y contraseña).
+-2026-12-07 - PASO 83: Reporte oficial paginado (20 movimientos por hoja, ajustes/total/firmas en la última, "Página X de Y" en todas).
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,

@@ -13,7 +13,10 @@ import java.awt.print.PageFormat; // Formato de página de la impresora.
 import java.awt.print.Printable; // Interfaz de documento imprimible.
 import java.awt.print.PrinterException; // Error de impresión.
 import java.awt.print.PrinterJob; // Trabajo de impresión del sistema.
+import java.util.ArrayList; // Lista de hojas del reporte.
 import java.util.List; // Lista de movimientos.
+import javax.swing.Box; // Separador vertical entre hojas.
+import javax.swing.BoxLayout; // Páginas apiladas en columna.
 import javax.swing.JButton; // Botón.
 import javax.swing.JFrame; // Ventana padre.
 import javax.swing.JOptionPane; // Diálogos.
@@ -28,7 +31,7 @@ import javax.swing.JScrollPane; // Scroll para la hoja.
  */
 public class DialogoVistaPrevia extends JFrame { // Hereda de JFrame (con minimizar).
 
-    private PanelHojaReporte hoja; // La hoja oficial dibujada.
+    private List<PanelHojaReporte> hojas; // Una hoja por página del reporte.
 
     // Constructor: recibe alumno y movimientos consultados.
     public DialogoVistaPrevia(JFrame owner, Estudiante estudiante, List<Asistencia> asistencias) { // Recibe datos.
@@ -37,10 +40,23 @@ public class DialogoVistaPrevia extends JFrame { // Hereda de JFrame (con minimi
         setSize(780, 900); // Tamaño del visor.
         setLocationRelativeTo(owner); // Centra sobre el padre.
 
-        hoja = new PanelHojaReporte(estudiante, asistencias); // Crea la hoja con los datos.
-        JScrollPane scroll = new JScrollPane(hoja); // Scroll por si la hoja es más alta que el visor.
+        PanelHojaReporte primera = new PanelHojaReporte(estudiante, asistencias, 0); // Primera hoja para contar páginas.
+        int totalPaginas = primera.getTotalPaginas(); // Cuántas hojas necesita el reporte.
+        hojas = new ArrayList<>(); // Lista de hojas.
+        for (int p = 0; p < totalPaginas; p++) { // Una hoja por página.
+            hojas.add(new PanelHojaReporte(estudiante, asistencias, p)); // Página p del reporte.
+        } // Fin de la creación de hojas.
+
+        JPanel panelHojas = new JPanel(); // Contenedor de páginas.
+        panelHojas.setLayout(new BoxLayout(panelHojas, BoxLayout.Y_AXIS)); // Páginas apiladas en columna.
+        panelHojas.setBackground(new Color(120, 120, 120)); // Fondo gris tipo visor de impresión.
+        for (int p = 0; p < hojas.size(); p++) { // Agrega cada hoja...
+            panelHojas.add(hojas.get(p)); // ...con su página.
+            if (p < hojas.size() - 1) { panelHojas.add(Box.createVerticalStrut(12)); } // Separa las hojas.
+        } // Fin del apilado de hojas.
+        JScrollPane scroll = new JScrollPane(panelHojas); // Scroll por si las hojas son más altas que el visor.
         scroll.getViewport().setBackground(new Color(120, 120, 120)); // Fondo gris tipo visor de impresión.
-        scroll.setViewportView(hoja); // La hoja como contenido.
+        scroll.setViewportView(panelHojas); // Las hojas como contenido.
 
         JButton btnImprimir = new JButton("Imprimir"); // Botón de impresión real.
         btnImprimir.setPreferredSize(new Dimension(130, 30)); // Medida fija.
@@ -70,12 +86,12 @@ public class DialogoVistaPrevia extends JFrame { // Hereda de JFrame (con minimi
         job.setPrintable(new Printable() { // Define el documento imprimible.
             @Override
             public int print(Graphics graphics, PageFormat pageFormat, int pageIndex) { // Pinta cada página.
-                if (pageIndex > 0) { return Printable.NO_SUCH_PAGE; } // Solo existe una página.
+                if (pageIndex >= hojas.size()) { return Printable.NO_SUCH_PAGE; } // Sin más páginas.
                 Graphics2D g2 = (Graphics2D) graphics; // Lápiz avanzado de la impresora.
                 g2.translate(pageFormat.getImageableX(), pageFormat.getImageableY()); // Margen imprimible.
                 double escala = Math.min(pageFormat.getImageableWidth() / PanelHojaReporte.ANCHO, pageFormat.getImageableHeight() / PanelHojaReporte.ALTO); // Ajusta la hoja al papel.
                 g2.scale(escala, escala); // Escala sin deformar.
-                hoja.printAll(g2); // Dibuja la hoja completa en el papel.
+                hojas.get(pageIndex).printAll(g2); // Dibuja solo esa página en el papel.
                 return Printable.PAGE_EXISTS; // Confirma que hay página.
             } // Fin de print.
         }); // Fin del Printable.

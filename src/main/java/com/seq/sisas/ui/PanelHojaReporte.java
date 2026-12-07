@@ -17,7 +17,9 @@ import javax.imageio.ImageIO; // Decodificador de imágenes.
 import javax.swing.JPanel; // Panel que se dibuja a sí mismo.
 
 /**
- * PanelHojaReporte (V18): hoja oficial discreta.
+ * PanelHojaReporte (V19): hoja oficial paginada.
+ * Las filas se reparten en varias hojas de 20; ajustes, total y firmas
+ * van solo en la última hoja.
  * Los ajustes de horas se listan en su propia sección, separados de las
  * horas de kiosco, y su subtotal ya está incluido en el total del periodo.
  * El título del reporte dice solo el tipo de servicio del alumno.
@@ -38,12 +40,19 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
     private List<Asistencia> asistencias; // Movimientos completos (para el total real).
     private List<Asistencia> visibles; // Movimientos oficiales (sin ajustes) para listar.
     private List<Asistencia> ajustes; // Ajustes de horas para listar aparte.
+    private int pagina; // Página que dibuja esta hoja (0 = primera).
     private BufferedImage logoSeq; // Logo SEQ embebido (puede ser null).
     private BufferedImage logoSep; // Logo SEP embebido (puede ser null).
     private BufferedImage firma; // Firma embebida (puede ser null).
 
     // Constructor: recibe alumno y movimientos, separa ajustes y carga imágenes.
     public PanelHojaReporte(Estudiante estudiante, List<Asistencia> asistencias) { // Recibe datos del reporte.
+        this(estudiante, asistencias, 0); // Primera página por defecto.
+    } // Fin del constructor.
+
+    // Constructor: igual que el anterior, pero dibuja solo la página indicada.
+    public PanelHojaReporte(Estudiante estudiante, List<Asistencia> asistencias, int pagina) { // Recibe datos y página.
+        this.pagina = pagina; // Guarda qué página dibuja esta hoja.
         this.estudiante = estudiante; // Guarda al alumno.
         this.asistencias = asistencias; // Guarda todos los movimientos (incluye ajustes).
         this.visibles = new ArrayList<>(); // Lista oficial para la hoja.
@@ -62,6 +71,17 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
         setPreferredSize(new Dimension(ANCHO, ALTO)); // Tamaño fijo de hoja.
         setBackground(Color.WHITE); // Fondo blanco tipo papel.
     } // Fin del constructor.
+
+    // Cuántas hojas necesita el reporte (20 movimientos por hoja).
+    public int getTotalPaginas() { // Calcula páginas.
+        if (visibles.isEmpty()) { return 1; } // Sin movimientos, una hoja.
+        return (visibles.size() + MAX_FILAS - 1) / MAX_FILAS; // Redondea hacia arriba.
+    } // Fin de getTotalPaginas.
+
+    // Si esta hoja es la última (lleva ajustes, total y firmas).
+    public boolean esUltimaPagina() { // Revisa la página.
+        return pagina >= getTotalPaginas() - 1; // Última si no hay más.
+    } // Fin de esUltimaPagina.
 
     // Lee una imagen embebida del sistema; devuelve null si no existe.
     private BufferedImage cargar(String ruta) { // Carga recurso de classpath.
@@ -154,8 +174,9 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
         y += 15; // Línea bajo encabezados.
 
         g2.setFont(new Font("Arial", Font.PLAIN, 9)); // Fuente compacta de filas.
-        int filas = Math.min(visibles.size(), MAX_FILAS); // Limita filas visibles al espacio de la hoja.
-        for (int i = 0; i < filas; i++) { // Recorre solo movimientos oficiales.
+        int inicio = pagina * MAX_FILAS; // Primera fila de esta página.
+        int fin = Math.min(inicio + MAX_FILAS, visibles.size()); // Última fila de esta página.
+        for (int i = inicio; i < fin; i++) { // Recorre solo los movimientos de esta página.
             Asistencia a = visibles.get(i); // Movimiento oficial actual.
             g2.drawString(a.getFecha(), xs[0], y); // Día.
             g2.drawString(horaCorta(a.getHoraEntrada()), xs[1], y); // Solo la hora de entrada.
@@ -167,13 +188,13 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
                                                                                                      // movimiento.
             y += 16; // Avanza a la siguiente fila.
         } // Fin del recorrido de filas oficiales.
-        if (visibles.size() > MAX_FILAS) {
-            g2.drawString("* Movimientos restantes no caben en esta hoja.", 40, y);
+        if (!esUltimaPagina()) {
+            g2.drawString("Continúa en la página siguiente.", 40, y);
             y += 16;
-        } // Nota si hay más movimientos oficiales.
+        } // Nota si hay más páginas.
 
         // --- Sección de ajustes de horas (separada del kiosco) ---
-        if (!ajustes.isEmpty()) { // Solo si hay ajustes que mostrar.
+        if (esUltimaPagina() && !ajustes.isEmpty()) { // Solo en la última página.
             y += 8; // Respiro antes de la sección.
             g2.setFont(new Font("Arial", Font.BOLD, 10)); // Fuente del título de sección.
             g2.drawString("Ajustes de horas", 40, y); // Título de la sección.
@@ -206,6 +227,7 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
 
         // --- Total del periodo: se calcula con TODOS los movimientos (kiosco
         // + ajustes) ---
+        if (esUltimaPagina()) { // Total solo en la última página.
         int totalMin = 0; // Acumulador de minutos reales.
         for (Asistencia a : asistencias) {
             totalMin += a.getMinutos();
@@ -218,6 +240,8 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
                                                                                                                     // al
                                                                                                                     // pie.
 
+        } // Fin del total (última página).
+        if (esUltimaPagina()) { // Firmas solo en la última página.
         // --- Bloques de firmas: Autoriza a la izquierda, directora a la derecha ---
         int centroIzq = 180; // Centro del bloque Autoriza.
         int centroDer = 520; // Centro del bloque de la directora.
@@ -234,6 +258,11 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
         g2.setFont(new Font("Arial", Font.PLAIN, 10)); // Fuente del cargo.
         textoCentradoEn(g2, ConfiguracionSistema.obtenerCargoDirectora(), ALTO - 47, centroDer); // Cargo leído de
                                                                                                  // configuración.
+        } // Fin de firmas (última página).
+
+        // --- Número de página en todas las hojas ---
+        g2.setFont(new Font("Arial", Font.PLAIN, 9)); // Fuente pequeña de pie.
+        textoCentrado(g2, "Página " + (pagina + 1) + " de " + getTotalPaginas(), ALTO - 20); // Pie de página.
     } // Fin de paintComponent.
 
     // Devuelve solo la parte de hora (HH:mm:ss) de un timestamp completo.
