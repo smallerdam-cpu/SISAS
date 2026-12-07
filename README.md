@@ -110,6 +110,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 - 2026-12-04: Menú de 3 puntos con MenuUtil: se abre hacia arriba cuando no cabe abajo, nunca se esconde bajo la barra de Windows; botones de Gestión sin ancho fijo.
 -2026-12-07 - PASO 80: Eliminar asistencia (borra un día cargado mal o un ajuste erróneo) con motivo obligatorio, resta las horas y firma en auditoría.
 -2026-12-07 - PASO 81: Diálogo Eliminar asistencia (tabla de movimientos, motivo obligatorio y contraseña del admin).
+-2026-12-07 - PASO 82: Ítem Eliminar asistencia en el menú ⋮ (abre el diálogo de borrado con motivo y contraseña).
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
