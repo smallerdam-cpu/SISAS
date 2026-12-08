@@ -43,6 +43,7 @@ public class DisenoOficioArchivo { // Clase utilitaria estática.
             p.setProperty(k + "interlineado", String.valueOf(el.getInterlineado())); // Interlineado.
             p.setProperty(k + "rotacion", String.valueOf(el.getRotacion())); // Rotación.
             p.setProperty(k + "fondo", String.valueOf(el.isFondo())); // Si es fondo.
+            p.setProperty(k + "color", el.getColor() == null ? "NEGRO" : el.getColor()); // Color del texto.
         } // Fin del recorrido.
         File f = new File(RUTA); // Archivo destino.
         File carpeta = f.getParentFile(); // Carpeta "datos".
@@ -77,6 +78,7 @@ public class DisenoOficioArchivo { // Clase utilitaria estática.
                 el.setInterlineado(doble(p.getProperty(k + "interlineado"), 1.0)); // Interlineado.
                 el.setRotacion(entero(p.getProperty(k + "rotacion"), 0)); // Rotación.
                 el.setFondo(Boolean.parseBoolean(p.getProperty(k + "fondo", "false"))); // Si es fondo.
+                el.setColor(p.getProperty(k + "color", "NEGRO")); // Color del texto.
                 lista.add(el); // Agrega el bloque.
             } // Fin del recorrido.
             return lista; // Devuelve el diseño.

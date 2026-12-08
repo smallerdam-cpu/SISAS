@@ -341,6 +341,13 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
         g2.setTransform(antes); // Restaura la posición.
     } // Fin de dibujarImagen.
 
+    // Color del texto: negro, rojo (nombre de la credencial) o dorado (tipo).
+    private Color colorDe(ElementoOficio el) { // Color.
+        if ("ROJO".equals(el.getColor())) { return new Color(193, 39, 79); } // Rojo del nombre.
+        if ("DORADO".equals(el.getColor())) { return new Color(176, 141, 87); } // Dorado del tipo.
+        return Color.BLACK; // Negro por defecto.
+    } // Fin de colorDe.
+
     // Carga un PNG desde los recursos o desde un archivo; null si falla.
     private BufferedImage cargarImagen(String ruta) { // Ruta del PNG.
         try { // Intenta cargar.
@@ -372,7 +379,7 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
         Font fuenteNegrita = FuentesOficio.bold(el.getTamano()); // Montserrat negrita.
         Font fuenteBase = el.isNegrita() ? fuenteNegrita : fuenteNormal; // Fuente del bloque.
         g2.setFont(fuenteBase); // Aplica la fuente base.
-        g2.setColor(Color.BLACK); // Texto negro.
+        g2.setColor(colorDe(el)); // Color del texto.
         FontMetrics fm = g2.getFontMetrics(); // Medidas de la fuente base.
         int altoLinea = (int) (fm.getHeight() * el.getInterlineado()); // Alto de cada renglón.
         int y = el.getY() + fm.getAscent(); // Primera línea (base del texto).

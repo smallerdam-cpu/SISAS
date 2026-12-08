@@ -21,6 +21,7 @@ public class ElementoOficio { // Entidad del diseño.
     private double interlineado; // 1.0 o 1.5 (solo TEXTO).
     private int rotacion; // Grados de giro (solo IMAGEN).
     private boolean fondo; // true = membrete de fondo, no se mueve ni se borra.
+    private String color; // Color del texto: NEGRO, ROJO o DORADO (solo TEXTO).
 
     // Constructor vacío.
     public ElementoOficio() { // Crea el elemento con valores por defecto.
@@ -31,6 +32,7 @@ public class ElementoOficio { // Entidad del diseño.
         this.interlineado = 1.0; // Interlineado por defecto.
         this.rotacion = 0; // Sin giro.
         this.fondo = false; // No es fondo.
+        this.color = "NEGRO"; // Color por defecto.
     } // Fin del constructor.
 
     public String getTipo() { return tipo; } // Lee el tipo.
@@ -59,4 +61,6 @@ public class ElementoOficio { // Entidad del diseño.
     public void setRotacion(int rotacion) { this.rotacion = rotacion; } // Asigna la rotación.
     public boolean isFondo() { return fondo; } // Lee si es fondo.
     public void setFondo(boolean fondo) { this.fondo = fondo; } // Asigna si es fondo.
+    public String getColor() { return color; } // Lee el color.
+    public void setColor(String color) { this.color = color; } // Asigna el color.
 } // Fin de la clase ElementoOficio.

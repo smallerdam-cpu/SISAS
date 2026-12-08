@@ -56,6 +56,8 @@ public class VentanaPrincipal extends JFrame { // Hereda de JFrame.
 
         JMenuItem itemDisenoOficio = new JMenuItem("Diseñar Oficio de Aceptación"); // Opción para diseñar el oficio.
         menuReportes.add(itemDisenoOficio); // Agrega la opción al menú Reportes.
+        JMenuItem itemDisenoCredencial = new JMenuItem("Diseñar Credencial"); // Opción para diseñar la credencial.
+        menuReportes.add(itemDisenoCredencial); // Agrega la opción al menú Reportes.
 
         JMenu menuAyuda = new JMenu("Ayuda"); // Menú de ayuda.
         JMenuItem itemAyuda = new JMenuItem("Ayuda"); // Opción manual en pantalla.
@@ -131,6 +133,13 @@ public class VentanaPrincipal extends JFrame { // Hereda de JFrame.
             public void actionPerformed(ActionEvent e) {
                 new VentanaDisenoOficio().setVisible(true);
             } // Abre el diseñador del oficio.
+        }); // Fin del listener.
+
+        itemDisenoCredencial.addActionListener(new ActionListener() { // Escucha clic en diseñar credencial.
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                new VentanaDisenoCredencial().setVisible(true);
+            } // Abre el diseñador de la credencial.
         }); // Fin del listener.
 
         itemAdmins.addActionListener(new ActionListener() { // Escucha clic en Gestión de Administradores.
