@@ -3,14 +3,19 @@ package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 import com.seq.sisas.modelo.Administrador; // Entidad para recibir al usuario logueado.
 import com.seq.sisas.servicio.ServicioAutenticacion; // Servicio que valida credenciales.
 import java.awt.Dimension; // Medidas fijas en píxeles.
+import java.awt.Image; // Escala del logo.
+import java.awt.image.BufferedImage; // Logo decodificado.
+import java.io.InputStream; // Recurso del logo.
 import java.awt.GridBagConstraints; // Reglas de colocación de GridBagLayout.
 import java.awt.GridBagLayout; // Diseño que NO estira los componentes.
 import java.awt.Insets; // Márgenes entre componentes.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
 import java.sql.SQLException; // Manejo de errores de base de datos.
+import javax.imageio.ImageIO; // Lectura del logo.
 import javax.swing.JButton; // Botón interactivo.
 import javax.swing.JFrame; // Ventana principal.
+import javax.swing.ImageIcon; // Icono del logo.
 import javax.swing.JLabel; // Etiqueta de texto.
 import javax.swing.JOptionPane; // Diálogos emergentes.
 import javax.swing.JPanel; // Contenedor.
@@ -43,15 +48,16 @@ public class VentanaLogin extends JFrame { // Hereda de JFrame.
     // Constructor: configura diseño y componentes con medidas fijas.
     public VentanaLogin() { // Se ejecuta al crear el objeto.
 
-        setTitle("SISAS - Acceso SEQ"); // Título de la barra superior.
+        setTitle("SISAS - Acceso DIFDZN"); // Título de la barra superior.
         setSize(700, 550); // Tamaño inicial de la ventana.
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Cierra el programa al cerrar.
         setLocationRelativeTo(null); // Centra la ventana en pantalla.
 
         this.authService = new ServicioAutenticacion(); // Conecta con la lógica de base de datos.
 
-        JLabel lblTitulo = new JLabel("Sistema de Asistencia SEQ", JLabel.CENTER); // Título centrado.
+        JLabel lblTitulo = new JLabel("Sistema de Asistencia SISAS", JLabel.CENTER); // Título centrado.
         lblTitulo.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 16)); // Fuente en negrita.
+        JLabel lblLogo = crearLogoSeq(); // Logo SEQ arriba del título (null si no carga).
 
         txtUsuario = new JTextField(); // Campo de usuario sin columnas (la medida la da setPreferredSize).
         txtUsuario.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija independiente de la ventana.
@@ -70,25 +76,33 @@ public class VentanaLogin extends JFrame { // Hereda de JFrame.
         GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
         gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen uniforme entre componentes.
 
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2; // El título ocupa las 2 columnas.
-        panel.add(lblTitulo, gbc); // Coloca el título arriba.
+        int fila = 0; // Fila actual.
+        if (lblLogo != null) { // Si el logo cargó...
+            gbc.gridx = 0; gbc.gridy = fila++; gbc.gridwidth = 2; // Logo arriba, 2 columnas.
+            panel.add(lblLogo, gbc); // Coloca el logo arriba del título.
+            gbc.gridwidth = 1; // Vuelve a una columna.
+        } // Fin de logo.
+        gbc.gridx = 0; gbc.gridy = fila++; gbc.gridwidth = 2; // El título ocupa las 2 columnas.
+        panel.add(lblTitulo, gbc); // Coloca el título.
         gbc.gridwidth = 1; // Vuelve a una columna para las filas siguientes.
 
-        gbc.gridx = 0; gbc.gridy = 1; gbc.anchor = GridBagConstraints.EAST; // Etiqueta pegada a la derecha.
+        gbc.gridx = 0; gbc.gridy = fila; gbc.anchor = GridBagConstraints.EAST; // Etiqueta pegada a la derecha.
         panel.add(lblUsuario, gbc); // Coloca etiqueta de usuario.
         gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo pegado a la izquierda.
         panel.add(txtUsuario, gbc); // Coloca campo de usuario.
+        fila++; // Siguiente fila.
 
-        gbc.gridx = 0; gbc.gridy = 2; gbc.anchor = GridBagConstraints.EAST; // Etiqueta pegada a la derecha.
+        gbc.gridx = 0; gbc.gridy = fila; gbc.anchor = GridBagConstraints.EAST; // Etiqueta pegada a la derecha.
         panel.add(lblPassword, gbc); // Coloca etiqueta de contraseña.
         gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Campo pegado a la izquierda.
         panel.add(txtPassword, gbc); // Coloca campo de contraseña.
+        fila++; // Siguiente fila.
 
-        gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 2; gbc.anchor = GridBagConstraints.CENTER; // Botón centrado en 2 columnas.
+        gbc.gridx = 0; gbc.gridy = fila++; gbc.gridwidth = 2; gbc.anchor = GridBagConstraints.CENTER; // Botón centrado en 2 columnas.
         panel.add(btnIngresar, gbc); // Coloca el botón Ingresar.
         gbc.gridwidth = 1; // Restaura una columna.
 
-        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2; // El mensaje ocupa las 2 columnas.
+        gbc.gridx = 0; gbc.gridy = fila++; gbc.gridwidth = 2; // El mensaje ocupa las 2 columnas.
         panel.add(lblMensaje, gbc); // Coloca la etiqueta de mensaje abajo.
 
         add(panel); // El panel va al centro de la ventana por defecto.
@@ -98,6 +112,26 @@ public class VentanaLogin extends JFrame { // Hereda de JFrame.
             public void actionPerformed(ActionEvent e) { validarCredenciales(); } // Ejecuta la validación.
         }); // Fin del ActionListener.
     } // Fin del constructor.
+
+    // Carga el logo SEQ y lo devuelve en una etiqueta centrada (null si no existe).
+    private JLabel crearLogoSeq() { // Logo.
+        try (InputStream is = getClass().getResourceAsStream("/imagenes/Logo_Acronimo SEQ_Servicios.png")) { // Abre el recurso.
+            if (is == null) {
+                return null;
+            } // Sin recurso, sin logo.
+            BufferedImage img = ImageIO.read(is); // Decodifica la imagen.
+            if (img == null) {
+                return null;
+            } // Sin imagen, sin logo.
+            double escala = Math.min(300.0 / img.getWidth(), 100.0 / img.getHeight()); // La que quepa.
+            int ancho = (int) (img.getWidth() * escala); // Ancho final.
+            int alto = (int) (img.getHeight() * escala); // Alto final.
+            Image escalaImg = img.getScaledInstance(ancho, alto, Image.SCALE_SMOOTH); // Escala suave.
+            return new JLabel(new ImageIcon(escalaImg), JLabel.CENTER); // Etiqueta centrada.
+        } catch (Exception ex) { // Ante cualquier error...
+            return null; // ...sin logo, el login sigue igual.
+        } // Fin del catch.
+    } // Fin de crearLogoSeq.
 
     // Método privado que valida contra el servicio.
     private void validarCredenciales() { // Procesa el login.

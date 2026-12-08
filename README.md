@@ -118,6 +118,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-08 - PASO 87: Vista previa de foto al agregar y al editar estudiante.
 -2026-12-08 - PASO 88: Oficio con opción Matrícula o Número de control.
 -2026-12-08 - PASO 89: Oficio con Carrera (Superior) o Especialidad (Media Superior).
+-2026-12-08 - PASO 90: Logo SEQ arriba del título en el inicio de sesión.
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
