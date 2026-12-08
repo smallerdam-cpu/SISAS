@@ -57,6 +57,7 @@ public class DialogoOficio extends JFrame { // Hereda de JFrame (con minimizar).
     private JTextField txtFechaEscuela; // Fecha del oficio de la escuela.
     private JTextField txtNombre; // Nombre del alumno.
     private JTextField txtMatricula; // Matrícula.
+    private JComboBox<String> cmbEtiquetaMatricula; // Matrícula o Número de control.
     private JTextField txtSemestre; // Semestre o cuatrimestre.
     private JTextField txtEspecialidad; // Especialidad.
     private JComboBox<String> cmbTipo; // Tipo de servicio.
@@ -101,6 +102,7 @@ public class DialogoOficio extends JFrame { // Hereda de JFrame (con minimizar).
         txtFechaEscuela = campo(""); // Fecha del oficio de la escuela.
         txtNombre = campo(nulo(estudiante.getNombreCompleto()).toUpperCase()); // Nombre en mayúsculas.
         txtMatricula = campo(nulo(estudiante.getMatricula())); // Matrícula.
+        cmbEtiquetaMatricula = new JComboBox<>(new String[] { "Matrícula", "Número de control" }); // Tipo de identificador.
         txtSemestre = campo(""); // Semestre o cuatrimestre.
         txtEspecialidad = campo(nulo(estudiante.getEspecialidad()).toUpperCase()); // Especialidad en mayúsculas.
         cmbTipo = new JComboBox<>(new String[] { "SERVICIO_SOCIAL", "PRACTICAS_PROFESIONALES", "ESTADIA_PROFESIONAL",
@@ -131,7 +133,7 @@ public class DialogoOficio extends JFrame { // Hereda de JFrame (con minimizar).
         agregarFila(panel, gbc, fila++, "Escuela:", txtEscuela); // Escuela.
         agregarFila(panel, gbc, fila++, "Fecha oficio escuela:", txtFechaEscuela); // Fecha escuela.
         agregarFila(panel, gbc, fila++, "Nombre del alumno:", txtNombre); // Alumno.
-        agregarFila(panel, gbc, fila++, "Matrícula:", txtMatricula); // Matrícula.
+        agregarFila(panel, gbc, fila++, "Matrícula:", panelMatricula()); // Matrícula.
         agregarFila(panel, gbc, fila++, "Semestre:", txtSemestre); // Semestre.
         agregarFila(panel, gbc, fila++, "Especialidad:", txtEspecialidad); // Especialidad.
         agregarFila(panel, gbc, fila++, "Tipo de servicio:", cmbTipo); // Tipo.
@@ -231,6 +233,21 @@ public class DialogoOficio extends JFrame { // Hereda de JFrame (con minimizar).
         return p; // Devuelve el panel.
     } // Fin de panelNumero.
 
+    // Arma el panel de matrícula (tipo de identificador + número).
+    private JPanel panelMatricula() { // Panel.
+        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 2, 0)); // Fila sin márgenes.
+        cmbEtiquetaMatricula.setPreferredSize(new Dimension(150, ALTO_CAMPO)); // Lista corta.
+        txtMatricula.setPreferredSize(new Dimension(180, ALTO_CAMPO)); // Número corto.
+        p.add(cmbEtiquetaMatricula); // Lista.
+        p.add(txtMatricula); // Número.
+        return p; // Devuelve el panel.
+    } // Fin de panelMatricula.
+
+    // Palabra que va en el cuerpo del oficio: "matrícula" o "control".
+    private String etiquetaMatricula() { // Etiqueta.
+        return "Número de control".equals(cmbEtiquetaMatricula.getSelectedItem()) ? "control" : "matrícula"; // Palabra.
+    } // Fin de etiquetaMatricula.
+
     // Arma el mapa de datos para reemplazar los [DATOS] del diseño.
     private Map<String, String> armarDatos() { // Mapa.
         Map<String, String> datos = new HashMap<>(); // Mapa vacío.
@@ -246,6 +263,7 @@ public class DialogoOficio extends JFrame { // Hereda de JFrame (con minimizar).
         datos.put("FECHA OFICIO ESCUELA", txtFechaEscuela.getText().trim()); // Fecha escuela.
         datos.put("NOMBRE DEL ALUMNO", enNegrita(txtNombre.getText().trim(), chkNombreNegrita.isSelected())); // Alumno.
         datos.put("MATRÍCULA", enNegrita(txtMatricula.getText().trim(), chkMatriculaNegrita.isSelected())); // Matrícula.
+        datos.put("ETIQUETA MATRÍCULA", etiquetaMatricula()); // Palabra elegida.
         datos.put("SEMESTRE", txtSemestre.getText().trim()); // Semestre.
         datos.put("ESPECIALIDAD", enNegrita(txtEspecialidad.getText().trim(), chkEspecialidadNegrita.isSelected())); // Especialidad.
         datos.put("TIPO", enNegrita(tipoTexto((String) cmbTipo.getSelectedItem()), chkTipoNegrita.isSelected())); // Tipo.

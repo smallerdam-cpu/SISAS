@@ -183,6 +183,10 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
             for (java.util.Map.Entry<String, String> e : datos.entrySet()) { // Recorre los datos.
                 texto = texto.replace("[" + e.getKey() + "]", e.getValue() == null ? "" : e.getValue()); // Reemplaza.
             } // Fin de datos.
+            String etiqueta = datos.get("ETIQUETA MATRÍCULA"); // Palabra elegida (matrícula o control).
+            if (etiqueta != null && !etiqueta.isEmpty()) { // Si viene la etiqueta...
+                texto = texto.replace("número de matrícula", "número de " + etiqueta); // Migra diseños viejos.
+            } // Fin de migración.
             el.setTexto(texto); // Guarda el texto lleno.
         } // Fin del recorrido.
         repaint(); // Redibuja.
@@ -481,7 +485,7 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
                 true, "IZQUIERDA", 1.0)); // Destinatario.
         lista.add(texto("P R E S E N T E", 100, 345, 520, 20, 14, true, "IZQUIERDA", 1.0)); // Presente.
         lista.add(texto(
-                "Estimada Maestra en respuesta a su oficio con fecha [FECHA OFICIO ESCUELA] del presente año, me permito informar a usted que aceptamos en la Dirección de Instituciones Formadoras de Docentes en Zona Norte a la C. [NOMBRE DEL ALUMNO], con número de matrícula [MATRÍCULA] cursando el [SEMESTRE] de la [ESPECIALIDAD] con la finalidad de que realice su [TIPO] como parte de su preparación profesional, en un período comprendido del [FECHA INGRESO] al [FECHA FIN], en el Departamento de [DEPARTAMENTO], cubriendo un total de [HORAS] horas, en un plazo mínimo de [PLAZO MÍNIMO] y máximo de [PLAZO MÁXIMO], en un horario de [HORARIO] horas.",
+                "Estimada Maestra en respuesta a su oficio con fecha [FECHA OFICIO ESCUELA] del presente año, me permito informar a usted que aceptamos en la Dirección de Instituciones Formadoras de Docentes en Zona Norte a la C. [NOMBRE DEL ALUMNO], con número de [ETIQUETA MATRÍCULA] [MATRÍCULA] cursando el [SEMESTRE] de la [ESPECIALIDAD] con la finalidad de que realice su [TIPO] como parte de su preparación profesional, en un período comprendido del [FECHA INGRESO] al [FECHA FIN], en el Departamento de [DEPARTAMENTO], cubriendo un total de [HORAS] horas, en un plazo mínimo de [PLAZO MÍNIMO] y máximo de [PLAZO MÁXIMO], en un horario de [HORARIO] horas.",
                 100, 380, 520, 260, 14, false, "JUSTIFICADO", 1.5)); // Cuerpo del oficio.
         lista.add(texto("Sin otro particular me es grato enviarle un cordial saludo.", 100, 660, 520, 20, 14, false,
                 "JUSTIFICADO", 1.5)); // Cierre.

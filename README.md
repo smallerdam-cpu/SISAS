@@ -116,6 +116,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-08 - PASO 85: Tabla de Gestión sin CURP, con columnas Tipo y Nivel.
 -2026-12-08 - PASO 86: Campos de fecha con guion automático (aaaa-mm-dd).
 -2026-12-08 - PASO 87: Vista previa de foto al agregar y al editar estudiante.
+-2026-12-08 - PASO 88: Oficio con opción Matrícula o Número de control.
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
