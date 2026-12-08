@@ -5,6 +5,7 @@ import com.seq.sisas.servicio.ServicioEstudiante; // Lógica de negocio.
 import com.seq.sisas.modelo.Institucion; // Entidad plantel.
 import com.seq.sisas.servicio.ServicioInstitucion; // Lógica de planteles.
 import com.seq.sisas.utilidad.GestorVentanas; // Guardia de una sola tarea abierta.
+import com.seq.sisas.utilidad.FormatoFecha; // Auto-formato aaaa-mm-dd.
 import java.sql.SQLException; // Errores de BD.
 import java.util.List; // Lista en memoria.
 import javax.swing.JComboBox; // Lista desplegable.
@@ -127,6 +128,9 @@ public class DialogoEstudiante extends JFrame { // Hereda de JFrame (con minimiz
         txtContacto.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Vuelve a 200x26.
         txtFecha = new JTextField(); // Campo fecha ingreso.
         txtFecha.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Vuelve a 200x26.
+        FormatoFecha.aplicar(txtFechaNacimiento); // Guion automático aaaa-mm-dd.
+        FormatoFecha.aplicar(txtFecha); // Guion automático aaaa-mm-dd.
+        FormatoFecha.aplicar(txtFechaFin); // Guion automático aaaa-mm-dd.
         txtHoras = new JTextField(); // Campo horas.
         txtHoras.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Vuelve a 200x26.
         lblEdad = new JLabel("Edad: -"); // Etiqueta de edad inicial.

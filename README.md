@@ -113,7 +113,8 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-07 - PASO 82: Ítem Eliminar asistencia en el menú ⋮ (abre el diálogo de borrado con motivo y contraseña).
 -2026-12-07 - PASO 83: Reporte oficial paginado (20 movimientos por hoja, ajustes/total/firmas en la última, "Página X de Y" en todas).
 -2026-12-07 - Version 1.0.1: eliminar asistencia (PASO 80-82) y reporte paginado (PASO 83).
-2026-12-08 - PASO 85: Tabla de Gestión sin CURP, con columnas Tipo y Nivel.
+-2026-12-08 - PASO 85: Tabla de Gestión sin CURP, con columnas Tipo y Nivel.
+-2026-12-08 - PASO 86: Campos de fecha con guion automático (aaaa-mm-dd).
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,

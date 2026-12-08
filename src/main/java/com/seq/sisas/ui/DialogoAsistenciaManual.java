@@ -2,6 +2,7 @@ package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
 import com.seq.sisas.modelo.Estudiante; // Alumno al que se le carga el historial.
 import com.seq.sisas.servicio.ServicioAsistencia; // Lógica de negocio de la carga manual.
+import com.seq.sisas.utilidad.FormatoFecha; // Auto-formato aaaa-mm-dd.
 import java.awt.BorderLayout; // Diseño principal.
 import java.awt.Dimension; // Medidas fijas.
 import java.awt.FlowLayout; // Fila que no estira.
@@ -59,6 +60,7 @@ public class DialogoAsistenciaManual extends JFrame { // Hereda de JFrame (con m
 
         // 20 columnas: ancho natural con la letra 15, sin tamaño fijo (ya no se corta el texto).
         txtFecha = new JTextField(20); // Campo de fecha.
+        FormatoFecha.aplicar(txtFecha); // Guion automático aaaa-mm-dd.
         txtEntrada = new JTextField(20); // Campo de entrada.
         txtSalida = new JTextField(20); // Campo de salida.
         lblResultado = new JLabel(" "); // Mensaje vacío al inicio.
