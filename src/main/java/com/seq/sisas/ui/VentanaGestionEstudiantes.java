@@ -113,6 +113,8 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
         menuPuntos.add(itemOficio); // Agrega la opción al menú de puntos.
         JMenuItem itemEliminar = new JMenuItem("Eliminar asistencia"); // Opción de borrar un día cargado mal.
         menuPuntos.add(itemEliminar); // Agrega la opción al menú de puntos.
+        JMenuItem itemCredencial = new JMenuItem("Credencial"); // Opción de imprimir credencial.
+        menuPuntos.add(itemCredencial); // Agrega la opción al menú de puntos.
 
         JPanel panelBotones = new JPanel(new FlowLayout()); // Fila centrada que no estira.
         panelBotones.add(btnNuevo); // Agrega nuevo.
@@ -289,6 +291,26 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
                         } // Fin de windowClosed.
                     }); // Fin del listener de cierre.
                     dialogo.setVisible(true); // Abre el borrado de días (ya no bloquea).
+                } // Fin de validación.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        itemCredencial.addActionListener(new ActionListener() { // Escucha clic en credencial.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                Estudiante sel = obtenerSeleccionado(); // Obtiene la fila seleccionada.
+                if (sel != null) { // Si hay selección válida...
+                    if (!GestorVentanas.intentarAbrir("Credencial")) { // Ya hay una tarea abierta.
+                        return; // No abre la segunda ventana.
+                    } // Fin de guardia.
+                    DialogoVistaPreviaCredencial visor = new DialogoVistaPreviaCredencial(VentanaGestionEstudiantes.this, sel); // Visor de credencial.
+                    visor.addWindowListener(new WindowAdapter() { // Al cerrar el visor...
+                        @Override
+                        public void windowClosed(WindowEvent ev) {
+                            GestorVentanas.cerrar(); // Libera la tarea.
+                        } // Fin de windowClosed.
+                    }); // Fin del listener de cierre.
+                    visor.setVisible(true); // Abre la credencial (ya no bloquea).
                 } // Fin de validación.
             } // Fin de actionPerformed.
         }); // Fin del listener.
