@@ -13,7 +13,7 @@
     <!-- Identificador del proyecto para la SEQ. -->
     <groupId>com.seq</groupId>          <!-- Organización: Secretaría de Educación. -->
     <artifactId>sisas</artifactId>      <!-- Nombre del sistema: SISAS. -->
-    <version>1.0.1</version>          <!-- Versión 0: solo entorno. -->
+    <version>1.0.2</version>          <!-- Versión 0: solo entorno. -->
     <packaging>jar</packaging>          <!-- Se empaquetará como .jar (base del futuro .exe). -->
 
     <properties>

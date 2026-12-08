@@ -119,6 +119,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-08 - PASO 88: Oficio con opción Matrícula o Número de control.
 -2026-12-08 - PASO 89: Oficio con Carrera (Superior) o Especialidad (Media Superior).
 -2026-12-08 - PASO 90: Logo SEQ arriba del título en el inicio de sesión.
+2026-12-08 - Version 1.0.2: columnas Tipo y Nivel (PASO 85), auto-formato de fechas (PASO 86), vista previa de foto (PASO 87), Matrícula o Número de control (PASO 88), Carrera/Especialidad (PASO 89) y -logo SEQ en el login (PASO 90).
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
