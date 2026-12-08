@@ -20,6 +20,7 @@ import java.awt.event.ActionListener; // Escuchador de clics.
 import java.awt.event.WindowAdapter; // Escuchador de cierre de ventana.
 import java.awt.event.WindowEvent; // Evento de cierre.
 import java.io.File; // Archivo de foto seleccionado.
+import java.io.IOException; // Error al leer foto.
 import java.time.LocalDate; // Fecha para calcular edad.
 import java.time.Period; // Cálculo de años.
 import javax.swing.JButton; // Botón.
@@ -34,7 +35,9 @@ import javax.swing.event.DocumentEvent; // Evento de escritura.
 import javax.swing.event.DocumentListener; // Escuchador de escritura.
 import javax.swing.filechooser.FileNameExtensionFilter; // Filtro de tipos de archivo.
 import java.awt.Image; // Imagen para mostrar la foto.
+import java.awt.image.BufferedImage; // Imagen decodificada.
 import javax.swing.ImageIcon; // Icono para mostrar la foto.
+import javax.imageio.ImageIO; // Lectura de imágenes.
 
 /**
  * DialogoEstudiante (V12): formulario por secciones con medidas fijas
@@ -202,6 +205,10 @@ public class DialogoEstudiante extends JFrame { // Hereda de JFrame (con minimiz
             txtHoras.setText(String.valueOf(existente.getHorasRequeridas())); // Carga horas.
             if (existente.getFoto() != null) {
                 lblFotoEstado.setText("Foto actual: " + existente.getFoto());
+                File fotoActual = new File("datos/fotos/" + existente.getFoto()); // Ruta guardada.
+                if (fotoActual.exists()) { // Si el archivo sigue en disco...
+                    mostrarFoto(fotoActual); // ...muestra la foto actual.
+                } // Fin de existe.
             } // Muestra foto actual.
             calcularEdad(); // Pinta la edad inmediatamente.
         } // Fin de pre-llenado.
@@ -234,7 +241,7 @@ public class DialogoEstudiante extends JFrame { // Hereda de JFrame (con minimiz
                 int resultado = selector.showOpenDialog(DialogoEstudiante.this); // Abre diálogo de selección.
                 if (resultado == JFileChooser.APPROVE_OPTION) { // Si eligió archivo...
                     fotoSeleccionada = selector.getSelectedFile(); // Guarda el archivo en memoria.
-                    lblFotoEstado.setText("Foto cargada: "); // Muestra el nombre elegido.
+                    lblFotoEstado.setText("Foto cargada: " + fotoSeleccionada.getName()); // Muestra el nombre elegido.
                     mostrarFoto(fotoSeleccionada); // Muestra la foto en la vista previa.
                 } // Fin de validación de opción.
             } // Fin de actionPerformed.
@@ -390,11 +397,23 @@ public class DialogoEstudiante extends JFrame { // Hereda de JFrame (con minimiz
 
     // Escala la foto a 120x120 y la muestra en lblFotoPreview
     private void mostrarFoto(File foto) { // Muestra la foto en la vista previa.
-        ImageIcon original = new ImageIcon(foto.getAbsolutePath()); // Carga la imagen.
-        Image escala = original.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH); // Escala suavemente.
-        lblFotoPreview.setIcon(new ImageIcon(escala)); // Muestra la imagen escalada.
-        lblFotoPreview.revalidate(); // Refresca el componente.
-        lblFotoPreview.repaint(); // Repinta el componente.
+        try { // Intenta leer la imagen.
+            BufferedImage original = ImageIO.read(foto); // Decodifica la imagen.
+            if (original == null) { // Formato no soportado...
+                lblFotoPreview.setIcon(null); // Quita imagen previa.
+                lblFotoEstado.setText("No se pudo leer la imagen (usa JPG o PNG)."); // Avisa.
+                return; // Termina sin foto.
+            } // Fin de formato.
+            Image escala = original.getScaledInstance(120, 120, Image.SCALE_SMOOTH); // Escala suavemente.
+            lblFotoPreview.setIcon(new ImageIcon(escala)); // Muestra la imagen escalada.
+            lblFotoPreview.setText(""); // Quita texto del recuadro.
+            lblFotoPreview.revalidate(); // Refresca el componente.
+            lblFotoPreview.repaint(); // Repinta el componente.
+            lblFotoPreview.scrollRectToVisible(lblFotoPreview.getBounds()); // Baja hasta la vista previa.
+        } catch (IOException ex) { // Error al leer el archivo.
+            lblFotoPreview.setIcon(null); // Quita imagen previa.
+            lblFotoEstado.setText("No se pudo leer la imagen (usa JPG o PNG)."); // Avisa.
+        } // Fin del catch.
 
     } // Fin de mostrarFoto.
 

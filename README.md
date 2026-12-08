@@ -115,6 +115,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-07 - Version 1.0.1: eliminar asistencia (PASO 80-82) y reporte paginado (PASO 83).
 -2026-12-08 - PASO 85: Tabla de Gestión sin CURP, con columnas Tipo y Nivel.
 -2026-12-08 - PASO 86: Campos de fecha con guion automático (aaaa-mm-dd).
+-2026-12-08 - PASO 87: Vista previa de foto al agregar y al editar estudiante.
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
