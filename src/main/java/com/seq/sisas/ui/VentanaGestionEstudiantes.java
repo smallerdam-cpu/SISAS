@@ -85,7 +85,7 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             } // Fin de isCellEditable.
         }; // Fin del modelo anónimo.
         modelo.setColumnIdentifiers(
-                new String[] { "Folio", "Nombre", "Escuela", "CURP", "Código QR", "Horas", "Estado" }); // Encabezados
+                new String[] { "Folio", "Nombre", "Escuela", "Tipo", "Nivel", "Código QR", "Horas", "Estado" }); // Encabezados
                                                                                                         // con Folio
                                                                                                         // oficial.
 
@@ -307,8 +307,8 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             } // Fin de evaluación de filtro.
             modelo.setRowCount(0); // Limpia filas actuales.
             for (Estudiante e : listaActual) { // Recorre cada estudiante.
-                modelo.addRow(new Object[] { e.getId(), e.getNombreCompleto(), e.getEscuela(), e.getCurp(),
-                        e.getCodigoUnico(),
+                modelo.addRow(new Object[] { e.getId(), e.getNombreCompleto(), e.getEscuela(), tipoCorto(e.getTipoServicio()),
+                        nivelCorto(e.getNivel()), e.getCodigoUnico(),
                         FormatoHoras.horasMinutos(e.getHorasAcumuladas()) + " / " + e.getHorasRequeridas() + "h",
                         e.getEstado() }); // Horas en formato humano cerrado.
             } // Fin del recorrido.
@@ -317,6 +317,22 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
                     JOptionPane.ERROR_MESSAGE); // Muestra error.
         } // Fin del catch.
     } // Fin de cargarDatos.
+
+    // Texto corto del tipo de servicio para la tabla (Servicio / Práctica / Estadía / Estancia).
+    private String tipoCorto(String tipo) { // Convierte tipo a etiqueta corta.
+        if ("SERVICIO_SOCIAL".equals(tipo)) { return "Servicio"; } // Servicio social.
+        if ("PRACTICAS_PROFESIONALES".equals(tipo)) { return "Práctica"; } // Prácticas profesionales.
+        if ("ESTADIA_PROFESIONAL".equals(tipo)) { return "Estadía"; } // Estadía profesional.
+        if ("ESTANCIA_PROFESIONAL".equals(tipo)) { return "Estancia"; } // Estancia profesional.
+        return tipo == null ? "" : tipo; // Sin tipo, vacío o el valor tal cual.
+    } // Fin de tipoCorto.
+
+    // Texto corto del nivel para la tabla (Media Superior / Superior).
+    private String nivelCorto(String nivel) { // Convierte nivel a etiqueta corta.
+        if ("MEDIA_SUPERIOR".equals(nivel)) { return "Media Superior"; } // Preparatoria.
+        if ("SUPERIOR".equals(nivel)) { return "Superior"; } // Universidad.
+        return nivel == null ? "" : nivel; // Sin nivel, vacío o el valor tal cual.
+    } // Fin de nivelCorto.
 
     // Devuelve el objeto Estudiante de la fila seleccionada, o null si no hay.
     private Estudiante obtenerSeleccionado() { // Obtiene selección.
