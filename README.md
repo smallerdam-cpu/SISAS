@@ -123,6 +123,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-08 - PASO 92: Imprimir credencial desde Gestión (diseño base fijo como el ejemplo).
 -2026-12-08 - PASO 93: Mini-paint para diseñar la credencial (mover, agrandar, rotar, color).
 -2026-12-08 - PASO 94: La vista previa de la credencial usa el diseño guardado del mini-paint (lo diseñado es lo que se imprime).
+-2026-12-08 - Version 1.0.3: Credencial con mini-paint y vista previa con diseno guardado (PASO 92-94).
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
