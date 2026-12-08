@@ -25,9 +25,13 @@ import javax.swing.JScrollPane; // Scroll para la hoja.
  * DialogoVistaPreviaCredencial: muestra la credencial del alumno y la imprime
  * tal cual se ve (WYSIWYG). Arma los datos desde el registro: foto, nombre en
  * dos renglones, tipo de servicio, mes/año de expedición y vencimiento.
+ * PASO 94: la vista previa ya no usa el diseño fijo (PanelCredencial), usa el
+ * diseño guardado del mini-paint (PanelDisenoCredencial): lo que se ve en
+ * "Diseñar Credencial" es lo que sale al imprimir. Si no hay diseño guardado,
+ * el panel usa el diseño base.
  * CONEXIONES:
  * - Es abierto por com.seq.sisas.ui.VentanaGestionEstudiantes (menú ⋮, "Credencial").
- * - Contiene y dibuja com.seq.sisas.ui.PanelCredencial.
+ * - Contiene y dibuja com.seq.sisas.ui.PanelDisenoCredencial.
  */
 public class DialogoVistaPreviaCredencial extends JFrame { // Hereda de JFrame (con minimizar).
 
@@ -36,7 +40,7 @@ public class DialogoVistaPreviaCredencial extends JFrame { // Hereda de JFrame (
     private static final String[] MESES_MAYUS = { "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO",
             "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE" }; // Meses en mayúscula.
 
-    private PanelCredencial panel; // Hoja de la credencial.
+    private PanelDisenoCredencial panel; // Hoja de la credencial (diseño guardado).
 
     // Constructor: recibe el alumno y arma su credencial.
     public DialogoVistaPreviaCredencial(JFrame owner, Estudiante estudiante) { // Recibe datos.
@@ -45,8 +49,11 @@ public class DialogoVistaPreviaCredencial extends JFrame { // Hereda de JFrame (
         setSize(820, 640); // Tamaño del visor.
         setLocationRelativeTo(owner); // Centra sobre el padre.
 
-        panel = new PanelCredencial(); // Hoja con las dos caras.
-        panel.aplicarDatos(armarDatos(estudiante)); // Llena la credencial con sus datos.
+        Map<String, String> datos = armarDatos(estudiante); // Datos del alumno.
+        panel = new PanelDisenoCredencial(); // Hoja nueva con el diseño guardado (o base).
+        panel.setEditable(false); // La vista previa no edita.
+        panel.setRutaFoto(datos.getOrDefault("FOTO", "")); // Foto del alumno.
+        panel.aplicarDatos(datos); // Llena los [DATOS] con los valores reales.
 
         JPanel panelHoja = new JPanel(); // Contenedor de la hoja.
         panelHoja.setBackground(new Color(120, 120, 120)); // Fondo gris tipo visor de impresión.
@@ -152,7 +159,7 @@ public class DialogoVistaPreviaCredencial extends JFrame { // Hereda de JFrame (
                 if (pageIndex > 0) { return Printable.NO_SUCH_PAGE; } // Una sola página.
                 Graphics2D g2 = (Graphics2D) graphics; // Lápiz avanzado de la impresora.
                 g2.translate(pageFormat.getImageableX(), pageFormat.getImageableY()); // Margen imprimible.
-                double escala = Math.min(pageFormat.getImageableWidth() / PanelCredencial.ANCHO, pageFormat.getImageableHeight() / PanelCredencial.ALTO); // Ajusta la hoja al papel.
+                double escala = Math.min(pageFormat.getImageableWidth() / PanelDisenoCredencial.ANCHO, pageFormat.getImageableHeight() / PanelDisenoCredencial.ALTO); // Ajusta la hoja al papel.
                 g2.scale(escala, escala); // Escala sin deformar.
                 panel.printAll(g2); // Dibuja la credencial en el papel.
                 return Printable.PAGE_EXISTS; // Confirma que hay página.

@@ -122,6 +122,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 2026-12-08 - Version 1.0.2: columnas Tipo y Nivel (PASO 85), auto-formato de fechas (PASO 86), vista previa de foto (PASO 87), Matrícula o Número de control (PASO 88), Carrera/Especialidad (PASO 89) y -logo SEQ en el login (PASO 90).
 -2026-12-08 - PASO 92: Imprimir credencial desde Gestión (diseño base fijo como el ejemplo).
 -2026-12-08 - PASO 93: Mini-paint para diseñar la credencial (mover, agrandar, rotar, color).
+-2026-12-08 - PASO 94: La vista previa de la credencial usa el diseño guardado del mini-paint (lo diseñado es lo que se imprime).
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,

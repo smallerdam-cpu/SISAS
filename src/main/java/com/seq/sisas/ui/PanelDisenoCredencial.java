@@ -376,9 +376,12 @@ public class PanelDisenoCredencial extends JPanel { // Hereda de JPanel.
 
     // Dibuja un texto con salto de línea, justificado y su interlineado.
     // Las partes entre *asteriscos* se dibujan en negrita.
+    // PASO 94: la fuente se achica sola si la palabra más larga no cabe en el
+    // ancho del bloque (a 38pt "PROFESIONALES" se salía de la tarjeta).
     private void dibujarTexto(Graphics2D g2, ElementoOficio el) { // Dibujo de texto.
-        Font fuenteNormal = FuentesOficio.regular(el.getTamano()); // Montserrat normal.
-        Font fuenteNegrita = FuentesOficio.bold(el.getTamano()); // Montserrat negrita.
+        int tamano = ajustarTamano(g2, el); // Tamaño que cabe.
+        Font fuenteNormal = FuentesOficio.regular(tamano); // Montserrat normal.
+        Font fuenteNegrita = FuentesOficio.bold(tamano); // Montserrat negrita.
         Font fuenteBase = el.isNegrita() ? fuenteNegrita : fuenteNormal; // Fuente del bloque.
         g2.setFont(fuenteBase); // Aplica la fuente base.
         g2.setColor(colorDe(el)); // Color del texto.
@@ -396,6 +399,29 @@ public class PanelDisenoCredencial extends JPanel { // Hereda de JPanel.
             } // Fin de líneas.
         } // Fin de párrafos.
     } // Fin de dibujarTexto.
+
+    // Baja el tamaño de letra hasta que la palabra más larga quepa en el ancho
+    // del bloque (el envolver corta por palabras, así que solo una palabra muy
+    // larga puede salirse; esa es la que se mide).
+    private int ajustarTamano(Graphics2D g2, ElementoOficio el) { // Ajuste.
+        int tamano = el.getTamano(); // Tamaño del bloque.
+        while (tamano > 8) { // No baja de 8.
+            Font normal = FuentesOficio.regular(tamano); // Fuente normal de ese tamaño.
+            Font negrita = FuentesOficio.bold(tamano); // Fuente negrita de ese tamaño.
+            int maxAncho = 0; // Palabra más ancha.
+            for (String parrafo : el.getTexto().split("\n")) { // Cada párrafo...
+                for (String palabra : parrafo.replace("*", "").split(" ")) { // Cada palabra...
+                    if (palabra.isEmpty()) { continue; } // Vacía.
+                    int ancho = Math.max(g2.getFontMetrics(normal).stringWidth(palabra),
+                            g2.getFontMetrics(negrita).stringWidth(palabra)); // Ancho mayor (normal o negrita).
+                    if (ancho > maxAncho) { maxAncho = ancho; } // Guarda la mayor.
+                } // Fin de palabras.
+            } // Fin de párrafos.
+            if (maxAncho <= el.getAncho()) { break; } // Cabe.
+            tamano--; // Prueba uno menos.
+        } // Fin del ajuste.
+        return tamano; // Tamaño que cabe.
+    } // Fin de ajustarTamano.
 
     // Divide un párrafo en palabras; lo que va entre *asteriscos* queda en negrita.
     private List<Palabra> dividirPalabras(String parrafo, boolean baseNegrita) { // División.
@@ -486,8 +512,8 @@ public class PanelDisenoCredencial extends JPanel { // Hereda de JPanel.
         List<ElementoOficio> lista = new ArrayList<>(); // Lista vacía.
         lista.add(imagen("/imagenes/credencial/onda_q.png", 10, 184, 171, 333)); // Onda Q del reverso.
         lista.add(imagen("/imagenes/credencial/logo_sep.png", 46, 34, 273, 65)); // Logo EDUCACIÓN.
-        lista.add(imagen("/imagenes/credencial/escudo_qroo.png", 464, 34, 36, 56)); // Escudo Quintana Roo.
-        lista.add(imagen("/imagenes/credencial/logo_quintanaroo.jpg", 504, 34, 150, 59)); // Logo QUINTANA ROO.
+        lista.add(imagen("/imagenes/credencial/escudo_qroo.png", 445, 36, 32, 50)); // Escudo Quintana Roo.
+        lista.add(imagen("/imagenes/credencial/logo_quintanaroo.jpg", 492, 38, 138, 55)); // Logo QUINTANA ROO.
         lista.add(imagen("[FOTO]", 466, 101, 158, 183)); // Foto del alumno.
         lista.add(imagen("/imagenes/credencial/logo_seq_q.png", 211, 449, 145, 59)); // Logo Q SEQ.
         lista.add(imagen("/imagenes/credencial/barra_footer.png", 370, 467, 351, 42)); // Barra magenta del pie.
