@@ -119,6 +119,8 @@ public class DialogoOficio extends JFrame { // Hereda de JFrame (con minimizar).
         txtFirmaNombre = campo(ConfiguracionSistema.obtenerNombreDirectora()); // Nombre de quien firma.
         txtFirmaCargo = campo(ConfiguracionSistema.obtenerCargoDirectora()); // Cargo de quien firma.
 
+        String etiquetaEsp = "SUPERIOR".equals(estudiante.getNivel()) ? "Carrera" : "Especialidad"; // Etiqueta según nivel.
+
         JPanel panel = new JPanel(new GridBagLayout()); // Cuadrícula que no estira.
         GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
         gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen uniforme.
@@ -135,11 +137,11 @@ public class DialogoOficio extends JFrame { // Hereda de JFrame (con minimizar).
         agregarFila(panel, gbc, fila++, "Nombre del alumno:", txtNombre); // Alumno.
         agregarFila(panel, gbc, fila++, "Matrícula:", panelMatricula()); // Matrícula.
         agregarFila(panel, gbc, fila++, "Semestre:", txtSemestre); // Semestre.
-        agregarFila(panel, gbc, fila++, "Especialidad:", txtEspecialidad); // Especialidad.
+        agregarFila(panel, gbc, fila++, etiquetaEsp + ":", txtEspecialidad); // Especialidad o carrera.
         agregarFila(panel, gbc, fila++, "Tipo de servicio:", cmbTipo); // Tipo.
         chkNombreNegrita = new JCheckBox("Nombre", true); // Negrita en el nombre.
         chkMatriculaNegrita = new JCheckBox("Matrícula", true); // Negrita en la matrícula.
-        chkEspecialidadNegrita = new JCheckBox("Especialidad", true); // Negrita en la especialidad.
+        chkEspecialidadNegrita = new JCheckBox(etiquetaEsp, true); // Negrita en la especialidad o carrera.
         chkTipoNegrita = new JCheckBox("Tipo", true); // Negrita en el tipo.
         JPanel panelNegritas = new JPanel(new FlowLayout(FlowLayout.LEFT, 2, 0)); // Fila de casillas.
         panelNegritas.add(chkNombreNegrita); // Agrega nombre.
@@ -243,6 +245,11 @@ public class DialogoOficio extends JFrame { // Hereda de JFrame (con minimizar).
         return p; // Devuelve el panel.
     } // Fin de panelMatricula.
 
+    // Palabra que va en el cuerpo del oficio: "carrera" o "especialidad".
+    private String etiquetaEspecialidad() { // Etiqueta.
+        return "SUPERIOR".equals(estudiante.getNivel()) ? "carrera" : "especialidad"; // Palabra.
+    } // Fin de etiquetaEspecialidad.
+
     // Palabra que va en el cuerpo del oficio: "matrícula" o "control".
     private String etiquetaMatricula() { // Etiqueta.
         return "Número de control".equals(cmbEtiquetaMatricula.getSelectedItem()) ? "control" : "matrícula"; // Palabra.
@@ -266,6 +273,7 @@ public class DialogoOficio extends JFrame { // Hereda de JFrame (con minimizar).
         datos.put("ETIQUETA MATRÍCULA", etiquetaMatricula()); // Palabra elegida.
         datos.put("SEMESTRE", txtSemestre.getText().trim()); // Semestre.
         datos.put("ESPECIALIDAD", enNegrita(txtEspecialidad.getText().trim(), chkEspecialidadNegrita.isSelected())); // Especialidad.
+        datos.put("ETIQUETA ESPECIALIDAD", etiquetaEspecialidad()); // Palabra elegida.
         datos.put("TIPO", enNegrita(tipoTexto((String) cmbTipo.getSelectedItem()), chkTipoNegrita.isSelected())); // Tipo.
         datos.put("FECHA INGRESO", txtFechaIngreso.getText().trim()); // Ingreso.
         datos.put("FECHA FIN", txtFechaFin.getText().trim()); // Fin.
