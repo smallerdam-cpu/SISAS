@@ -124,6 +124,8 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-08 - PASO 93: Mini-paint para diseñar la credencial (mover, agrandar, rotar, color).
 -2026-12-08 - PASO 94: La vista previa de la credencial usa el diseño guardado del mini-paint (lo diseñado es lo que se imprime).
 -2026-12-08 - Version 1.0.3: Credencial con mini-paint y vista previa con diseno guardado (PASO 92-94).
+-2026-12-09 - PASO 96: La credencial imprime a medida real, 7 cm x 10 cm por cara.
+
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,

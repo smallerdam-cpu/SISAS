@@ -29,6 +29,8 @@ import javax.swing.JScrollPane; // Scroll para la hoja.
  * diseño guardado del mini-paint (PanelDisenoCredencial): lo que se ve en
  * "Diseñar Credencial" es lo que sale al imprimir. Si no hay diseño guardado,
  * el panel usa el diseño base.
+ * PASO 96: la impresión sale a medida real (cada cara 7 cm x 10 cm), ya no
+ * ajustada a toda la hoja.
  * CONEXIONES:
  * - Es abierto por com.seq.sisas.ui.VentanaGestionEstudiantes (menú ⋮, "Credencial").
  * - Contiene y dibuja com.seq.sisas.ui.PanelDisenoCredencial.
@@ -150,16 +152,22 @@ public class DialogoVistaPreviaCredencial extends JFrame { // Hereda de JFrame (
         return MESES_MAYUS[fecha.getMonthValue() - 1] + " " + fecha.getYear(); // Mes y año.
     } // Fin de mesAnio.
 
-    // Envía la credencial a la impresora exactamente como se ve en pantalla.
-    private void imprimir() { // Impresión WYSIWYG.
+    // Envía la credencial a la impresora en su medida real: cada cara 7 cm de
+    // ancho x 10 cm de alto (antes se ajustaba a toda la hoja y salía grande).
+    private void imprimir() { // Impresión a medida real.
         PrinterJob job = PrinterJob.getPrinterJob(); // Crea el trabajo de impresión.
         job.setPrintable(new Printable() { // Define el documento imprimible.
             @Override
             public int print(Graphics graphics, PageFormat pageFormat, int pageIndex) { // Pinta la página.
                 if (pageIndex > 0) { return Printable.NO_SUCH_PAGE; } // Una sola página.
                 Graphics2D g2 = (Graphics2D) graphics; // Lápiz avanzado de la impresora.
-                g2.translate(pageFormat.getImageableX(), pageFormat.getImageableY()); // Margen imprimible.
-                double escala = Math.min(pageFormat.getImageableWidth() / PanelDisenoCredencial.ANCHO, pageFormat.getImageableHeight() / PanelDisenoCredencial.ALTO); // Ajusta la hoja al papel.
+                double puntosPorCm = 72.0 / 2.54; // Puntos por centímetro.
+                // La cara mide 350 unidades en el panel y debe salir a 7 cm
+                // (el alto sale solo a 10 cm porque la cara es 350x500).
+                double escala = (7.0 * puntosPorCm) / 350.0; // Escala a medida real.
+                double anchoImpreso = PanelDisenoCredencial.ANCHO * escala; // Ancho de la hoja en puntos.
+                double x = pageFormat.getImageableX() + (pageFormat.getImageableWidth() - anchoImpreso) / 2; // Centrada.
+                g2.translate(x, pageFormat.getImageableY()); // Arriba de la hoja, centrada.
                 g2.scale(escala, escala); // Escala sin deformar.
                 panel.printAll(g2); // Dibuja la credencial en el papel.
                 return Printable.PAGE_EXISTS; // Confirma que hay página.
