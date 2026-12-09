@@ -128,6 +128,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-09 - PASO 97: Lienzo y archivo de diseño del oficio de liberación (base del docx).
 -2026-12-09 - PASO 98: Mini-paint para diseñar el oficio de liberación (mover, agrandar, rotar, membrete).
 -2026-12-09 - PASO 99: Formulario y vista previa del oficio de liberación (No. manual, departamento y horario libres).
+-2026-12-09 - PASO 100: Opción "Oficio de liberación" en Gestión (solo para estudiantes FINALIZADOS).
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,

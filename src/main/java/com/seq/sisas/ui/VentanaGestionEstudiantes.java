@@ -111,6 +111,8 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
         menuPuntos.add(itemManual); // Agrega la opción al menú de puntos.
         JMenuItem itemOficio = new JMenuItem("Oficio de aceptación"); // Opción del oficio.
         menuPuntos.add(itemOficio); // Agrega la opción al menú de puntos.
+        JMenuItem itemOficioLiberacion = new JMenuItem("Oficio de liberación"); // Opción del oficio de liberación.
+        menuPuntos.add(itemOficioLiberacion); // Agrega la opción al menú de puntos.
         JMenuItem itemEliminar = new JMenuItem("Eliminar asistencia"); // Opción de borrar un día cargado mal.
         menuPuntos.add(itemEliminar); // Agrega la opción al menú de puntos.
         JMenuItem itemCredencial = new JMenuItem("Credencial"); // Opción de imprimir credencial.
@@ -249,6 +251,34 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
                         } // Fin de windowClosed.
                     }); // Fin del listener de cierre.
                     oficio.setVisible(true); // Abre el formulario del oficio.
+                } // Fin de validación.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        itemOficioLiberacion.addActionListener(new ActionListener() { // Escucha clic en oficio de liberación.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                Estudiante sel = obtenerSeleccionado(); // Obtiene la fila seleccionada.
+                if (sel != null) { // Si hay selección válida...
+                    if (!"FINALIZADO".equals(sel.getEstado())) { // Todavía no terminó sus horas.
+                        JOptionPane.showMessageDialog(VentanaGestionEstudiantes.this,
+                                "El oficio de liberación solo se genera cuando el estudiante finaliza sus horas.\n"
+                                + sel.getNombreCompleto() + " lleva " + FormatoHoras.horasMinutos(sel.getHorasAcumuladas())
+                                + " de " + (int) sel.getHorasRequeridas() + "h requeridas.",
+                                "Aviso", JOptionPane.WARNING_MESSAGE); // Avisa por qué no se abre.
+                        return; // No abre el formulario.
+                    } // Fin de la validación.
+                    if (!GestorVentanas.intentarAbrir("Oficio de liberación")) { // Ya hay una tarea abierta.
+                        return; // No abre la segunda ventana.
+                    } // Fin de guardia.
+                    DialogoOficioLiberacion oficio = new DialogoOficioLiberacion(VentanaGestionEstudiantes.this, sel, adminLogueado.getId()); // Formulario de liberación.
+                    oficio.addWindowListener(new WindowAdapter() { // Al cerrar el oficio...
+                        @Override
+                        public void windowClosed(WindowEvent ev) {
+                            GestorVentanas.cerrar(); // Libera la tarea.
+                        } // Fin de windowClosed.
+                    }); // Fin del listener de cierre.
+                    oficio.setVisible(true); // Abre el formulario de liberación.
                 } // Fin de validación.
             } // Fin de actionPerformed.
         }); // Fin del listener.
