@@ -126,7 +126,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-08 - Version 1.0.3: Credencial con mini-paint y vista previa con diseno guardado (PASO 92-94).
 -2026-12-09 - PASO 96: La credencial imprime a medida real, 7 cm x 10 cm por cara.
 -2026-12-09 - PASO 97: Lienzo y archivo de diseño del oficio de liberación (base del docx).
-
+-2026-12-09 - PASO 98: Mini-paint para diseñar el oficio de liberación (mover, agrandar, rotar, membrete).
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
