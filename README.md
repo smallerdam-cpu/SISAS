@@ -130,6 +130,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-09 - PASO 99: Formulario y vista previa del oficio de liberación (No. manual, departamento y horario libres).
 -2026-12-09 - PASO 100: Opción "Oficio de liberación" en Gestión (solo para estudiantes FINALIZADOS).
 -2026-12-09 - FIX: En Reportes, el desplegable muestra nombre, tipo y folio para distinguir los 2 servicios de un mismo alumno.
+-2026-12-09 - PASO 101: Motor para importar un respaldo (sisas.db) de otra PC sin borrar la base principal.
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
