@@ -37,7 +37,7 @@ public class DialogoAcercaDe extends JDialog { // Hereda de JDialog (modal).
 
     // ====== EDITA ESTAS DOS LÍNEAS CON TUS DATOS REALES ======
     private static final String CREADOR = "Infra-Red - ROBERTO SMITH HERNANDEZ RAMIREZ"; // Nombre del creador del sistema.
-    private static final String VERSION = "Ver. 1.0.3"; // Versión oficial del sistema.
+    private static final String VERSION = "Ver. 1.0.4"; // Versión oficial del sistema.
     // ==========================================================
 
     private JLabel lblImagen; // Recuadro que muestra el escudo institucional.
