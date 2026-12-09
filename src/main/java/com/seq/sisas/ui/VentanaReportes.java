@@ -161,8 +161,9 @@ public class VentanaReportes extends JFrame { // Hereda de JFrame.
             } // Fin de evaluación de filtro.
             comboEstudiantes.removeAllItems(); // Limpia el combo.
             for (Estudiante e : listaEstudiantes) { // Recorre resultados.
-                comboEstudiantes.addItem(e.getNombreCompleto() + " [" + e.getCurp() + "]"); // Muestra nombre y CURP en
-                                                                                            // la opción.
+                comboEstudiantes.addItem(e.getNombreCompleto() + " - " + tipoCorto(e.getTipoServicio())
+                        + " [Folio " + e.getId() + "]"); // Nombre, tipo y folio (un alumno con 2 servicios
+                                                          // tiene 2 folios y se veían iguales).
             } // Fin del recorrido.
             if (comboEstudiantes.getItemCount() > 0) {
                 comboEstudiantes.setSelectedIndex(0);
@@ -184,6 +185,15 @@ public class VentanaReportes extends JFrame { // Hereda de JFrame.
         } // Protección de índices.
         return listaEstudiantes.get(indice); // Devuelve el objeto sincronizado.
     } // Fin de obtenerSeleccionado.
+
+    // Etiqueta corta del tipo (igual que en Gestión de Estudiantes).
+    private String tipoCorto(String tipo) { // Convierte tipo a etiqueta corta.
+        if ("SERVICIO_SOCIAL".equals(tipo)) { return "Servicio"; } // Servicio social.
+        if ("PRACTICAS_PROFESIONALES".equals(tipo)) { return "Práctica"; } // Prácticas profesionales.
+        if ("ESTADIA_PROFESIONAL".equals(tipo)) { return "Estadía"; } // Estadía profesional.
+        if ("ESTANCIA_PROFESIONAL".equals(tipo)) { return "Estancia"; } // Estancia profesional.
+        return tipo == null ? "" : tipo; // Tipo desconocido: lo deja como está.
+    } // Fin de tipoCorto.
 
     // Consulta los movimientos según filtros y rellena la tabla.
     private void consultar() { // Ejecuta la consulta.
