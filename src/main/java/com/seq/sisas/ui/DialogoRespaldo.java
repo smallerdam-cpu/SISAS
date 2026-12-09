@@ -1,5 +1,6 @@
 package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
+import com.seq.sisas.servicio.ServicioImportarRespaldo; // Importador de respaldos de otras PCs.
 import com.seq.sisas.utilidad.RespaldoUtil; // Utilidad de pesos, copias y borrado.
 import java.awt.BorderLayout; // Diseño principal.
 import java.awt.Dimension; // Medidas fijas.
@@ -22,10 +23,12 @@ import javax.swing.JPanel; // Contenedor.
 import javax.swing.JTextField; // Campo de ruta destino.
 
 /**
- * DialogoRespaldo (V15): respaldo general, restauración segura y peso informado.
+ * DialogoRespaldo (V15): respaldo general, restauración segura, peso informado
+ * e importación de respaldos de otras PCs.
  * CONEXIONES:
  * - Es abierto desde el menú Administración de com.seq.sisas.ui.VentanaPrincipal.
  * - Usa com.seq.sisas.utilidad.RespaldoUtil para medir, copiar y resguardar datos/.
+ * - Usa com.seq.sisas.servicio.ServicioImportarRespaldo para sumar alumnos de otra PC.
  */
 public class DialogoRespaldo extends JDialog { // Hereda de JDialog (modal).
 
@@ -46,7 +49,7 @@ public class DialogoRespaldo extends JDialog { // Hereda de JDialog (modal).
     public DialogoRespaldo(JFrame owner) { // Recibe al padre.
         super(owner, true); // true = modal.
         setTitle("Respaldo y Restauración de Información"); // Título del diálogo.
-        setSize(540, 300); // Tamaño ampliado para el botón de restaurar.
+        setSize(540, 340); // Tamaño ampliado para los botones de restaurar e importar.
         setLocationRelativeTo(owner); // Centra sobre el padre.
 
         lblPesoActual = new JLabel(pesoActual()); // Muestra el peso actual de datos/ al abrir.
@@ -62,6 +65,8 @@ public class DialogoRespaldo extends JDialog { // Hereda de JDialog (modal).
         btnRealizar.setPreferredSize(new Dimension(ANCHO_BOTON, ALTO_BOTON)); // Medida fija.
         JButton btnRestaurar = new JButton("Restaurar Respaldo"); // Botón que importa un respaldo al sistema.
         btnRestaurar.setPreferredSize(new Dimension(ANCHO_BOTON, ALTO_BOTON)); // Medida fija.
+        JButton btnImportar = new JButton("Importar Respaldo de otra PC"); // Botón que suma alumnos de otra PC sin borrar.
+        btnImportar.setPreferredSize(new Dimension(220, ALTO_BOTON)); // Más ancho por el texto largo.
 
         JPanel panel = new JPanel(new GridBagLayout()); // Cuadrícula que no estira.
         GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
@@ -90,6 +95,10 @@ public class DialogoRespaldo extends JDialog { // Hereda de JDialog (modal).
         panel.add(btnRestaurar, gbc); // Botón de restauración abajo.
         gbc.gridwidth = 1; // Restaura una columna.
 
+        gbc.gridx = 0; gbc.gridy = 5; gbc.gridwidth = 2; gbc.anchor = GridBagConstraints.CENTER; // Botón centrado en 2 columnas.
+        panel.add(btnImportar, gbc); // Botón de importación abajo del de restaurar.
+        gbc.gridwidth = 1; // Restaura una columna.
+
         add(panel, BorderLayout.CENTER); // Cuadrícula al centro.
         add(lblResultado, BorderLayout.SOUTH); // Resultado abajo.
 
@@ -112,6 +121,11 @@ public class DialogoRespaldo extends JDialog { // Hereda de JDialog (modal).
         btnRestaurar.addActionListener(new ActionListener() { // Escucha clic en restaurar.
             @Override
             public void actionPerformed(ActionEvent e) { restaurarRespaldo(); } // Ejecuta la restauración.
+        }); // Fin del listener.
+
+        btnImportar.addActionListener(new ActionListener() { // Escucha clic en importar.
+            @Override
+            public void actionPerformed(ActionEvent e) { importarRespaldo(); } // Ejecuta la importación.
         }); // Fin del listener.
     } // Fin del constructor.
 
@@ -181,4 +195,44 @@ public class DialogoRespaldo extends JDialog { // Hereda de JDialog (modal).
             JOptionPane.showMessageDialog(this, "Error al restaurar: " + ex.getMessage() + "\nSu información previa quedó en 'datos_respaldo_previo'.", "Error", JOptionPane.ERROR_MESSAGE); // Informa y señala el resguardo.
         } // Fin del catch.
     } // Fin de restaurarRespaldo.
+
+    // Suma a la base principal los alumnos de un respaldo de otra PC, sin borrar nada.
+    private void importarRespaldo() { // Ejecuta la importación segura.
+        JFileChooser selector = new JFileChooser(); // Selector del sistema.
+        selector.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY); // Solo carpetas.
+        if (selector.showOpenDialog(DialogoRespaldo.this) != JFileChooser.APPROVE_OPTION) { return; } // Corta si canceló.
+        File origen = selector.getSelectedFile(); // Carpeta de respaldo elegida.
+        if (!new File(origen, "sisas.db").exists()) { // Validación de respaldo válido.
+            JOptionPane.showMessageDialog(this, "La carpeta seleccionada no contiene sisas.db.\nNo parece un respaldo válido de SISAS.", "Validacion", JOptionPane.WARNING_MESSAGE); // Rechaza carpetas ajenas.
+            return; // Corta ejecución.
+        } // Fin de validación.
+        int confirmacion = JOptionPane.showConfirmDialog(this, // Explica la diferencia con Restaurar.
+            "Se SUMARÁN a esta base los alumnos del respaldo que NO estén aquí.\n"
+            + "Lo que ya está registrado NO se borra ni se reemplaza.\n"
+            + "Se recomienda hacer primero un Respaldo de esta base.\n¿Desea continuar?",
+            "Importar respaldo de otra PC", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE); // Título y tipo.
+        if (confirmacion != JOptionPane.YES_OPTION) { return; } // Corta si no confirmó.
+        try { // Intenta la importación.
+            ServicioImportarRespaldo.Resultado res = new ServicioImportarRespaldo().importar(origen, null); // Importa (sin admin: la ventana no lo recibe).
+            lblResultado.setText("Importación completada: " + res.estudiantesImportados + " alumnos nuevos, "
+                    + res.estudiantesOmitidos + " omitidos."); // Reporta en pantalla.
+            lblPesoActual.setText(pesoActual()); // Recalcula el peso mostrado.
+            JOptionPane.showMessageDialog(this, resumenConScroll(res),
+                    "Importación completada", JOptionPane.INFORMATION_MESSAGE); // Muestra el resumen con scroll.
+        } catch (Exception ex) { // Captura error de importación.
+            JOptionPane.showMessageDialog(this, "Error al importar: " + ex.getMessage()
+                    + "\nNo se cambió nada en su información.", "Error", JOptionPane.ERROR_MESSAGE); // Informa que no se tocó nada.
+        } // Fin del catch.
+    } // Fin de importarRespaldo.
+
+    // Arma el resumen del importado en un cuadro con scroll (la lista puede ser
+    // larga y el diálogo normal se salía de la pantalla sin verse el botón).
+    private javax.swing.JScrollPane resumenConScroll(ServicioImportarRespaldo.Resultado res) { // Cuadro con scroll.
+        javax.swing.JTextArea txt = new javax.swing.JTextArea(res.resumen()
+                + "\n\nCierre y vuelva a abrir Gestión para ver los alumnos nuevos."); // Texto del resumen.
+        txt.setEditable(false); // Solo lectura.
+        txt.setColumns(62); // Ancho fijo.
+        txt.setRows(18); // Alto fijo (el resto se ve con scroll).
+        return new javax.swing.JScrollPane(txt); // Devuelve el cuadro con scroll.
+    } // Fin de resumenConScroll.
 } // Fin de la clase DialogoRespaldo.

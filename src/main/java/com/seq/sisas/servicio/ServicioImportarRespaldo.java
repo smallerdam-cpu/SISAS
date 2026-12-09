@@ -47,22 +47,24 @@ public class ServicioImportarRespaldo { // Importador de respaldos de otras PCs.
         public int institucionesCreadas; // Planteles nuevos en la principal.
         public int estudiantesImportados; // Alumnos nuevos en la principal.
         public int estudiantesOmitidos; // Alumnos que ya estaban (no se duplicaron).
+        public int alumnosActualizados; // Alumnos que ya estaban y recibieron días nuevos.
         public int asistenciasImportadas; // Movimientos copiados.
         public int fotosCopiadas; // Fotos copiadas.
-        public List<String> omitidos = new ArrayList<>(); // Nombres omitidos con su tipo.
+        public List<String> omitidos = new ArrayList<>(); // Nombres que ya estaban, con su tipo.
         public List<String> errores = new ArrayList<>(); // Problemas por alumno (no frenan el resto).
 
         // Texto legible del resultado para mostrar en un diálogo.
         public String resumen() { // Resumen.
             String texto = "Importado terminado:\n"
                     + "- Alumnos nuevos: " + estudiantesImportados + "\n"
-                    + "- Alumnos que ya estaban (omitidos): " + estudiantesOmitidos + "\n"
+                    + "- Alumnos que ya estaban: " + estudiantesOmitidos
+                    + " (de ellos, " + alumnosActualizados + " recibieron días nuevos)\n"
                     + "- Movimientos copiados: " + asistenciasImportadas + "\n"
                     + "- Planteles nuevos: " + institucionesCreadas + "\n"
                     + "- Fotos copiadas: " + fotosCopiadas; // Conteos.
-            if (!omitidos.isEmpty()) { // Si hubo omitidos...
-                texto += "\n\nOmitidos (ya estaban en la principal):\n- " + String.join("\n- ", omitidos); // Lista.
-            } // Fin de omitidos.
+            if (!omitidos.isEmpty()) { // Si hubo alumnos que ya estaban...
+                texto += "\n\nYa estaban en la principal (se les agregaron los días que les faltaban):\n- " + String.join("\n- ", omitidos); // Lista.
+            } // Fin de ya estaban.
             if (!errores.isEmpty()) { // Si hubo errores...
                 texto += "\n\nErrores (esos alumnos NO se importaron):\n- " + String.join("\n- ", errores); // Lista.
             } // Fin de errores.
@@ -84,15 +86,17 @@ public class ServicioImportarRespaldo { // Importador de respaldos de otras PCs.
 
         Resultado res = new Resultado(); // Resumen vacío.
         Map<Integer, Integer> mapaInstituciones = new HashMap<>(); // Id viejo de plantel a id nuevo.
-        Map<Integer, Integer> mapaEstudiantes = new HashMap<>(); // Id viejo de alumno a id nuevo.
+        Map<Integer, Integer> mapaEstudiantes = new HashMap<>(); // Id viejo de alumno nuevo a id nuevo.
+        Map<Integer, Integer> mapaExistentes = new HashMap<>(); // Id viejo de alumno que ya estaba a su id en la principal.
 
         try (Connection conOrigen = DriverManager.getConnection("jdbc:sqlite:" + dbOrigen.getAbsolutePath()); // Origen.
                 Connection conDestino = ConexionDB.conectar()) { // Destino (principal).
             conDestino.setAutoCommit(false); // Una sola transacción: todo o nada.
             try {
                 importarInstituciones(conOrigen, conDestino, mapaInstituciones, res); // Planteles primero.
-                importarEstudiantes(conOrigen, conDestino, carpetaRespaldo, mapaInstituciones, mapaEstudiantes, res); // Alumnos.
+                importarEstudiantes(conOrigen, conDestino, carpetaRespaldo, mapaInstituciones, mapaEstudiantes, mapaExistentes, res); // Alumnos.
                 importarAsistencias(conOrigen, conDestino, mapaEstudiantes, res); // Movimientos de los nuevos.
+                importarMovimientosExistentes(conOrigen, conDestino, mapaExistentes, res); // Días que faltan a los que ya estaban.
                 registrarAuditoria(conDestino, adminId, res); // Rastro del importado.
                 conDestino.commit(); // Guarda todo junto.
             } catch (Exception ex) { // Si algo falla...
@@ -144,9 +148,11 @@ public class ServicioImportarRespaldo { // Importador de respaldos de otras PCs.
     } // Fin de importarInstituciones.
 
     // Copia los alumnos del respaldo que no están en la principal (por código,
-    // CURP + tipo, o nombre + tipo + ingreso).
+    // CURP + tipo, o nombre + tipo + ingreso). Los que ya están se anotan en
+    // mapaExistentes para copiarles después los días que les falten.
     private void importarEstudiantes(Connection conOrigen, Connection conDestino, File carpetaRespaldo,
-            Map<Integer, Integer> mapaInst, Map<Integer, Integer> mapaEst, Resultado res) throws Exception { // Recibe datos.
+            Map<Integer, Integer> mapaInst, Map<Integer, Integer> mapaEst, Map<Integer, Integer> mapaExistentes,
+            Resultado res) throws Exception { // Recibe datos.
         Set<String> colsOrigen = columnas(conOrigen, "estudiantes"); // Columnas reales del respaldo.
         List<String> colsSelect = new ArrayList<>(); // Columnas a leer.
         for (String c : COLUMNAS_ESTUDIANTE) { // Recorre columnas actuales.
@@ -162,9 +168,11 @@ public class ServicioImportarRespaldo { // Importador de respaldos de otras PCs.
                 String codigo = rs.getString("codigo_unico"); // Código QR.
                 String curp = valor(rs, colsOrigen, "curp", null); // CURP.
                 String ingreso = rs.getString("fecha_ingreso"); // Fecha de ingreso.
-                if (existeEstudiante(conDestino, codigo, curp, tipo, nombre, ingreso)) { // Ya está en la principal...
-                    res.estudiantesOmitidos++; // Cuenta el omitido.
-                    res.omitidos.add(nombre + " (" + tipoCorto(tipo) + ")"); // Anota quién se omitió.
+                Integer idExistente = buscarExistente(conDestino, codigo, curp, tipo, nombre, ingreso); // ¿Ya está en la principal?
+                if (idExistente != null) { // Ya está en la principal...
+                    res.estudiantesOmitidos++; // Cuenta el que ya estaba.
+                    res.omitidos.add(nombre + " (" + tipoCorto(tipo) + ")"); // Anota quién ya estaba.
+                    mapaExistentes.put(idViejo, idExistente); // Guarda su id para copiarle los días que falten.
                     continue; // Siguiente alumno.
                 } // Fin de ya existe.
                 String codigoNuevo = codigo; // Código a guardar.
@@ -225,29 +233,111 @@ public class ServicioImportarRespaldo { // Importador de respaldos de otras PCs.
     private void importarAsistencias(Connection conOrigen, Connection conDestino,
             Map<Integer, Integer> mapaEst, Resultado res) throws SQLException { // Recibe conexiones y mapa.
         if (mapaEst.isEmpty() || !existeTabla(conOrigen, "asistencias")) { return; } // Nada que copiar.
+        for (Map.Entry<Integer, Integer> par : mapaEst.entrySet()) { // Recorre alumnos importados.
+            copiarMovimientosFaltantes(conOrigen, conDestino, par.getKey(), par.getValue(), res); // Copia sus días.
+            recalcularHorasYEstado(conDestino, par.getValue()); // Total y estado según sus días.
+        } // Fin del for.
+    } // Fin de importarAsistencias.
+
+    // Copia a los alumnos que ya estaban los días del respaldo que les faltan.
+    private void importarMovimientosExistentes(Connection conOrigen, Connection conDestino,
+            Map<Integer, Integer> mapaExistentes, Resultado res) throws SQLException { // Recibe conexiones y mapa.
+        if (mapaExistentes.isEmpty() || !existeTabla(conOrigen, "asistencias")) { return; } // Nada que copiar.
+        for (Map.Entry<Integer, Integer> par : mapaExistentes.entrySet()) { // Recorre alumnos que ya estaban.
+            int antes = res.asistenciasImportadas; // Movimientos antes de este alumno.
+            copiarMovimientosFaltantes(conOrigen, conDestino, par.getKey(), par.getValue(), res); // Copia sus días nuevos.
+            if (res.asistenciasImportadas > antes) { // Si ganó días...
+                res.alumnosActualizados++; // ...cuenta el alumno actualizado.
+                recalcularHorasYEstado(conDestino, par.getValue()); // Total y estado según sus días.
+            } // Fin de ganó días.
+        } // Fin del for.
+    } // Fin de importarMovimientosExistentes.
+
+    // Copia los días del respaldo que no están en la principal (mismo día y misma
+    // entrada = mismo día; los días sin salida no se cargan, igual que a mano).
+    private void copiarMovimientosFaltantes(Connection conOrigen, Connection conDestino,
+            int idViejo, int idNuevo, Resultado res) throws SQLException { // Recibe ids.
         String sqlLectura = "SELECT fecha, hora_entrada, hora_salida, minutos, estado FROM asistencias "
                 + "WHERE estudiante_id = ? ORDER BY fecha, id"; // Movimientos del alumno viejo.
         String sqlInsertar = "INSERT INTO asistencias (estudiante_id, fecha, hora_entrada, hora_salida, "
                 + "minutos, estado) VALUES (?, ?, ?, ?, ?, ?)"; // Inserción.
         try (PreparedStatement psLeer = conOrigen.prepareStatement(sqlLectura); // Lee el respaldo.
                 PreparedStatement psInsertar = conDestino.prepareStatement(sqlInsertar)) { // Escribe la principal.
-            for (Map.Entry<Integer, Integer> par : mapaEst.entrySet()) { // Recorre alumnos importados.
-                psLeer.setInt(1, par.getKey()); // Id viejo.
-                try (ResultSet rs = psLeer.executeQuery()) { // Movimientos de ese alumno.
-                    while (rs.next()) { // Recorre movimientos.
-                        psInsertar.setInt(1, par.getValue()); // Id nuevo.
-                        psInsertar.setString(2, rs.getString("fecha")); // Fecha.
-                        psInsertar.setString(3, rs.getString("hora_entrada")); // Entrada.
-                        psInsertar.setString(4, rs.getString("hora_salida")); // Salida.
-                        psInsertar.setInt(5, rs.getInt("minutos")); // Minutos.
-                        psInsertar.setString(6, rs.getString("estado")); // Estado.
-                        psInsertar.executeUpdate(); // Inserta.
-                        res.asistenciasImportadas++; // Cuenta el movimiento.
-                    } // Fin del while.
-                } // Cierra movimientos.
-            } // Fin del for.
+            psLeer.setInt(1, idViejo); // Id viejo.
+            try (ResultSet rs = psLeer.executeQuery()) { // Movimientos de ese alumno.
+                while (rs.next()) { // Recorre movimientos.
+                    String estado = rs.getString("estado"); // Estado del día.
+                    if ("ABIERTA".equals(estado)) { continue; } // Día sin salida: no se carga.
+                    String fecha = rs.getString("fecha"); // Fecha.
+                    String entrada = rs.getString("hora_entrada"); // Entrada.
+                    String salida = rs.getString("hora_salida"); // Salida.
+                    int minutos = rs.getInt("minutos"); // Minutos.
+                    if (existeMovimiento(conDestino, idNuevo, fecha, entrada, salida, minutos)) { continue; } // Ya está.
+                    psInsertar.setInt(1, idNuevo); // Id nuevo.
+                    psInsertar.setString(2, fecha); // Fecha.
+                    psInsertar.setString(3, entrada); // Entrada.
+                    psInsertar.setString(4, salida); // Salida.
+                    psInsertar.setInt(5, minutos); // Minutos.
+                    psInsertar.setString(6, estado); // Estado.
+                    psInsertar.executeUpdate(); // Inserta.
+                    res.asistenciasImportadas++; // Cuenta el movimiento.
+                } // Fin del while.
+            } // Cierra movimientos.
         } // Cierra sentencias.
-    } // Fin de importarAsistencias.
+    } // Fin de copiarMovimientosFaltantes.
+
+    // ¿Ya existe ese movimiento en la principal? (mismo día, entrada, salida y minutos).
+    private boolean existeMovimiento(Connection con, int estudianteId, String fecha, String entrada,
+            String salida, int minutos) throws SQLException { // Recibe datos.
+        String sql = "SELECT id FROM asistencias WHERE estudiante_id = ? AND fecha = ? "
+                + "AND COALESCE(hora_entrada, '') = COALESCE(?, '') "
+                + "AND COALESCE(hora_salida, '') = COALESCE(?, '') AND minutos = ?"; // Búsqueda.
+        try (PreparedStatement ps = con.prepareStatement(sql)) { // Prepara.
+            ps.setInt(1, estudianteId); // Alumno.
+            ps.setString(2, fecha); // Fecha.
+            ps.setString(3, entrada); // Entrada.
+            ps.setString(4, salida); // Salida.
+            ps.setInt(5, minutos); // Minutos.
+            try (ResultSet rs = ps.executeQuery()) { return rs.next(); } // True si ya está.
+        } // Cierra búsqueda.
+    } // Fin de existeMovimiento.
+
+    // Recalcula las horas acumuladas de un alumno sumando sus días en la principal
+    // y actualiza su estado igual que el registro normal (FINALIZADO al llegar a la meta).
+    private void recalcularHorasYEstado(Connection con, int estudianteId) throws SQLException { // Recibe id.
+        double total = 0; // Total en horas.
+        try (PreparedStatement ps = con.prepareStatement(
+                "SELECT COALESCE(SUM(minutos), 0) / 60.0 FROM asistencias WHERE estudiante_id = ?")) { // Suma días.
+            ps.setInt(1, estudianteId); // Alumno.
+            try (ResultSet rs = ps.executeQuery()) { if (rs.next()) { total = rs.getDouble(1); } } // Total.
+        } // Cierra suma.
+        int requeridas = 0; // Meta de horas.
+        String estado = "ACTIVO"; // Estado actual.
+        try (PreparedStatement ps = con.prepareStatement(
+                "SELECT horas_requeridas, estado FROM estudiantes WHERE id = ?")) { // Lee al alumno.
+            ps.setInt(1, estudianteId); // Alumno.
+            try (ResultSet rs = ps.executeQuery()) { // Resultado.
+                if (rs.next()) { requeridas = rs.getInt("horas_requeridas"); estado = rs.getString("estado"); } // Datos.
+            } // Cierra lectura.
+        } // Cierra búsqueda.
+        try (PreparedStatement ps = con.prepareStatement(
+                "UPDATE estudiantes SET horas_acumuladas = ? WHERE id = ?")) { // Actualiza el total.
+            ps.setDouble(1, total); // Total nuevo.
+            ps.setInt(2, estudianteId); // Alumno.
+            ps.executeUpdate(); // Guarda.
+        } // Cierra actualización.
+        String nuevoEstado = null; // Estado nuevo (null = no cambia).
+        if (total >= requeridas && !"FINALIZADO".equals(estado)) { nuevoEstado = "FINALIZADO"; } // Llegó a la meta.
+        if (total < requeridas && "FINALIZADO".equals(estado)) { nuevoEstado = "ACTIVO"; } // Ya no alcanza la meta.
+        if (nuevoEstado != null) { // Si cambia el estado...
+            try (PreparedStatement ps = con.prepareStatement(
+                    "UPDATE estudiantes SET estado = ? WHERE id = ?")) { // Actualiza el estado.
+                ps.setString(1, nuevoEstado); // Estado nuevo.
+                ps.setInt(2, estudianteId); // Alumno.
+                ps.executeUpdate(); // Guarda.
+            } // Cierra actualización.
+        } // Fin de cambio de estado.
+    } // Fin de recalcularHorasYEstado.
 
     // Copia la foto del alumno desde el respaldo a datos/fotos local.
     private void copiarFoto(File carpetaRespaldo, String fotoVieja, String fotoNueva, Resultado res) { // Recibe nombres.
@@ -267,8 +357,9 @@ public class ServicioImportarRespaldo { // Importador de respaldos de otras PCs.
 
     // Registra el importado en auditoría.
     private void registrarAuditoria(Connection conDestino, Integer adminId, Resultado res) throws SQLException { // Recibe datos.
-        String detalle = "Importados " + res.estudiantesImportados + " alumnos, " + res.asistenciasImportadas
-                + " movimientos, " + res.institucionesCreadas + " planteles; omitidos " + res.estudiantesOmitidos + "."; // Detalle.
+        String detalle = "Importados " + res.estudiantesImportados + " alumnos nuevos, " + res.alumnosActualizados
+                + " alumnos actualizados con días nuevos, " + res.asistenciasImportadas
+                + " movimientos, " + res.institucionesCreadas + " planteles; ya estaban " + res.estudiantesOmitidos + "."; // Detalle.
         try (PreparedStatement ps = conDestino.prepareStatement(
                 "INSERT INTO auditoria (administrador_id, accion, detalle, fecha_hora) VALUES (?, ?, ?, ?)")) { // Inserta.
             if (adminId == null) { ps.setNull(1, java.sql.Types.INTEGER); } // Sin admin.
@@ -280,16 +371,22 @@ public class ServicioImportarRespaldo { // Importador de respaldos de otras PCs.
         } // Cierra inserción.
     } // Fin de registrarAuditoria.
 
-    // ¿El alumno ya está en la principal? (código, CURP + tipo, o nombre + tipo + ingreso).
-    private boolean existeEstudiante(Connection con, String codigo, String curp, String tipo, String nombre,
+    // Busca al alumno en la principal (id o null): por código, CURP + tipo,
+    // o nombre + tipo + ingreso.
+    private Integer buscarExistente(Connection con, String codigo, String curp, String tipo, String nombre,
             String ingreso) throws SQLException { // Recibe datos.
-        if (codigo != null && existeCodigo(con, codigo)) { return true; } // Mismo código QR.
+        if (codigo != null) { // Con código...
+            try (PreparedStatement ps = con.prepareStatement("SELECT id FROM estudiantes WHERE codigo_unico = ?")) { // Busca código.
+                ps.setString(1, codigo); // Código.
+                try (ResultSet rs = ps.executeQuery()) { if (rs.next()) { return rs.getInt("id"); } } // Encontrado.
+            } // Cierra búsqueda.
+        } // Fin de código.
         if (curp != null && !curp.trim().isEmpty() && tipo != null) { // Con CURP y tipo...
             try (PreparedStatement ps = con.prepareStatement(
                     "SELECT id FROM estudiantes WHERE curp = ? AND tipo_servicio = ?")) { // Busca CURP + tipo.
                 ps.setString(1, curp); // CURP.
                 ps.setString(2, tipo); // Tipo.
-                try (ResultSet rs = ps.executeQuery()) { if (rs.next()) { return true; } } // Encontrado.
+                try (ResultSet rs = ps.executeQuery()) { if (rs.next()) { return rs.getInt("id"); } } // Encontrado.
             } // Cierra búsqueda.
         } // Fin de CURP + tipo.
         if (nombre != null && tipo != null && ingreso != null) { // Con nombre, tipo e ingreso...
@@ -298,11 +395,11 @@ public class ServicioImportarRespaldo { // Importador de respaldos de otras PCs.
                 ps.setString(1, nombre); // Nombre.
                 ps.setString(2, tipo); // Tipo.
                 ps.setString(3, ingreso); // Ingreso.
-                try (ResultSet rs = ps.executeQuery()) { if (rs.next()) { return true; } } // Encontrado.
+                try (ResultSet rs = ps.executeQuery()) { if (rs.next()) { return rs.getInt("id"); } } // Encontrado.
             } // Cierra búsqueda.
         } // Fin de nombre + tipo + ingreso.
-        return false; // No está: se importa.
-    } // Fin de existeEstudiante.
+        return null; // No está: se importa como nuevo.
+    } // Fin de buscarExistente.
 
     // ¿Ya existe ese código único en la principal?
     private boolean existeCodigo(Connection con, String codigo) throws SQLException { // Recibe código.

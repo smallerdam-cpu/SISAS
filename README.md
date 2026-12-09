@@ -131,6 +131,8 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-09 - PASO 100: Opción "Oficio de liberación" en Gestión (solo para estudiantes FINALIZADOS).
 -2026-12-09 - FIX: En Reportes, el desplegable muestra nombre, tipo y folio para distinguir los 2 servicios de un mismo alumno.
 -2026-12-09 - PASO 101: Motor para importar un respaldo (sisas.db) de otra PC sin borrar la base principal.
+-2026-12-09 - PASO 103: El importador copia los días que faltan a los alumnos que ya estaban (y recalcula sus horas); el resumen sale con scroll.
+
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
