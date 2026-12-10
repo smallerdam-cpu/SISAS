@@ -97,8 +97,8 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
         txtNombre = campo(nulo(estudiante.getNombreCompleto()).toUpperCase()); // Nombre en mayúsculas.
         txtMatricula = campo(nulo(estudiante.getMatricula())); // Matrícula.
         cmbEtiquetaMatricula = new JComboBox<>(new String[] { "Matrícula", "Número de control" }); // Tipo de identificador.
-        cmbElLa = new JComboBox<>(new String[] { "El", "La" }); // El o La.
-        cmbElLa.setSelectedItem("Femenino".equalsIgnoreCase(nulo(estudiante.getGenero())) ? "La" : "El"); // Por género.
+        cmbElLa = new JComboBox<>(new String[] { "el", "la" }); // El o la, en minúscula (va en medio de la frase).
+        cmbElLa.setSelectedItem("Femenino".equalsIgnoreCase(nulo(estudiante.getGenero())) ? "la" : "el"); // Por género.
         cmbElLa.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
         txtEspecialidad = campo(nulo(estudiante.getEspecialidad()).toUpperCase()); // Especialidad en mayúsculas.
         cmbTipo = new JComboBox<>(new String[] { "SERVICIO_SOCIAL", "PRACTICAS_PROFESIONALES", "ESTADIA_PROFESIONAL",
@@ -251,12 +251,15 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
         return "Número de control".equals(cmbEtiquetaMatricula.getSelectedItem()) ? "control" : "matrícula"; // Palabra.
     } // Fin de etiquetaMatricula.
 
-    // Abreviatura del tipo para el cuerpo: S.S., P.P. o E.P.
-    private String tipoAbrev(String tipo) { // Abreviatura.
-        if ("PRACTICAS_PROFESIONALES".equals(tipo)) { return "P.P."; } // Prácticas.
-        if ("ESTADIA_PROFESIONAL".equals(tipo)) { return "E.P."; } // Estadía.
-        if ("ESTANCIA_PROFESIONAL".equals(tipo)) { return "E.P."; } // Estancia.
-        return "S.S."; // Servicio social.
+    // Tipo completo con su nivel para el cuerpo: "Servicio Social de Media Superior".
+    private String tipoAbrev(String tipo, String nivel) { // Tipo y nivel.
+        String nombre; // Nombre del tipo.
+        if ("PRACTICAS_PROFESIONALES".equals(tipo)) { nombre = "Prácticas Profesionales"; } // Prácticas.
+        else if ("ESTADIA_PROFESIONAL".equals(tipo)) { nombre = "Estadía Profesional"; } // Estadía.
+        else if ("ESTANCIA_PROFESIONAL".equals(tipo)) { nombre = "Estancia Profesional"; } // Estancia.
+        else { nombre = "Servicio Social"; } // Servicio social.
+        String nivelTexto = "SUPERIOR".equals(nivel) ? "Superior" : "Media Superior"; // Nivel.
+        return nombre + " de " + nivelTexto; // Tipo y nivel.
     } // Fin de tipoAbrev.
 
     // Arma el mapa de datos para reemplazar los [DATOS] del diseño.
@@ -272,14 +275,14 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
         datos.put("ESCUELA", txtEscuela.getText().trim()); // Escuela.
         String elLa = (String) cmbElLa.getSelectedItem(); // El o La.
         datos.put("EL_LA", elLa); // El o La.
-        datos.put("ALUMNO_A", "La".equals(elLa) ? "alumna" : "alumno"); // Alumno o alumna.
+        datos.put("ALUMNO_A", "la".equals(elLa) ? "alumna" : "alumno"); // Alumno o alumna.
         datos.put("NOMBRE DEL ALUMNO", enNegrita(txtNombre.getText().trim(), chkNombreNegrita.isSelected())); // Alumno.
         datos.put("MATRÍCULA", enNegrita(txtMatricula.getText().trim(), chkMatriculaNegrita.isSelected())); // Matrícula.
         datos.put("ETIQUETA MATRÍCULA", etiquetaMatricula()); // Palabra elegida.
         datos.put("NIVEL", "SUPERIOR".equals(estudiante.getNivel()) ? "Superior" : "Media Superior"); // Nivel.
         datos.put("ESPECIALIDAD", enNegrita(txtEspecialidad.getText().trim(), chkEspecialidadNegrita.isSelected())); // Especialidad.
         datos.put("ETIQUETA ESPECIALIDAD", etiquetaEspecialidad()); // Palabra elegida.
-        datos.put("TIPO ABREV", tipoAbrev((String) cmbTipo.getSelectedItem())); // Abreviatura del tipo.
+        datos.put("TIPO ABREV", enNegrita(tipoAbrev((String) cmbTipo.getSelectedItem(), estudiante.getNivel()), chkTipoNegrita.isSelected())); // Tipo con su nivel.
         datos.put("DEPARTAMENTO", txtDepartamento.getText().trim()); // Departamento.
         datos.put("HORAS", txtHoras.getText().trim()); // Horas acumuladas.
         datos.put("HORARIO", txtHorario.getText().trim()); // Horario.
