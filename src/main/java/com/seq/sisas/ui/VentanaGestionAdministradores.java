@@ -44,8 +44,7 @@ public class VentanaGestionAdministradores extends JFrame { // Hereda de JFrame.
         this.servicio = new ServicioAdministradores(); // Inicializa el servicio.
 
         setTitle("SISAS - Gestión de Administradores"); // Título de la ventana.
-        setSize(650, 400); // Tamaño de la ventana.
-        setLocationRelativeTo(null); // Centra en pantalla.
+        setExtendedState(JFrame.MAXIMIZED_BOTH); // Pantalla completa.
 
         modelo = new DefaultTableModel() { // Modelo con celdas no editables.
             @Override

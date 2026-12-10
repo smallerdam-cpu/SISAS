@@ -45,8 +45,7 @@ public class VentanaGestionInstituciones extends JFrame { // Hereda de JFrame.
         this.adminLogueado = admin; // Guarda al responsable.
         this.servicio = new ServicioInstitucion(); // Inicializa el servicio.
         setTitle("SISAS - Gestión de Prepas y Universidades"); // Título de la ventana.
-        setSize(650, 400); // Tamaño de la ventana.
-        setLocationRelativeTo(null); // Centra en pantalla.
+        setExtendedState(JFrame.MAXIMIZED_BOTH); // Pantalla completa.
         modelo = new DefaultTableModel() { // Modelo con celdas no editables.
             @Override
             public boolean isCellEditable(int row, int column) {

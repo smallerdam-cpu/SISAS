@@ -68,8 +68,7 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
         this.asistenciaDAO = new AsistenciaDAO(); // Inicializa las sesiones.
 
         setTitle("SISAS - Gestión de Estudiantes"); // Título de la ventana.
-        setSize(850, 500); // Tamaño inicial de la ventana.
-        setLocationRelativeTo(null); // Centra en pantalla.
+        setExtendedState(JFrame.MAXIMIZED_BOTH); // Pantalla completa.
 
         // --- Barra de búsqueda superior con medida fija ---
         txtBuscar = new JTextField(); // Campo de búsqueda sin columnas.

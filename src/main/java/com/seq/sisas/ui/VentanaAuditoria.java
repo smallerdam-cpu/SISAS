@@ -47,8 +47,7 @@ public class VentanaAuditoria extends JFrame { // Hereda de JFrame.
         this.servicio = new ServicioAuditoria(); // Inicializa el servicio.
 
         setTitle("SISAS - Auditoría del Sistema"); // Título de la ventana.
-        setSize(900, 500); // Tamaño de la ventana.
-        setLocationRelativeTo(null); // Centra en pantalla.
+        setExtendedState(JFrame.MAXIMIZED_BOTH); // Pantalla completa.
 
         txtBuscar = new JTextField(); // Campo de búsqueda sin columnas.
         txtBuscar.setPreferredSize(new Dimension(ANCHO_BUSCADOR, ALTO_CAMPO)); // Medida fija.

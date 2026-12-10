@@ -66,8 +66,7 @@ public class VentanaReportes extends JFrame { // Hereda de JFrame.
         this.servicioEstudiante = new ServicioEstudiante(); // Inicializa servicio de alumnos.
 
         setTitle("SISAS - Reportes"); // Título de la ventana.
-        setSize(1200, 800); // Tamaño inicial de la ventana.
-        setLocationRelativeTo(null); // Centra en pantalla.
+        setExtendedState(JFrame.MAXIMIZED_BOTH); // Pantalla completa.
 
         // --- Controles superiores con medida fija ---
         txtBusqueda = new JTextField(); // Barra de búsqueda sin columnas.
