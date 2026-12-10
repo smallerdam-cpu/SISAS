@@ -4,15 +4,15 @@ import com.seq.sisas.servicio.ServicioImportarRespaldo; // Importador de respald
 import com.seq.sisas.utilidad.RespaldoUtil; // Utilidad de pesos, copias y borrado.
 import com.seq.sisas.utilidad.RutasDiseno; // Carpeta externa de diseños.
 import java.awt.BorderLayout; // Diseño principal.
-import java.awt.Dimension; // Medidas fijas.
-import java.awt.GridBagConstraints; // Reglas de GridBagLayout.
-import java.awt.GridBagLayout; // Diseño que no estira.
-import java.awt.Insets; // Márgenes.
+import java.awt.Component; // Alineación de componentes.
+import java.awt.Dimension; // Medidas mínimas.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
 import java.io.File; // Carpetas de origen y destino.
 import java.io.IOException; // Error de resguardo.
 import java.time.LocalDate; // Fecha actual para el nombre del periodo.
+import javax.swing.BorderFactory; // Bordes de las secciones.
+import javax.swing.BoxLayout; // Apilado vertical.
 import javax.swing.JButton; // Botón.
 import javax.swing.JComboBox; // Selector de periodo.
 import javax.swing.JDialog; // Ventana modal.
@@ -21,11 +21,13 @@ import javax.swing.JFrame; // Ventana padre.
 import javax.swing.JLabel; // Etiqueta.
 import javax.swing.JOptionPane; // Diálogos.
 import javax.swing.JPanel; // Contenedor.
+import javax.swing.JTextArea; // Resultado con salto de línea.
 import javax.swing.JTextField; // Campo de ruta destino.
 
 /**
- * DialogoRespaldo (V15): respaldo general, restauración segura, peso informado
- * e importación de respaldos de otras PCs.
+ * DialogoRespaldo (V16): respaldo general, restauración segura, peso informado
+ * e importación de respaldos de otras PCs, en tres secciones numeradas con
+ * botones de ancho completo que se adaptan a su texto.
  * CONEXIONES:
  * - Es abierto desde el menú Administración de com.seq.sisas.ui.VentanaPrincipal.
  * - Usa com.seq.sisas.utilidad.RespaldoUtil para medir, copiar y resguardar datos/.
@@ -33,75 +35,89 @@ import javax.swing.JTextField; // Campo de ruta destino.
  */
 public class DialogoRespaldo extends JDialog { // Hereda de JDialog (modal).
 
-    // ====== MEDIDAS EDITABLES (en píxeles) ======
-    private static final int ANCHO_CAMPO = 260; // Ancho fijo del campo de ruta.
-    private static final int ALTO_CAMPO = 26; // Alto fijo de los campos.
-    private static final int ANCHO_BOTON = 150; // Ancho fijo de los botones.
-    private static final int ALTO_BOTON = 30; // Alto fijo de los botones.
-    private static final int ESPACIO = 6; // Margen entre componentes.
-    // ============================================
-
     private JComboBox<String> comboPeriodo; // Selector Anual / Semestral.
     private JTextField txtDestino; // Ruta donde se guardará el respaldo.
     private JLabel lblPesoActual; // Etiqueta con el peso actual de datos/.
-    private JLabel lblResultado; // Etiqueta con el resultado de la última operación.
+    private JTextArea lblResultado; // Resultado de la última operación (con salto de línea).
 
     // Constructor: owner = ventana principal.
     public DialogoRespaldo(JFrame owner) { // Recibe al padre.
         super(owner, true); // true = modal.
         setTitle("Respaldo y Restauración de Información"); // Título del diálogo.
-        setSize(540, 340); // Tamaño ampliado para los botones de restaurar e importar.
-        setLocationRelativeTo(owner); // Centra sobre el padre.
 
         lblPesoActual = new JLabel(pesoActual()); // Muestra el peso actual de datos/ al abrir.
+        lblPesoActual.setAlignmentX(Component.LEFT_ALIGNMENT); // Alineado a la izquierda.
         comboPeriodo = new JComboBox<>(new String[]{"Anual", "Semestral (6 meses)"}); // Opciones de periodo.
-        comboPeriodo.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
         txtDestino = new JTextField(System.getProperty("user.home") + "\\Documents\\RespaldoSISAS"); // Ruta por defecto en Documentos.
-        txtDestino.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
-        lblResultado = new JLabel("Sin operaciones en esta sesión.", JLabel.CENTER); // Estado inicial.
+        lblResultado = new JTextArea("Sin operaciones en esta sesión."); // Estado inicial.
+        lblResultado.setEditable(false); // Solo lectura.
+        lblResultado.setFocusable(false); // Sin cursor.
+        lblResultado.setLineWrap(true); // Salto de línea automático.
+        lblResultado.setWrapStyleWord(true); // Corta por palabras.
+        lblResultado.setRows(2); // Dos renglones visibles.
+        lblResultado.setBackground(getBackground()); // Mismo fondo del diálogo.
+        lblResultado.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0)); // Margen superior.
+        lblResultado.setAlignmentX(Component.LEFT_ALIGNMENT); // Alineado a la izquierda.
 
         JButton btnElegir = new JButton("Elegir carpeta"); // Botón para elegir destino del respaldo.
-        btnElegir.setPreferredSize(new Dimension(ANCHO_BOTON, ALTO_BOTON)); // Medida fija.
         JButton btnRealizar = new JButton("Realizar Respaldo"); // Botón que ejecuta la copia de seguridad.
-        btnRealizar.setPreferredSize(new Dimension(ANCHO_BOTON, ALTO_BOTON)); // Medida fija.
         JButton btnRestaurar = new JButton("Restaurar Respaldo"); // Botón que importa un respaldo al sistema.
-        btnRestaurar.setPreferredSize(new Dimension(ANCHO_BOTON, ALTO_BOTON)); // Medida fija.
         JButton btnImportar = new JButton("Importar Respaldo de otra PC"); // Botón que suma alumnos de otra PC sin borrar.
-        btnImportar.setPreferredSize(new Dimension(220, ALTO_BOTON)); // Más ancho por el texto largo.
 
-        JPanel panel = new JPanel(new GridBagLayout()); // Cuadrícula que no estira.
-        GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
-        gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen uniforme.
+        // --- Sección 1: respaldar ---
+        JPanel seccionRespaldo = new JPanel(); // Sección de respaldo.
+        seccionRespaldo.setLayout(new BoxLayout(seccionRespaldo, BoxLayout.Y_AXIS)); // Apila sus filas.
+        seccionRespaldo.setBorder(BorderFactory.createTitledBorder("1. Respaldar información")); // Título de la sección.
+        seccionRespaldo.setAlignmentX(Component.LEFT_ALIGNMENT); // Alineada a la izquierda.
+        JLabel expRespaldo = new JLabel("Guarda una copia de todos los alumnos, asistencias y diseños."); // Explicación.
+        expRespaldo.setAlignmentX(Component.LEFT_ALIGNMENT); // Alineada a la izquierda.
+        seccionRespaldo.add(expRespaldo); // Agrega la explicación.
+        JPanel filaPeriodo = new JPanel(new BorderLayout(6, 0)); // Fila de periodo.
+        filaPeriodo.setAlignmentX(Component.LEFT_ALIGNMENT); // Alineada a la izquierda.
+        filaPeriodo.add(new JLabel("Periodo:"), BorderLayout.WEST); // Etiqueta de periodo.
+        filaPeriodo.add(comboPeriodo, BorderLayout.CENTER); // Selector de periodo.
+        seccionRespaldo.add(filaPeriodo); // Agrega la fila.
+        JPanel filaDestino = new JPanel(new BorderLayout(6, 0)); // Fila de destino.
+        filaDestino.setAlignmentX(Component.LEFT_ALIGNMENT); // Alineada a la izquierda.
+        filaDestino.add(new JLabel("Destino:"), BorderLayout.WEST); // Etiqueta de destino.
+        filaDestino.add(txtDestino, BorderLayout.CENTER); // Campo de ruta destino.
+        filaDestino.add(btnElegir, BorderLayout.EAST); // Botón elegir carpeta.
+        seccionRespaldo.add(filaDestino); // Agrega la fila.
+        seccionRespaldo.add(botonAncho(btnRealizar)); // Botón de respaldo a lo ancho.
 
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2; gbc.anchor = GridBagConstraints.CENTER; // Etiqueta centrada en 2 columnas.
-        panel.add(lblPesoActual, gbc); // Muestra el peso actual arriba.
-        gbc.gridwidth = 1; // Vuelve a una columna.
+        // --- Sección 2: restaurar ---
+        JPanel seccionRestaurar = new JPanel(); // Sección de restauración.
+        seccionRestaurar.setLayout(new BoxLayout(seccionRestaurar, BoxLayout.Y_AXIS)); // Apila sus filas.
+        seccionRestaurar.setBorder(BorderFactory.createTitledBorder("2. Restaurar respaldo")); // Título de la sección.
+        seccionRestaurar.setAlignmentX(Component.LEFT_ALIGNMENT); // Alineada a la izquierda.
+        JLabel expRestaurar = new JLabel("<html>Reemplaza toda la información actual por la de un respaldo.<br>Lo actual queda resguardado antes.</html>"); // Explicación.
+        expRestaurar.setAlignmentX(Component.LEFT_ALIGNMENT); // Alineada a la izquierda.
+        seccionRestaurar.add(expRestaurar); // Agrega la explicación.
+        seccionRestaurar.add(botonAncho(btnRestaurar)); // Botón de restauración a lo ancho.
 
-        gbc.gridx = 0; gbc.gridy = 1; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
-        panel.add(new JLabel("Periodo:"), gbc); // Etiqueta de periodo.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Control a la izquierda.
-        panel.add(comboPeriodo, gbc); // Selector de periodo.
+        // --- Sección 3: importar ---
+        JPanel seccionImportar = new JPanel(); // Sección de importación.
+        seccionImportar.setLayout(new BoxLayout(seccionImportar, BoxLayout.Y_AXIS)); // Apila sus filas.
+        seccionImportar.setBorder(BorderFactory.createTitledBorder("3. Importar respaldo de otra PC")); // Título de la sección.
+        seccionImportar.setAlignmentX(Component.LEFT_ALIGNMENT); // Alineada a la izquierda.
+        JLabel expImportar = new JLabel("Suma los alumnos de otra PC sin borrar lo que ya está aquí."); // Explicación.
+        expImportar.setAlignmentX(Component.LEFT_ALIGNMENT); // Alineada a la izquierda.
+        seccionImportar.add(expImportar); // Agrega la explicación.
+        seccionImportar.add(botonAncho(btnImportar)); // Botón de importación a lo ancho.
 
-        gbc.gridx = 0; gbc.gridy = 2; gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
-        panel.add(new JLabel("Destino:"), gbc); // Etiqueta de destino.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Control a la izquierda.
-        panel.add(txtDestino, gbc); // Campo de ruta destino.
+        JPanel panel = new JPanel(); // Contenedor principal.
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS)); // Apila las secciones.
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10)); // Margen externo.
+        panel.add(lblPesoActual); // Muestra el peso actual arriba.
+        panel.add(seccionRespaldo); // Sección de respaldo.
+        panel.add(seccionRestaurar); // Sección de restauración.
+        panel.add(seccionImportar); // Sección de importación.
+        panel.add(lblResultado); // Resultado abajo.
 
-        gbc.gridx = 0; gbc.gridy = 3; gbc.anchor = GridBagConstraints.EAST; // Botón a la derecha.
-        panel.add(btnElegir, gbc); // Botón elegir carpeta.
-        gbc.gridx = 1; gbc.anchor = GridBagConstraints.WEST; // Botón a la izquierda.
-        panel.add(btnRealizar, gbc); // Botón realizar respaldo.
-
-        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2; gbc.anchor = GridBagConstraints.CENTER; // Botón centrado en 2 columnas.
-        panel.add(btnRestaurar, gbc); // Botón de restauración abajo.
-        gbc.gridwidth = 1; // Restaura una columna.
-
-        gbc.gridx = 0; gbc.gridy = 5; gbc.gridwidth = 2; gbc.anchor = GridBagConstraints.CENTER; // Botón centrado en 2 columnas.
-        panel.add(btnImportar, gbc); // Botón de importación abajo del de restaurar.
-        gbc.gridwidth = 1; // Restaura una columna.
-
-        add(panel, BorderLayout.CENTER); // Cuadrícula al centro.
-        add(lblResultado, BorderLayout.SOUTH); // Resultado abajo.
+        add(panel, BorderLayout.CENTER); // Contenedor al centro.
+        pack(); // Ajusta el tamaño al contenido (sin medidas fijas).
+        setMinimumSize(new Dimension(560, getHeight())); // Ancho mínimo legible.
+        setLocationRelativeTo(owner); // Centra sobre el padre.
 
         btnElegir.addActionListener(new ActionListener() { // Escucha clic en elegir carpeta.
             @Override
@@ -129,6 +145,13 @@ public class DialogoRespaldo extends JDialog { // Hereda de JDialog (modal).
             public void actionPerformed(ActionEvent e) { importarRespaldo(); } // Ejecuta la importación.
         }); // Fin del listener.
     } // Fin del constructor.
+
+    // Devuelve el botón con ancho completo de su sección (alto según su texto).
+    private JButton botonAncho(JButton boton) { // Botón responsivo.
+        boton.setAlignmentX(Component.LEFT_ALIGNMENT); // Alineado a la izquierda.
+        boton.setMaximumSize(new Dimension(Integer.MAX_VALUE, boton.getPreferredSize().height)); // Ancho libre, alto natural.
+        return boton; // Devuelve el botón.
+    } // Fin de botonAncho.
 
     // Devuelve el texto con el peso actual de la carpeta datos/.
     private String pesoActual() { // Mide la información viva.

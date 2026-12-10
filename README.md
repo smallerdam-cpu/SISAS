@@ -138,6 +138,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-10 - PASO 107: columna Asistencia en Gestión de Estudiantes, al lado de Estado.
 -2026-12-10 - PASO 108: monitor diario de estudiantes activos (entradas de hoy y en curso) en el menú Gestión.
 -2026-12-10 - PASO 109: Gestión, Reportes, Instituciones, Auditoría y Administradores abren maximizadas.
+-2026-12-10 - PASO 110: ventana de Respaldo rediseñada en 3 secciones numeradas con botones de ancho completo.
 
 ## Creador
 
