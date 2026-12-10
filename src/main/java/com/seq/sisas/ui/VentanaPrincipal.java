@@ -41,6 +41,8 @@ public class VentanaPrincipal extends JFrame { // Hereda de JFrame.
         JMenu menuGestion = new JMenu("Gestión"); // Menú de gestión.
         JMenuItem itemGestion = new JMenuItem("Gestión de Estudiantes"); // Opción que abre el módulo.
         menuGestion.add(itemGestion); // Agrega la opción al menú.
+        JMenuItem itemActivos = new JMenuItem("Estudiantes activos el día de hoy"); // Opción que abre el monitor del día.
+        menuGestion.add(itemActivos); // Agrega la opción al menú.
 
         JMenu menuAsistencia = new JMenu("Asistencia"); // Menú de asistencia.
         JMenuItem itemAsistencia = new JMenuItem("Registro de Asistencia (Kiosco)"); // Opción que abre el kiosco.
@@ -99,6 +101,13 @@ public class VentanaPrincipal extends JFrame { // Hereda de JFrame.
             public void actionPerformed(ActionEvent e) {
                 new VentanaGestionEstudiantes(adminLogueado).setVisible(true);
             } // Abre el módulo de alumnos.
+        }); // Fin del listener.
+
+        itemActivos.addActionListener(new ActionListener() { // Escucha clic en Estudiantes activos.
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                new VentanaEstudiantesActivos().setVisible(true);
+            } // Abre el monitor del día.
         }); // Fin del listener.
 
         itemInstituciones.addActionListener(new ActionListener() { // Escucha clic en Gestión de Prepas y Universidades.
