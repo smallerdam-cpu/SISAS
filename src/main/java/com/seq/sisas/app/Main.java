@@ -3,6 +3,7 @@ package com.seq.sisas.app; // Paquete de arranque del sistema SISAS.
 import com.seq.sisas.db.InicializadorSistema; // Garantiza que la BD exista.
 import com.seq.sisas.ui.VentanaLogin; // Ventana gráfica de autenticación.
 import com.seq.sisas.utilidad.TemaSISAS; // Tema claro cálido de alto contraste.
+import com.seq.sisas.utilidad.PortapapelesUtil; // Copiar y pegar global.
 import java.sql.SQLException; // Captura errores de base de datos.
 import javax.swing.SwingUtilities; // Utilidad para manejar el hilo de interfaz gráfica (EDT).
 import javax.swing.JOptionPane; // Muestra el aviso de error sin cerrar el programa.
@@ -53,6 +54,10 @@ public class Main { // Clase principal.
         // fondo crema para que se lea sin forzar la vista. Va DESPUÉS del LookAndFeel
         // del sistema y ANTES de abrir cualquier ventana, así cubre todas a la vez.
         TemaSISAS.aplicar(); // Aplica fuentes y colores a todas las ventanas.
+
+        // 2c. Portapapeles global (PASO 111): menú de Cortar/Copiar/Pegar con clic
+        // derecho en todos los campos de texto, con el portapapeles del sistema.
+        PortapapelesUtil.instalarGlobal(); // Activa copiar/pegar en todo el programa.
 
         // 3. Lanzar la interfaz gráfica en el hilo correcto (Event Dispatch Thread).
         // SwingUtilities.invokeLater garantiza que la ventana se construya de forma segura y sin congelamientos.
