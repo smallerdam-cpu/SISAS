@@ -3,6 +3,7 @@ package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 import com.seq.sisas.modelo.Administrador; // Entidad del admin logueado.
 import com.seq.sisas.modelo.Estudiante; // Entidad alumno.
 import com.seq.sisas.servicio.ServicioEstudiante; // Lógica de negocio.
+import com.seq.sisas.repositorio.AsistenciaDAO; // Sesión abierta del alumno.
 import java.awt.BorderLayout; // Diseño principal.
 import java.awt.Dimension; // Medidas fijas en píxeles.
 import java.awt.FlowLayout; // Diseño en fila que no estira componentes.
@@ -58,11 +59,13 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
     private JTable tabla; // Tabla visual.
     private JTextField txtBuscar; // Barra de búsqueda por nombre/apellidos/CURP.
     private List<Estudiante> listaActual; // Lista en memoria sincronizada con la tabla.
+    private AsistenciaDAO asistenciaDAO; // Sesiones de asistencia (para la columna Asistencia).
 
     // Constructor: recibe al administrador logueado.
     public VentanaGestionEstudiantes(Administrador admin) { // Recibe al admin.
         this.adminLogueado = admin; // Guarda al admin.
         this.servicio = new ServicioEstudiante(); // Inicializa el servicio.
+        this.asistenciaDAO = new AsistenciaDAO(); // Inicializa las sesiones.
 
         setTitle("SISAS - Gestión de Estudiantes"); // Título de la ventana.
         setSize(850, 500); // Tamaño inicial de la ventana.
@@ -85,7 +88,7 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             } // Fin de isCellEditable.
         }; // Fin del modelo anónimo.
         modelo.setColumnIdentifiers(
-                new String[] { "Folio", "Nombre", "Escuela", "Tipo", "Nivel", "Código QR", "Horas", "Estado" }); // Encabezados
+                new String[] { "Folio", "Nombre", "Escuela", "Tipo", "Nivel", "Código QR", "Horas", "Estado", "Asistencia" }); // Encabezados
                                                                                                         // con Folio
                                                                                                         // oficial.
 
@@ -362,13 +365,22 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
                 modelo.addRow(new Object[] { e.getId(), e.getNombreCompleto(), e.getEscuela(), tipoCorto(e.getTipoServicio()),
                         nivelCorto(e.getNivel()), e.getCodigoUnico(),
                         FormatoHoras.horasMinutos(e.getHorasAcumuladas()) + " / " + e.getHorasRequeridas() + "h",
-                        e.getEstado() }); // Horas en formato humano cerrado.
+                        e.getEstado(), asistenciaTexto(e.getId()) }); // Horas en formato humano cerrado.
             } // Fin del recorrido.
         } catch (SQLException ex) { // Captura error de BD.
             JOptionPane.showMessageDialog(this, "Error al cargar datos: " + ex.getMessage(), "Error",
                     JOptionPane.ERROR_MESSAGE); // Muestra error.
         } // Fin del catch.
     } // Fin de cargarDatos.
+
+    // Dice si el alumno tiene una sesión abierta: "En Curso" o "Cerrada".
+    private String asistenciaTexto(int estudianteId) { // Estado de la sesión.
+        try { // Intenta consultar.
+            return asistenciaDAO.obtenerAbierta(estudianteId) != null ? "En Curso" : "Cerrada"; // Sesión abierta o no.
+        } catch (SQLException ex) { // Si falla la consulta...
+            return "Cerrada"; // ...no marca curso sin evidencia.
+        } // Fin del catch.
+    } // Fin de asistenciaTexto.
 
     // Texto corto del tipo de servicio para la tabla (Servicio / Práctica / Estadía / Estancia).
     private String tipoCorto(String tipo) { // Convierte tipo a etiqueta corta.
