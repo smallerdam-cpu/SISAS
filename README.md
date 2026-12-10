@@ -134,6 +134,8 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-09 - PASO 103: El importador copia los días que faltan a los alumnos que ya estaban (y recalcula sus horas); el resumen sale con scroll.
 -2026-12-09 - Version 1.0.4: credencial a medida real 7x10 cm, oficio de liberación, importar respaldo de otra PC y fix de Reportes (tipo y folio).
 -2026-12-10 - PASO 105: oficio de liberación muestra el tipo completo con su nivel y El/La en minúscula.
+-2026-12-10 - PASO 106: diseños de oficios y credencial guardados en Documents\SISAS\disenos, con migración y respaldo.
+
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,

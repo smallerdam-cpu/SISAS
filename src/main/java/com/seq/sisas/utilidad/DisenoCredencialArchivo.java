@@ -15,13 +15,14 @@ import java.util.Properties; // Clase de Java para archivos clave=valor.
  * DisenoCredencialArchivo: guarda y carga el diseño de la credencial en disco.
  * CONEXIONES:
  * - Es usado por com.seq.sisas.ui.PanelDisenoCredencial.
- * - El archivo vive en datos/credencial_diseno.properties, junto a la base de datos.
+ * - El archivo vive en Documents\SISAS\disenos, fuera de la instalación,
+ *   así sobrevive a las actualizaciones (ver RutasDiseno).
  * - Si el archivo no existe, el panel usa el diseño base del ejemplo (PASO 92).
  */
 public class DisenoCredencialArchivo { // Clase utilitaria estática.
 
-    // Ruta del archivo editable que viaja con la instalación.
-    private static final String RUTA = "datos/credencial_diseno.properties"; // Archivo de diseño en disco.
+    // Nombre del archivo en la carpeta externa de diseños.
+    private static final String NOMBRE = "credencial_diseno.properties"; // Archivo de diseño en disco.
 
     // Guarda los elementos en el archivo; crea la carpeta si no existe.
     public static void guardar(List<ElementoOficio> elementos) throws Exception { // Lanza Exception si falla I/O.
@@ -45,8 +46,8 @@ public class DisenoCredencialArchivo { // Clase utilitaria estática.
             p.setProperty(k + "fondo", String.valueOf(el.isFondo())); // Si es fondo.
             p.setProperty(k + "color", el.getColor() == null ? "NEGRO" : el.getColor()); // Color del texto.
         } // Fin del recorrido.
-        File f = new File(RUTA); // Archivo destino.
-        File carpeta = f.getParentFile(); // Carpeta "datos".
+        File f = RutasDiseno.archivo(NOMBRE); // Archivo destino en la carpeta externa.
+        File carpeta = f.getParentFile(); // Carpeta externa de diseños.
         if (carpeta != null && !carpeta.exists()) { carpeta.mkdirs(); } // La crea si no existe.
         try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(f), StandardCharsets.UTF_8)) { // Escritor UTF-8.
             p.store(writer, "Diseno Credencial SISAS - editable desde el programa"); // Escribe el archivo con comentario.
@@ -55,7 +56,8 @@ public class DisenoCredencialArchivo { // Clase utilitaria estática.
 
     // Carga el diseño guardado; null si no existe o está roto (usa el diseño base).
     public static List<ElementoOficio> cargar() { // Lectura con respaldo.
-        File f = new File(RUTA); // Archivo de diseño.
+        RutasDiseno.migrar(NOMBRE, "credencial"); // Migra el diseño viejo de datos/ una sola vez.
+        File f = RutasDiseno.archivo(NOMBRE); // Archivo de diseño en la carpeta externa.
         if (!f.exists()) { return null; } // No hay diseño guardado.
         try (InputStreamReader reader = new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8)) { // Lector UTF-8.
             Properties p = new Properties(); // Contenedor clave=valor.

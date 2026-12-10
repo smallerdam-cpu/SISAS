@@ -2,6 +2,7 @@ package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
 import com.seq.sisas.modelo.ElementoOficio; // Bloque del diseño.
 import com.seq.sisas.utilidad.DisenoCredencialArchivo; // Guarda y carga el diseño.
+import com.seq.sisas.utilidad.RutasDiseno; // Carpeta externa de diseños.
 import com.seq.sisas.utilidad.FuentesOficio; // Fuente Montserrat.
 import java.awt.BasicStroke; // Trazo punteado de selección.
 import java.awt.Color; // Colores.
@@ -207,18 +208,15 @@ public class PanelDisenoCredencial extends JPanel { // Hereda de JPanel.
         DisenoCredencialArchivo.guardar(elementos); // Escribe el archivo.
     } // Fin de guardarDiseno.
 
-    // Agrega una imagen al diseño (la copia a datos/credencial/).
+    // Agrega una imagen al diseño (la copia a la carpeta externa de diseños).
     public void agregarImagen(File origen) throws Exception { // Lanza Exception si falla I/O.
-        File carpeta = new File("datos/credencial"); // Carpeta de imágenes de la credencial.
-        if (!carpeta.exists()) {
-            carpeta.mkdirs();
-        } // La crea si no existe.
+        File carpeta = RutasDiseno.carpetaImagenes("credencial"); // Carpeta externa de imágenes de la credencial.
         String nombre = System.currentTimeMillis() + "_" + origen.getName(); // Nombre único.
         File destino = new File(carpeta, nombre); // Archivo destino.
         Files.copy(origen.toPath(), destino.toPath(), StandardCopyOption.REPLACE_EXISTING); // Copia el PNG.
         ElementoOficio el = new ElementoOficio(); // Bloque vacío.
         el.setTipo("IMAGEN"); // Es imagen.
-        el.setRutaImagen("datos/credencial/" + nombre); // Ruta guardada.
+        el.setRutaImagen(RutasDiseno.rutaTexto(destino)); // Ruta guardada.
         el.setX(300); // Posición inicial.
         el.setY(200); // Posición inicial.
         el.setAncho(200); // Ancho inicial.

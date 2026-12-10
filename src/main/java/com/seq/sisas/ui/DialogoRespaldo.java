@@ -2,6 +2,7 @@ package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
 import com.seq.sisas.servicio.ServicioImportarRespaldo; // Importador de respaldos de otras PCs.
 import com.seq.sisas.utilidad.RespaldoUtil; // Utilidad de pesos, copias y borrado.
+import com.seq.sisas.utilidad.RutasDiseno; // Carpeta externa de diseños.
 import java.awt.BorderLayout; // Diseño principal.
 import java.awt.Dimension; // Medidas fijas.
 import java.awt.GridBagConstraints; // Reglas de GridBagLayout.
@@ -158,6 +159,10 @@ public class DialogoRespaldo extends JDialog { // Hereda de JDialog (modal).
         try { // Intenta copiar todo.
             File destino = new File(rutaDestino, nombrePeriodo()); // Carpeta del respaldo con nombre de periodo.
             RespaldoUtil.copiarCarpeta(origen, destino); // Copia recursiva completa.
+            File disenos = RutasDiseno.carpeta(); // Diseños externos (oficios y credencial).
+            if (disenos.list() != null && disenos.list().length > 0) { // Solo si hay diseños guardados...
+                RespaldoUtil.copiarCarpeta(disenos, new File(destino, RutasDiseno.CARPETA_NOMBRE)); // ...los incluye en el respaldo.
+            } // Fin de diseños.
             String peso = RespaldoUtil.formatearPeso(RespaldoUtil.calcularTamano(destino)); // Pesa el respaldo generado.
             lblResultado.setText("Respaldo completado: " + destino.getAbsolutePath() + " | Peso: " + peso); // Reporta en pantalla.
             JOptionPane.showMessageDialog(this, "Respaldo completado.\nRuta: " + destino.getAbsolutePath() + "\nPeso del respaldo: " + peso, "Éxito", JOptionPane.INFORMATION_MESSAGE); // Confirma con detalle.
@@ -188,6 +193,15 @@ public class DialogoRespaldo extends JDialog { // Hereda de JDialog (modal).
             if (previo.exists()) { RespaldoUtil.borrarCarpeta(previo); } // Limpia resguardos anteriores.
             if (datos.exists() && !datos.renameTo(previo)) { throw new IOException("No se pudo resguardar la carpeta actual."); } // Mueve lo actual a resguardo.
             RespaldoUtil.copiarCarpeta(origen, datos); // Copia el respaldo como carpeta viva.
+            File disenosEnDatos = new File(datos, RutasDiseno.CARPETA_NOMBRE); // Diseños que venían dentro del respaldo.
+            if (disenosEnDatos.exists() && disenosEnDatos.list() != null && disenosEnDatos.list().length > 0) { // Solo si el respaldo trae diseños...
+                File disenosActual = RutasDiseno.carpeta(); // Carpeta externa actual.
+                File disenosPrevio = new File(disenosActual.getParentFile(), "disenos_respaldo_previo"); // Resguardo previo de diseños.
+                if (disenosPrevio.exists()) { RespaldoUtil.borrarCarpeta(disenosPrevio); } // Limpia resguardos anteriores.
+                if (disenosActual.exists() && !disenosActual.renameTo(disenosPrevio)) { throw new IOException("No se pudo resguardar los diseños actuales."); } // Mueve los actuales a resguardo.
+                RespaldoUtil.copiarCarpeta(disenosEnDatos, disenosActual); // Copia los diseños del respaldo a la carpeta externa.
+                RespaldoUtil.borrarCarpeta(disenosEnDatos); // Limpia la copia que quedó dentro de datos/.
+            } else if (disenosEnDatos.exists()) { RespaldoUtil.borrarCarpeta(disenosEnDatos); } // Respaldo sin diseños: no deja la carpeta vacía en datos/.
             lblResultado.setText("Restauración completada desde: " + origen.getAbsolutePath()); // Reporta en pantalla.
             lblPesoActual.setText(pesoActual()); // Recalcula el peso mostrado.
             JOptionPane.showMessageDialog(this, "Restauración completada.\nREINICIE el programa para aplicar la información restaurada.", "Éxito", JOptionPane.INFORMATION_MESSAGE); // Pide reinicio para aplicar todo.

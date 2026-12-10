@@ -2,6 +2,7 @@ package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
 import com.seq.sisas.modelo.ElementoOficio; // Bloque del diseño.
 import com.seq.sisas.utilidad.DisenoOficioArchivo; // Guarda y carga el diseño.
+import com.seq.sisas.utilidad.RutasDiseno; // Carpeta externa de diseños.
 import com.seq.sisas.utilidad.FuentesOficio; // Fuente Montserrat.
 import java.awt.BasicStroke; // Trazo punteado de selección.
 import java.awt.Color; // Colores.
@@ -198,18 +199,15 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
         DisenoOficioArchivo.guardar(elementos); // Escribe el archivo.
     } // Fin de guardarDiseno.
 
-    // Agrega una imagen al diseño (la copia a datos/oficio/).
+    // Agrega una imagen al diseño (la copia a la carpeta externa de diseños).
     public void agregarImagen(File origen) throws Exception { // Lanza Exception si falla I/O.
-        File carpeta = new File("datos/oficio"); // Carpeta de imágenes del oficio.
-        if (!carpeta.exists()) {
-            carpeta.mkdirs();
-        } // La crea si no existe.
+        File carpeta = RutasDiseno.carpetaImagenes("oficio"); // Carpeta externa de imágenes del oficio.
         String nombre = System.currentTimeMillis() + "_" + origen.getName(); // Nombre único.
         File destino = new File(carpeta, nombre); // Archivo destino.
         Files.copy(origen.toPath(), destino.toPath(), StandardCopyOption.REPLACE_EXISTING); // Copia el PNG.
         ElementoOficio el = new ElementoOficio(); // Bloque vacío.
         el.setTipo("IMAGEN"); // Es imagen.
-        el.setRutaImagen("datos/oficio/" + nombre); // Ruta guardada.
+        el.setRutaImagen(RutasDiseno.rutaTexto(destino)); // Ruta guardada.
         el.setX(250); // Posición inicial.
         el.setY(400); // Posición inicial.
         el.setAncho(200); // Ancho inicial.
@@ -240,13 +238,9 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
         avisarSeleccion(); // Avisa a la ventana.
     } // Fin de eliminarSeleccionado.
 
-    // Cambia el membrete de fondo (lo copia a datos/oficio_membrete.png).
+    // Cambia el membrete de fondo (lo copia a la carpeta externa de diseños).
     public void cambiarMembrete(File origen) throws Exception { // Lanza Exception si falla I/O.
-        File carpeta = new File("datos"); // Carpeta datos.
-        if (!carpeta.exists()) {
-            carpeta.mkdirs();
-        } // La crea si no existe.
-        Files.copy(origen.toPath(), new File("datos/oficio_membrete.png").toPath(),
+        Files.copy(origen.toPath(), RutasDiseno.membrete().toPath(),
                 StandardCopyOption.REPLACE_EXISTING); // Copia el PNG.
         this.membrete = cargarMembrete(); // Recarga el fondo.
         repaint(); // Redibuja.
@@ -283,10 +277,11 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
         return x >= mx && x <= mx + TAM_MANIJA && y >= my && y <= my + TAM_MANIJA; // Dentro de la manija.
     } // Fin de enManija.
 
-    // Carga el membrete: primero el personalizado en datos/, si no el del programa.
+    // Carga el membrete: primero el personalizado externo, si no el viejo en datos/, si no el del programa.
     private BufferedImage cargarMembrete() { // Lectura del PNG.
         try { // Intenta cargar.
-            File personalizado = new File("datos/oficio_membrete.png"); // Membrete cambiado por el usuario.
+            File personalizado = RutasDiseno.membrete(); // Membrete externo.
+            if (!personalizado.exists()) { personalizado = RutasDiseno.membreteViejo(); } // Compatibilidad con el viejo.
             if (personalizado.exists()) {
                 return ImageIO.read(personalizado);
             } // Usa el personalizado.
