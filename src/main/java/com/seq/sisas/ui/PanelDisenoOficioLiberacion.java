@@ -55,6 +55,7 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
         setBackground(Color.WHITE); // Fondo blanco.
         List<ElementoOficio> guardado = DisenoOficioLiberacionArchivo.cargar(); // Diseño guardado.
         this.elementos = (guardado == null || guardado.isEmpty()) ? crearDisenoBase() : guardado; // Guardado o base.
+        migrarDisenoV2(this.elementos); // Actualiza diseños viejos al texto nuevo (en memoria).
         this.membrete = cargarMembrete(); // Carga el PNG del membrete.
         this.seleccionado = null; // Nada seleccionado.
         this.modo = "NADA"; // Sin acción.
@@ -468,12 +469,66 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
         } // Fin de palabras.
     } // Fin de dibujarLinea.
 
+    // Migra diseños guardados con el texto viejo al texto del docx nuevo (PASO 112).
+    // Solo toca el texto y las posiciones si encuentra el texto viejo; si el diseño
+    // ya es el nuevo, no cambia nada. Corre en memoria; se guarda al pulsar Guardar.
+    private void migrarDisenoV2(List<ElementoOficio> lista) { // Migración.
+        boolean cambio = false; // Si se tocó algo.
+        boolean tieneParrafo = false; // Si ya existe el párrafo del proyecto.
+        for (ElementoOficio el : lista) { // Recorre los bloques.
+            if (!"TEXTO".equals(el.getTipo())) { continue; } // Solo textos.
+            String t = el.getTexto(); // Texto actual.
+            if (t == null) { continue; } // Sin texto.
+            if (t.contains("[PARRAFO PROYECTO]")) { tieneParrafo = true; } // Ya tiene el párrafo.
+            if (t.contains("C. [NOMBRE DEL ALUMNO],") && !t.contains("*C. [NOMBRE DEL ALUMNO]")) { // Nombre viejo...
+                t = t.replace("C. [NOMBRE DEL ALUMNO],", "*C. [NOMBRE DEL ALUMNO],*"); // ...nombre en negrita.
+                cambio = true; // Hubo cambio.
+            } // Fin del nombre.
+            if (t.contains("[ETIQUETA ESPECIALIDAD] de [ESPECIALIDAD]")) { // Etiquetas viejas...
+                t = t.replace("de la [ETIQUETA ESPECIALIDAD] de [ESPECIALIDAD] con número de [ETIQUETA MATRÍCULA] [MATRÍCULA]",
+                        "de la *[CARRERA O ESPECIALIDAD]* con número de *[matrícula o número de control]*"); // ...etiquetas nuevas.
+                cambio = true; // Hubo cambio.
+            } // Fin de etiquetas.
+            if (t.contains("su [TIPO ABREV] como parte")) { // Tipo viejo...
+                t = t.replace("su [TIPO ABREV] como parte de su preparación profesional,",
+                        "su *[TIPO ABREV]* *como parte de su preparación profesional,*"); // ...tipo en negrita.
+                cambio = true; // Hubo cambio.
+            } // Fin del tipo.
+            if (t.contains("[NIVEL]") && !t.contains("*[NIVEL]*")) { // Nivel sin negrita...
+                t = t.replace("[NIVEL]", "*[NIVEL]*"); // ...nivel en negrita.
+                cambio = true; // Hubo cambio.
+            } // Fin del nivel.
+            if (t.contains("Asunto: Carta de Liberación de [ASUNTO].")) { // Asunto viejo...
+                t = t.replace("Asunto: Carta de Liberación de [ASUNTO].", "*Asunto:* Carta de Liberación de [ASUNTO]"); // ...etiqueta en negrita.
+                cambio = true; // Hubo cambio.
+            } // Fin del asunto.
+            if ("MCC/asbd".equals(t) && !el.isNegrita()) { // Iniciales viejas...
+                el.setNegrita(true); // ...iniciales en negrita.
+                cambio = true; // Hubo cambio.
+            } // Fin de iniciales.
+            el.setTexto(t); // Guarda el texto migrado.
+        } // Fin del recorrido.
+        if (!cambio) { return; } // Diseño nuevo: no toca nada.
+        for (ElementoOficio el : lista) { // Reacomoda los bloques de abajo (el párrafo nuevo ocupa lugar).
+            if (!"TEXTO".equals(el.getTipo()) || el.getTexto() == null) { continue; } // Solo textos.
+            String t = el.getTexto(); // Texto.
+            if (t.startsWith("Sin otro particular")) { el.setY(720); } // Cierre.
+            else if (t.startsWith("A T E N T A M E N T E")) { el.setY(775); } // Atentamente.
+            else if (t.contains("[NOMBRE DE LA FIRMA]")) { el.setY(845); } // Firma nombre.
+            else if (t.contains("[CARGO DE LA FIRMA]")) { el.setY(867); } // Firma cargo.
+            else if ("MCC/asbd".equals(t)) { el.setY(900); } // Iniciales.
+        } // Fin del reacomodo.
+        if (!tieneParrafo) { // Falta el párrafo del proyecto...
+            lista.add(texto("[PARRAFO PROYECTO]", 100, 640, 520, 80, 14, true, "JUSTIFICADO", 1.5)); // ...lo agrega.
+        } // Fin del párrafo.
+    } // Fin de migrarDisenoV2.
+
     // Crea el diseño base copiado del docx de liberación (datos de ejemplo entre [ ]).
     private List<ElementoOficio> crearDisenoBase() { // Diseño inicial.
         List<ElementoOficio> lista = new ArrayList<>(); // Lista vacía.
         lista.add(texto("Oficio No. SEQ/DDGSEQ/CGAEZN/DIFDZN/[NÚMERO]/[AÑO]", 350, 130, 253, 20, 12, true, "DERECHA",
                 1.0)); // Número de oficio.
-        lista.add(texto("Asunto: Carta de Liberación de [ASUNTO].", 350, 152, 253, 20, 12, false, "DERECHA", 1.0)); // Asunto.
+        lista.add(texto("*Asunto:* Carta de Liberación de [ASUNTO]", 350, 152, 253, 20, 12, false, "DERECHA", 1.0)); // Asunto.
         lista.add(texto("Cancún, Quintana Roo, [FECHA OFICIO].", 350, 174, 253, 20, 12, false, "DERECHA", 1.0)); // Fecha
                                                                                                                  // del
                                                                                                                  // oficio.
@@ -482,14 +537,15 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
                 true, "IZQUIERDA", 1.0)); // Destinatario.
         lista.add(texto("P R E S E N T E", 100, 345, 520, 20, 14, true, "IZQUIERDA", 1.0)); // Presente.
         lista.add(texto(
-                "Me permito informarle, que [EL_LA] C. [NOMBRE DEL ALUMNO], [ALUMNO_A] de la [NIVEL], de la [ETIQUETA ESPECIALIDAD] de [ESPECIALIDAD], con número de [ETIQUETA MATRÍCULA] [MATRÍCULA], ha concluido satisfactoriamente su [TIPO ABREV] como parte de su preparación profesional, en el área de [DEPARTAMENTO], cubriendo un total de [HORAS] horas, en un horario de [HORARIO] horas durante el periodo comprendido del [PERIODO].",
+                "Me permito informarle, que [EL_LA] *C. [NOMBRE DEL ALUMNO],* [ALUMNO_A] de la *[NIVEL]*, de la *[CARRERA O ESPECIALIDAD]* con número de *[matrícula o número de control]*, ha concluido satisfactoriamente su *[TIPO ABREV]* *como parte de su preparación profesional,* en el área de [DEPARTAMENTO], cubriendo un total de [HORAS] horas, en un horario de [HORARIO] horas durante el periodo comprendido del [PERIODO].",
                 100, 380, 520, 260, 14, false, "JUSTIFICADO", 1.5)); // Cuerpo del oficio.
-        lista.add(texto("Sin otro particular me es grato enviarle un cordial saludo.", 100, 660, 520, 20, 14, false,
+        lista.add(texto("[PARRAFO PROYECTO]", 100, 640, 520, 80, 14, true, "JUSTIFICADO", 1.5)); // Párrafo del proyecto.
+        lista.add(texto("Sin otro particular me es grato enviarle un cordial saludo.", 100, 720, 520, 20, 14, false,
                 "JUSTIFICADO", 1.5)); // Cierre.
-        lista.add(texto("A T E N T A M E N T E", 100, 725, 520, 20, 14, true, "CENTRO", 1.0)); // Atentamente.
-        lista.add(texto("[NOMBRE DE LA FIRMA]", 100, 800, 520, 20, 14, true, "CENTRO", 1.0)); // Nombre de quien firma.
-        lista.add(texto("[CARGO DE LA FIRMA]", 100, 822, 520, 45, 14, true, "CENTRO", 1.0)); // Cargo de quien firma.
-        lista.add(texto("MCC/asbd", 100, 865, 200, 20, 10, false, "IZQUIERDA", 1.0)); // Iniciales.
+        lista.add(texto("A T E N T A M E N T E", 100, 775, 520, 20, 14, true, "CENTRO", 1.0)); // Atentamente.
+        lista.add(texto("[NOMBRE DE LA FIRMA]", 100, 845, 520, 20, 14, true, "CENTRO", 1.0)); // Nombre de quien firma.
+        lista.add(texto("[CARGO DE LA FIRMA]", 100, 867, 520, 45, 14, true, "CENTRO", 1.0)); // Cargo de quien firma.
+        lista.add(texto("MCC/asbd", 100, 900, 200, 20, 10, true, "IZQUIERDA", 1.0)); // Iniciales.
         return lista; // Devuelve el diseño.
     } // Fin de crearDisenoBase.
 

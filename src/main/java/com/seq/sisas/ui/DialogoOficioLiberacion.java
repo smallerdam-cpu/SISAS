@@ -25,6 +25,7 @@ import javax.swing.JOptionPane; // Diálogos.
 import javax.swing.JPanel; // Contenedor.
 import javax.swing.JScrollPane; // Desplazamiento.
 import javax.swing.JTextField; // Campo de texto.
+import javax.swing.JTextArea; // Área de texto.
 import javax.swing.JCheckBox; // Casilla de verificación.
 
 /**
@@ -66,10 +67,8 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
     private JTextField txtHorario; // Horario (campo libre).
     private JTextField txtFirmaNombre; // Nombre de quien firma.
     private JTextField txtFirmaCargo; // Cargo de quien firma.
-    private JCheckBox chkNombreNegrita; // Negrita en el nombre.
-    private JCheckBox chkMatriculaNegrita; // Negrita en la matrícula.
-    private JCheckBox chkEspecialidadNegrita; // Negrita en la especialidad.
-    private JCheckBox chkTipoNegrita; // Negrita en el tipo.
+    private JCheckBox chkParrafoProyecto; // Incluye el párrafo del proyecto.
+    private JTextArea txtParrafoProyecto; // Texto del párrafo del proyecto.
 
     // Constructor: recibe al padre y al alumno del oficio.
     public DialogoOficioLiberacion(JFrame owner, Estudiante estudiante, Integer adminId) { // Recibe datos.
@@ -115,6 +114,19 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
 
         String etiquetaEsp = "SUPERIOR".equals(estudiante.getNivel()) ? "Carrera" : "Especialidad"; // Etiqueta según nivel.
 
+        chkParrafoProyecto = new JCheckBox("Incluir párrafo de presentación del proyecto",
+                !"SERVICIO_SOCIAL".equals(estudiante.getTipoServicio())); // Prácticas/estadía/estancia sí, servicio no.
+        txtParrafoProyecto = new JTextArea("Asimismo, realizó la presentación de su proyecto de prácticas profesionales, como parte de las actividades correspondientes a la conclusión de su proceso formativo."); // Texto del docx.
+        txtParrafoProyecto.setLineWrap(true); // Salto por palabras.
+        txtParrafoProyecto.setWrapStyleWord(true); // No corta palabras.
+        txtParrafoProyecto.setEnabled(chkParrafoProyecto.isSelected()); // Solo si se incluye.
+        chkParrafoProyecto.addActionListener(new ActionListener() { // Escucha la casilla.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al cambiar...
+                txtParrafoProyecto.setEnabled(chkParrafoProyecto.isSelected()); // ...activa o apaga el texto.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
         JPanel panel = new JPanel(new GridBagLayout()); // Cuadrícula que no estira.
         GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
         gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen uniforme.
@@ -131,21 +143,17 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
         agregarFila(panel, gbc, fila++, "El/La:", cmbElLa); // El o La.
         agregarFila(panel, gbc, fila++, etiquetaEsp + ":", txtEspecialidad); // Especialidad o carrera.
         agregarFila(panel, gbc, fila++, "Tipo de servicio:", cmbTipo); // Tipo.
-        chkNombreNegrita = new JCheckBox("Nombre", true); // Negrita en el nombre.
-        chkMatriculaNegrita = new JCheckBox("Matrícula", true); // Negrita en la matrícula.
-        chkEspecialidadNegrita = new JCheckBox(etiquetaEsp, true); // Negrita en la especialidad o carrera.
-        chkTipoNegrita = new JCheckBox("Tipo", true); // Negrita en el tipo.
-        JPanel panelNegritas = new JPanel(new FlowLayout(FlowLayout.LEFT, 2, 0)); // Fila de casillas.
-        panelNegritas.add(chkNombreNegrita); // Agrega nombre.
-        panelNegritas.add(chkMatriculaNegrita); // Agrega matrícula.
-        panelNegritas.add(chkEspecialidadNegrita); // Agrega especialidad.
-        panelNegritas.add(chkTipoNegrita); // Agrega tipo.
-        agregarFila(panel, gbc, fila++, "Negritas en el cuerpo:", panelNegritas); // Casillas.
         agregarFila(panel, gbc, fila++, "Fecha ingreso:", txtFechaIngreso); // Ingreso.
         agregarFila(panel, gbc, fila++, "Fecha fin:", txtFechaFin); // Fin.
         agregarFila(panel, gbc, fila++, "Departamento:", txtDepartamento); // Departamento.
         agregarFila(panel, gbc, fila++, "Horas acumuladas:", txtHoras); // Horas.
         agregarFila(panel, gbc, fila++, "Horario:", txtHorario); // Horario.
+        JPanel panelParrafo = new JPanel(new BorderLayout(0, 4)); // Casilla arriba, texto abajo.
+        panelParrafo.add(chkParrafoProyecto, BorderLayout.NORTH); // Casilla.
+        JScrollPane scrollParrafo = new JScrollPane(txtParrafoProyecto); // Texto con desplazamiento.
+        scrollParrafo.setPreferredSize(new Dimension(ANCHO_CAMPO, 64)); // Alto del párrafo.
+        panelParrafo.add(scrollParrafo, BorderLayout.CENTER); // Texto.
+        agregarFila(panel, gbc, fila++, "Párrafo del proyecto:", panelParrafo); // Párrafo manual.
         agregarFila(panel, gbc, fila++, "Firma (nombre):", txtFirmaNombre); // Firma nombre.
         agregarFila(panel, gbc, fila++, "Firma (cargo):", txtFirmaCargo); // Firma cargo.
 
@@ -276,13 +284,16 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
         String elLa = (String) cmbElLa.getSelectedItem(); // El o La.
         datos.put("EL_LA", elLa); // El o La.
         datos.put("ALUMNO_A", "la".equals(elLa) ? "alumna" : "alumno"); // Alumno o alumna.
-        datos.put("NOMBRE DEL ALUMNO", enNegrita(txtNombre.getText().trim(), chkNombreNegrita.isSelected())); // Alumno.
-        datos.put("MATRÍCULA", enNegrita(txtMatricula.getText().trim(), chkMatriculaNegrita.isSelected())); // Matrícula.
-        datos.put("ETIQUETA MATRÍCULA", etiquetaMatricula()); // Palabra elegida.
+        datos.put("NOMBRE DEL ALUMNO", txtNombre.getText().trim()); // Alumno (la negrita va en el diseño).
+        datos.put("MATRÍCULA", txtMatricula.getText().trim()); // Matrícula (solo el número).
+        datos.put("matrícula o número de control", txtMatricula.getText().trim()); // Solo el número, según el docx.
+        datos.put("ETIQUETA MATRÍCULA", etiquetaMatricula()); // Palabra elegida (diseños viejos).
         datos.put("NIVEL", "SUPERIOR".equals(estudiante.getNivel()) ? "Superior" : "Media Superior"); // Nivel.
-        datos.put("ESPECIALIDAD", enNegrita(txtEspecialidad.getText().trim(), chkEspecialidadNegrita.isSelected())); // Especialidad.
-        datos.put("ETIQUETA ESPECIALIDAD", etiquetaEspecialidad()); // Palabra elegida.
-        datos.put("TIPO ABREV", enNegrita(tipoAbrev((String) cmbTipo.getSelectedItem(), estudiante.getNivel()), chkTipoNegrita.isSelected())); // Tipo con su nivel.
+        datos.put("ESPECIALIDAD", txtEspecialidad.getText().trim()); // Especialidad.
+        datos.put("CARRERA O ESPECIALIDAD", txtEspecialidad.getText().trim()); // Carrera o especialidad, según el docx.
+        datos.put("ETIQUETA ESPECIALIDAD", etiquetaEspecialidad()); // Palabra elegida (diseños viejos).
+        datos.put("TIPO ABREV", tipoAbrev((String) cmbTipo.getSelectedItem(), estudiante.getNivel())); // Tipo con su nivel.
+        datos.put("PARRAFO PROYECTO", chkParrafoProyecto.isSelected() ? txtParrafoProyecto.getText().trim() : ""); // Párrafo manual.
         datos.put("DEPARTAMENTO", txtDepartamento.getText().trim()); // Departamento.
         datos.put("HORAS", txtHoras.getText().trim()); // Horas acumuladas.
         datos.put("HORARIO", txtHorario.getText().trim()); // Horario.
@@ -291,12 +302,6 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
         datos.put("CARGO DE LA FIRMA", txtFirmaCargo.getText().trim()); // Firma cargo.
         return datos; // Devuelve el mapa.
     } // Fin de armarDatos.
-
-    // Envuelve el valor entre *asteriscos* si va en negrita (el panel lo dibuja
-    // así).
-    private String enNegrita(String valor, boolean negrita) { // Negrita.
-        return negrita && !valor.isEmpty() ? "*" + valor + "*" : valor; // Con o sin asteriscos.
-    } // Fin de enNegrita.
 
     // Guarda en la base de datos los cambios hechos en el formulario.
     private void guardarCambios() { // Guardado.
