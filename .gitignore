@@ -1,6 +1,8 @@
 # Datos vivos del sistema (NUNCA subir)
 datos/
 datos_respaldo_previo/
+disenos/
+disenos_respaldo_previo/
 
 # Compilados y empaquetados
 target/

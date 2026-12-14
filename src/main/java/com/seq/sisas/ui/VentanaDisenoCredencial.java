@@ -1,10 +1,13 @@
 package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
 import com.seq.sisas.modelo.ElementoOficio; // Bloque del diseño.
+import com.seq.sisas.utilidad.RutasDiseno; // Carpeta de diseños.
 import java.awt.BorderLayout; // Diseño principal.
 import java.awt.FlowLayout; // Fila de botones.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
+import java.awt.event.WindowAdapter; // Escucha el cierre de la ventana.
+import java.awt.event.WindowEvent; // Evento de cierre.
 import java.io.File; // Archivo de imagen.
 import javax.swing.JButton; // Botón.
 import javax.swing.JComboBox; // Lista desplegable.
@@ -100,10 +103,18 @@ public class VentanaDisenoCredencial extends JFrame { // Hereda de JFrame.
         btnGuardar.addActionListener(new ActionListener() { // Escucha clic en guardar.
             @Override
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
-                try { panel.guardarDiseno(); JOptionPane.showMessageDialog(VentanaDisenoCredencial.this, "Diseño guardado.", "Éxito", JOptionPane.INFORMATION_MESSAGE); } // Guarda el diseño.
+                try { panel.guardarDiseno(); JOptionPane.showMessageDialog(VentanaDisenoCredencial.this, "Diseño guardado en " + RutasDiseno.carpeta().getAbsolutePath() + ".", "Éxito", JOptionPane.INFORMATION_MESSAGE); } // Guarda el diseño.
                 catch (Exception ex) { JOptionPane.showMessageDialog(VentanaDisenoCredencial.this, "No se pudo guardar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); } // Muestra error.
             } // Fin de actionPerformed.
         }); // Fin del listener.
+
+        addWindowListener(new WindowAdapter() { // Al cerrar la ventana...
+            @Override
+            public void windowClosing(WindowEvent e) { // ...guarda el diseño solo.
+                try { panel.guardarDiseno(); } // Guarda sin preguntar.
+                catch (Exception ex) { JOptionPane.showMessageDialog(VentanaDisenoCredencial.this, "No se pudo guardar el diseño: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); } // Muestra error.
+            } // Fin de windowClosing.
+        }); // Fin del listener de cierre.
 
         cmbAlineacion.addActionListener(new ActionListener() { // Escucha cambio de alineación.
             @Override

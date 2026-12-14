@@ -141,6 +141,8 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-10 - PASO 110: ventana de Respaldo rediseñada en 3 secciones numeradas con botones de ancho completo.
 -2026-12-10 - PASO 111: menú Cortar/Copiar/Pegar con clic derecho en todos los campos de texto (portapapeles del sistema).
 -2026-12-10 - PASO 112: oficio de liberación con el texto del docx corregido (negritas, matrícula solo el número) y párrafo de presentación del proyecto manual.
+-2026-12-10 - Version 1.0.5: oficio de liberación con texto nuevo y párrafo manual, portapapeles global, respaldo rediseñado, ventanas en pantalla completa, monitor de activos hoy, columna Asistencia y diseños persistentes.
+-2026-12-14 - PASO 113: los diseños viven en disenos/ junto a datos/ (ya no en Documents, que dependía del usuario de Windows) y el diseñador guarda solo al cerrarse.
 
 ## Creador
 
