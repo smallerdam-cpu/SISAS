@@ -469,11 +469,13 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
         } // Fin de palabras.
     } // Fin de dibujarLinea.
 
-    // Migra diseños guardados con el texto viejo al texto del docx nuevo (PASO 112).
-    // Solo toca el texto y las posiciones si encuentra el texto viejo; si el diseño
-    // ya es el nuevo, no cambia nada. Corre en memoria; se guarda al pulsar Guardar.
+    // Migra diseños guardados con textos viejos al texto actual (PASO 112 y 114).
+    // Solo toca el texto si encuentra el texto viejo; si el diseño ya es el
+    // actual, no cambia nada (así no pelea con los movimientos del diseñador).
+    // Corre en memoria; se guarda al cerrar el diseñador o pulsar Guardar.
     private void migrarDisenoV2(List<ElementoOficio> lista) { // Migración.
-        boolean cambio = false; // Si se tocó algo.
+        boolean cambioV2 = false; // Cambio de texto y posiciones (PASO 112).
+        boolean cambioV3 = false; // Cambio solo de texto (PASO 114).
         boolean tieneParrafo = false; // Si ya existe el párrafo del proyecto.
         for (ElementoOficio el : lista) { // Recorre los bloques.
             if (!"TEXTO".equals(el.getTipo())) { continue; } // Solo textos.
@@ -482,45 +484,60 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
             if (t.contains("[PARRAFO PROYECTO]")) { tieneParrafo = true; } // Ya tiene el párrafo.
             if (t.contains("C. [NOMBRE DEL ALUMNO],") && !t.contains("*C. [NOMBRE DEL ALUMNO]")) { // Nombre viejo...
                 t = t.replace("C. [NOMBRE DEL ALUMNO],", "*C. [NOMBRE DEL ALUMNO],*"); // ...nombre en negrita.
-                cambio = true; // Hubo cambio.
+                cambioV2 = true; // Hubo cambio.
             } // Fin del nombre.
             if (t.contains("[ETIQUETA ESPECIALIDAD] de [ESPECIALIDAD]")) { // Etiquetas viejas...
                 t = t.replace("de la [ETIQUETA ESPECIALIDAD] de [ESPECIALIDAD] con número de [ETIQUETA MATRÍCULA] [MATRÍCULA]",
                         "de la *[CARRERA O ESPECIALIDAD]* con número de *[matrícula o número de control]*"); // ...etiquetas nuevas.
-                cambio = true; // Hubo cambio.
+                cambioV2 = true; // Hubo cambio.
             } // Fin de etiquetas.
             if (t.contains("su [TIPO ABREV] como parte")) { // Tipo viejo...
                 t = t.replace("su [TIPO ABREV] como parte de su preparación profesional,",
                         "su *[TIPO ABREV]* *como parte de su preparación profesional,*"); // ...tipo en negrita.
-                cambio = true; // Hubo cambio.
+                cambioV2 = true; // Hubo cambio.
             } // Fin del tipo.
             if (t.contains("[NIVEL]") && !t.contains("*[NIVEL]*")) { // Nivel sin negrita...
                 t = t.replace("[NIVEL]", "*[NIVEL]*"); // ...nivel en negrita.
-                cambio = true; // Hubo cambio.
+                cambioV2 = true; // Hubo cambio.
             } // Fin del nivel.
             if (t.contains("Asunto: Carta de Liberación de [ASUNTO].")) { // Asunto viejo...
                 t = t.replace("Asunto: Carta de Liberación de [ASUNTO].", "*Asunto:* Carta de Liberación de [ASUNTO]"); // ...etiqueta en negrita.
-                cambio = true; // Hubo cambio.
+                cambioV2 = true; // Hubo cambio.
             } // Fin del asunto.
             if ("MCC/asbd".equals(t) && !el.isNegrita()) { // Iniciales viejas...
                 el.setNegrita(true); // ...iniciales en negrita.
-                cambio = true; // Hubo cambio.
+                cambioV2 = true; // Hubo cambio.
             } // Fin de iniciales.
+            if (t.contains("de la *[NIVEL]*, de la *[CARRERA O ESPECIALIDAD]*")) { // Nivel en el cuerpo (PASO 114)...
+                t = t.replace("de la *[NIVEL]*, de la *[CARRERA O ESPECIALIDAD]*", "de la *[ESPECIALIDAD]*"); // ...fuera el nivel, especialidad en negrita.
+                cambioV3 = true; // Hubo cambio.
+            } // Fin del nivel en el cuerpo.
+            if (t.contains("*como parte de su preparación profesional,*")) { // Frase en negrita (PASO 114)...
+                t = t.replace("*como parte de su preparación profesional,*", "como parte de su preparación profesional,"); // ...frase sin negrita.
+                cambioV3 = true; // Hubo cambio.
+            } // Fin de la frase.
             el.setTexto(t); // Guarda el texto migrado.
         } // Fin del recorrido.
-        if (!cambio) { return; } // Diseño nuevo: no toca nada.
-        for (ElementoOficio el : lista) { // Reacomoda los bloques de abajo (el párrafo nuevo ocupa lugar).
-            if (!"TEXTO".equals(el.getTipo()) || el.getTexto() == null) { continue; } // Solo textos.
-            String t = el.getTexto(); // Texto.
-            if (t.startsWith("Sin otro particular")) { el.setY(720); } // Cierre.
-            else if (t.startsWith("A T E N T A M E N T E")) { el.setY(775); } // Atentamente.
-            else if (t.contains("[NOMBRE DE LA FIRMA]")) { el.setY(845); } // Firma nombre.
-            else if (t.contains("[CARGO DE LA FIRMA]")) { el.setY(867); } // Firma cargo.
-            else if ("MCC/asbd".equals(t)) { el.setY(900); } // Iniciales.
+        if (!cambioV2 && !cambioV3) { return; } // Diseño actual: no toca nada.
+        if (cambioV2) { // Solo el texto viejo mueve posiciones (el párrafo ocupa lugar).
+            for (ElementoOficio el : lista) { // Reacomoda los bloques de abajo.
+                if (!"TEXTO".equals(el.getTipo()) || el.getTexto() == null) { continue; } // Solo textos.
+                String t = el.getTexto(); // Texto.
+                if (t.startsWith("Sin otro particular")) { el.setY(720); } // Cierre.
+                else if (t.startsWith("A T E N T A M E N T E")) { el.setY(775); } // Atentamente.
+                else if (t.contains("[NOMBRE DE LA FIRMA]")) { el.setY(845); } // Firma nombre.
+                else if (t.contains("[CARGO DE LA FIRMA]")) { el.setY(867); } // Firma cargo.
+                else if ("MCC/asbd".equals(t)) { el.setY(900); } // Iniciales.
+            } // Fin del reacomodo.
+            if (!tieneParrafo) { // Falta el párrafo del proyecto...
+                lista.add(texto("[PARRAFO PROYECTO]", 100, 640, 520, 80, 14, false, "JUSTIFICADO", 1.5)); // ...lo agrega sin negrita.
+            } // Fin del párrafo.
         } // Fin del reacomodo.
-        if (!tieneParrafo) { // Falta el párrafo del proyecto...
-            lista.add(texto("[PARRAFO PROYECTO]", 100, 640, 520, 80, 14, true, "JUSTIFICADO", 1.5)); // ...lo agrega.
-        } // Fin del párrafo.
+        for (ElementoOficio el : lista) { // El párrafo del proyecto va sin negrita (PASO 114).
+            if ("TEXTO".equals(el.getTipo()) && el.getTexto() != null && el.getTexto().contains("[PARRAFO PROYECTO]")) { // Bloque del párrafo...
+                el.setNegrita(false); // ...sin negrita.
+            } // Fin del bloque.
+        } // Fin del párrafo sin negrita.
     } // Fin de migrarDisenoV2.
 
     // Crea el diseño base copiado del docx de liberación (datos de ejemplo entre [ ]).
@@ -537,9 +554,9 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
                 true, "IZQUIERDA", 1.0)); // Destinatario.
         lista.add(texto("P R E S E N T E", 100, 345, 520, 20, 14, true, "IZQUIERDA", 1.0)); // Presente.
         lista.add(texto(
-                "Me permito informarle, que [EL_LA] *C. [NOMBRE DEL ALUMNO],* [ALUMNO_A] de la *[NIVEL]*, de la *[CARRERA O ESPECIALIDAD]* con número de *[matrícula o número de control]*, ha concluido satisfactoriamente su *[TIPO ABREV]* *como parte de su preparación profesional,* en el área de [DEPARTAMENTO], cubriendo un total de [HORAS] horas, en un horario de [HORARIO] horas durante el periodo comprendido del [PERIODO].",
+                "Me permito informarle, que [EL_LA] *C. [NOMBRE DEL ALUMNO],* [ALUMNO_A] de la *[ESPECIALIDAD]* con número de *[matrícula o número de control]*, ha concluido satisfactoriamente su *[TIPO ABREV]* como parte de su preparación profesional, en el área de [DEPARTAMENTO], cubriendo un total de [HORAS] horas, en un horario de [HORARIO] horas durante el periodo comprendido del [PERIODO].",
                 100, 380, 520, 260, 14, false, "JUSTIFICADO", 1.5)); // Cuerpo del oficio.
-        lista.add(texto("[PARRAFO PROYECTO]", 100, 640, 520, 80, 14, true, "JUSTIFICADO", 1.5)); // Párrafo del proyecto.
+        lista.add(texto("[PARRAFO PROYECTO]", 100, 640, 520, 80, 14, false, "JUSTIFICADO", 1.5)); // Párrafo del proyecto (sin negrita).
         lista.add(texto("Sin otro particular me es grato enviarle un cordial saludo.", 100, 720, 520, 20, 14, false,
                 "JUSTIFICADO", 1.5)); // Cierre.
         lista.add(texto("A T E N T A M E N T E", 100, 775, 520, 20, 14, true, "CENTRO", 1.0)); // Atentamente.

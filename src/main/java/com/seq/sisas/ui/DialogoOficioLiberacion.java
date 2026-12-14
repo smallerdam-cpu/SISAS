@@ -259,15 +259,12 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
         return "Número de control".equals(cmbEtiquetaMatricula.getSelectedItem()) ? "control" : "matrícula"; // Palabra.
     } // Fin de etiquetaMatricula.
 
-    // Tipo completo con su nivel para el cuerpo: "Servicio Social de Media Superior".
-    private String tipoAbrev(String tipo, String nivel) { // Tipo y nivel.
-        String nombre; // Nombre del tipo.
-        if ("PRACTICAS_PROFESIONALES".equals(tipo)) { nombre = "Prácticas Profesionales"; } // Prácticas.
-        else if ("ESTADIA_PROFESIONAL".equals(tipo)) { nombre = "Estadía Profesional"; } // Estadía.
-        else if ("ESTANCIA_PROFESIONAL".equals(tipo)) { nombre = "Estancia Profesional"; } // Estancia.
-        else { nombre = "Servicio Social"; } // Servicio social.
-        String nivelTexto = "SUPERIOR".equals(nivel) ? "Superior" : "Media Superior"; // Nivel.
-        return nombre + " de " + nivelTexto; // Tipo y nivel.
+    // Tipo para el cuerpo del oficio: solo el nombre, sin el nivel (PASO 114).
+    private String tipoAbrev(String tipo) { // Tipo.
+        if ("PRACTICAS_PROFESIONALES".equals(tipo)) { return "Prácticas Profesionales"; } // Prácticas.
+        if ("ESTADIA_PROFESIONAL".equals(tipo)) { return "Estadía Profesional"; } // Estadía.
+        if ("ESTANCIA_PROFESIONAL".equals(tipo)) { return "Estancia Profesional"; } // Estancia.
+        return "Servicio Social"; // Servicio social.
     } // Fin de tipoAbrev.
 
     // Arma el mapa de datos para reemplazar los [DATOS] del diseño.
@@ -292,7 +289,7 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
         datos.put("ESPECIALIDAD", txtEspecialidad.getText().trim()); // Especialidad.
         datos.put("CARRERA O ESPECIALIDAD", txtEspecialidad.getText().trim()); // Carrera o especialidad, según el docx.
         datos.put("ETIQUETA ESPECIALIDAD", etiquetaEspecialidad()); // Palabra elegida (diseños viejos).
-        datos.put("TIPO ABREV", tipoAbrev((String) cmbTipo.getSelectedItem(), estudiante.getNivel())); // Tipo con su nivel.
+        datos.put("TIPO ABREV", tipoAbrev((String) cmbTipo.getSelectedItem())); // Tipo sin nivel.
         datos.put("PARRAFO PROYECTO", chkParrafoProyecto.isSelected() ? txtParrafoProyecto.getText().trim() : ""); // Párrafo manual.
         datos.put("DEPARTAMENTO", txtDepartamento.getText().trim()); // Departamento.
         datos.put("HORAS", txtHoras.getText().trim()); // Horas acumuladas.
