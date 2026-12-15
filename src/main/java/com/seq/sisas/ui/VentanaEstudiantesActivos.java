@@ -26,9 +26,11 @@ import javax.swing.table.DefaultTableModel; // Modelo de la tabla.
  * CONEXIONES:
  * - Se abre desde el menú Gestión de VentanaPrincipal.
  * - Lee alumnos con ServicioEstudiante y sesiones con AsistenciaDAO.
- * - Muestra el total de alumnos que registraron entrada hoy y la lista
- *   de los que siguen En Curso (entrada sin salida), con Folio, Nombre,
- *   Nivel, Tipo y Hora de entrada.
+ * - Muestra el total de alumnos con movimiento hoy, cuántos siguen dentro
+ *   y la lista completa de movimientos de hoy (Folio, Nombre, Nivel, Tipo,
+ *   Hora de entrada, Hora de salida y Estado: En curso / Ya salió / Ajuste),
+ *   primero los que siguen dentro. PASO 117: antes la tabla solo listaba a
+ *   los de adentro y el contador con la tabla vacía parecía un error.
  * - Abre en pantalla completa (JFrame con minimizar, maximizar y cerrar).
  */
 public class VentanaEstudiantesActivos extends JFrame { // Ventana de monitoreo.
@@ -36,7 +38,7 @@ public class VentanaEstudiantesActivos extends JFrame { // Ventana de monitoreo.
     private ServicioEstudiante servicio; // Lógica de alumnos.
     private AsistenciaDAO asistenciaDAO; // Sesiones de asistencia.
     private DefaultTableModel modelo; // Modelo de la tabla.
-    private JLabel lblTotal; // Contador de entradas de hoy.
+    private JLabel lblTotal; // Contador de alumnos con movimiento hoy.
     private JLabel lblEnCurso; // Contador de alumnos en curso.
 
     // Constructor: arma la ventana maximizada y carga los datos de hoy.
@@ -50,7 +52,7 @@ public class VentanaEstudiantesActivos extends JFrame { // Ventana de monitoreo.
         setLocationRelativeTo(null); // Centra en pantalla.
 
         String fechaHoy = LocalDate.now().format(DateTimeFormatter.ofPattern("dd 'de' MMMM 'de' yyyy", new Locale("es", "MX"))); // Fecha en español.
-        lblTotal = new JLabel(); // Contador de entradas.
+        lblTotal = new JLabel(); // Contador de alumnos.
         lblTotal.setFont(new Font("Segoe UI", Font.BOLD, 18)); // Letra grande.
         lblEnCurso = new JLabel(); // Contador en curso.
         lblEnCurso.setFont(new Font("Segoe UI", Font.BOLD, 18)); // Letra grande.
@@ -69,8 +71,8 @@ public class VentanaEstudiantesActivos extends JFrame { // Ventana de monitoreo.
                 return false; // Solo lectura visual.
             } // Fin de isCellEditable.
         }; // Fin del modelo anónimo.
-        modelo.setColumnIdentifiers(
-                new String[] { "Folio", "Nombre", "Nivel", "Tipo", "Hora de entrada" }); // Encabezados.
+        modelo.setColumnIdentifiers(new String[] { "Folio", "Nombre", "Nivel", "Tipo", "Hora de entrada",
+                "Hora de salida", "Estado" }); // Encabezados.
         JTable tabla = new JTable(modelo); // Crea la tabla con el modelo.
         tabla.setRowHeight(28); // Alto de fila fijo para lectura cómoda.
         JScrollPane scroll = new JScrollPane(tabla); // Barra de desplazamiento.
@@ -88,24 +90,35 @@ public class VentanaEstudiantesActivos extends JFrame { // Ventana de monitoreo.
         cargarDatos(); // Carga los datos de hoy al abrir.
     } // Fin del constructor.
 
-    // Carga el contador de entradas de hoy y la lista de alumnos En Curso.
+    // Carga los movimientos de hoy: quién entró, quién sigue dentro y quién ya salió.
     private void cargarDatos() { // Refresca el monitor.
         try { // Intenta leer la BD.
             String hoy = LocalDate.now().toString(); // Fecha de hoy (aaaa-mm-dd).
             List<Estudiante> alumnos = servicio.listarEstudiantes(); // Todos los alumnos.
-            int totalHoy = 0; // Entradas registradas hoy.
-            modelo.setRowCount(0); // Limpia filas actuales.
+            int totalHoy = 0; // Alumnos con movimiento hoy.
+            int enCurso = 0; // Alumnos todavía dentro.
+            java.util.List<Object[]> filasEnCurso = new java.util.ArrayList<>(); // Primero los de adentro.
+            java.util.List<Object[]> filasYaSalieron = new java.util.ArrayList<>(); // Después los que ya salieron.
             for (Estudiante e : alumnos) { // Recorre cada alumno.
                 List<Asistencia> movimientosHoy = asistenciaDAO.obtenerPorEstudiante(e.getId(), hoy, hoy); // Movimientos de hoy.
-                if (movimientosHoy.isEmpty()) { continue; } // Sin entrada hoy: no cuenta.
-                totalHoy++; // Registró entrada hoy.
-                Asistencia abierta = asistenciaDAO.obtenerAbierta(e.getId()); // Sesión abierta del alumno.
-                if (abierta == null) { continue; } // Ya cerró: no va en la lista.
-                modelo.addRow(new Object[] { e.getId(), e.getNombreCompleto(), nivelCorto(e.getNivel()),
-                        tipoCorto(e.getTipoServicio()), abierta.getHoraEntrada() }); // Fila en curso.
+                if (movimientosHoy.isEmpty()) { continue; } // Sin movimiento hoy: no cuenta.
+                totalHoy++; // Registró movimiento hoy.
+                for (Asistencia a : movimientosHoy) { // Cada movimiento de hoy es una fila.
+                    boolean abierta = a.getHoraSalida() == null || "ABIERTA".equals(a.getEstado()); // Sigue dentro.
+                    boolean ajuste = "AJUSTE".equals(a.getEstado()); // Corrección de horas, no es entrada.
+                    String estado = ajuste ? "Ajuste" : (abierta ? "En curso" : "Ya salió"); // Texto del estado.
+                    String salida = a.getHoraSalida() == null ? "—" : a.getHoraSalida(); // Sin salida todavía.
+                    Object[] fila = { e.getId(), e.getNombreCompleto(), nivelCorto(e.getNivel()),
+                            tipoCorto(e.getTipoServicio()), a.getHoraEntrada(), salida, estado }; // Fila completa.
+                    if (abierta && !ajuste) { filasEnCurso.add(fila); enCurso++; } // Dentro ahora.
+                    else { filasYaSalieron.add(fila); } // Ya salió o es ajuste.
+                } // Fin de movimientos.
             } // Fin del recorrido.
-            lblTotal.setText("Entradas hoy: " + totalHoy); // Contador total.
-            lblEnCurso.setText("En curso ahora: " + modelo.getRowCount()); // Contador en curso.
+            modelo.setRowCount(0); // Limpia filas actuales.
+            for (Object[] fila : filasEnCurso) { modelo.addRow(fila); } // Primero los que siguen dentro.
+            for (Object[] fila : filasYaSalieron) { modelo.addRow(fila); } // Después los que ya salieron.
+            lblTotal.setText("Alumnos hoy: " + totalHoy); // Alumnos distintos con movimiento hoy.
+            lblEnCurso.setText("En curso ahora: " + enCurso); // Contador en curso.
         } catch (SQLException ex) { // Captura error de BD.
             JOptionPane.showMessageDialog(this, "Error al cargar datos: " + ex.getMessage(), "Error",
                     JOptionPane.ERROR_MESSAGE); // Muestra error.
