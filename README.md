@@ -153,6 +153,8 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-14 - PASO 120: los diseñadores de oficio de aceptación, oficio de liberación y credencial muestran borde de hoja, márgenes y guías de alineación con pegado al arrastrar.
 -2026-12-14 - PASO 121: deshacer (Ctrl+Z), rehacer (Ctrl+Y) y restablecer diseño de fábrica en los tres diseñadores.
 -2026-12-14 - PASO 122: la hoja de reporte ya no imprime "null" en CURP ni escuela cuando el dato no se capturó.
+-2026-12-14 - PASO 123: Ayuda reescrita con todas las funciones actuales (kiosco, oficios, credencial, diseñadores, respaldo e importador).
+
 ## Creador
 
 Desarrollado por **Roberto Smith Hernandez Ramirez**,
