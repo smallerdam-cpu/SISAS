@@ -1,5 +1,7 @@
 package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
+import com.seq.sisas.utilidad.RenderCeldasTabla; // Filas alternadas estilo Excel.
+
 import com.seq.sisas.modelo.Administrador; // Admin que confirma con su contraseña.
 import com.seq.sisas.modelo.Asistencia; // Movimiento a eliminar.
 import com.seq.sisas.modelo.Estudiante; // Alumno al que se le borra el día.
@@ -76,6 +78,7 @@ return false; // Solo lectura visual.
 modelo.setColumnIdentifiers(new String[] { "Fecha", "Entrada", "Salida", "Minutos", "Estado" }); // Encabezados.
 
 tabla = new JTable(modelo); // Crea la tabla con el modelo.
+tabla.setDefaultRenderer(Object.class, new RenderCeldasTabla()); // Filas blanco/azul estilo Excel.
 
 tabla.setRowHeight(28); // Alto de fila fijo para lectura cómoda.
 

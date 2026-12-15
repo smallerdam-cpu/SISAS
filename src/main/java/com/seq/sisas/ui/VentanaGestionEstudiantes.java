@@ -1,5 +1,7 @@
 package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
+import com.seq.sisas.utilidad.RenderCeldasTabla; // Filas alternadas estilo Excel.
+
 import com.seq.sisas.modelo.Administrador; // Entidad del admin logueado.
 import com.seq.sisas.modelo.Estudiante; // Entidad alumno.
 import com.seq.sisas.servicio.ServicioEstudiante; // Lógica de negocio.
@@ -92,6 +94,7 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
                                                                                                         // oficial.
 
         tabla = new JTable(modelo); // Crea la tabla con el modelo.
+        tabla.setDefaultRenderer(Object.class, new RenderCeldasTabla()); // Filas blanco/azul estilo Excel.
         tabla.setRowHeight(ALTO_FILA_TABLA); // Alto de fila fijo para lectura cómoda.
         JScrollPane scroll = new JScrollPane(tabla); // Barra de desplazamiento.
         add(scroll, BorderLayout.CENTER); // La tabla SÍ se adapta a la ventana (es la zona de datos).

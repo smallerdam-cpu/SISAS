@@ -1,5 +1,7 @@
 package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
+import com.seq.sisas.utilidad.RenderCeldasTabla; // Filas alternadas estilo Excel.
+
 import com.seq.sisas.modelo.Administrador; // Entidad del admin logueado.
 import com.seq.sisas.modelo.Institucion; // Entidad plantel.
 import com.seq.sisas.servicio.ServicioInstitucion; // Lógica de negocio.
@@ -54,6 +56,7 @@ public class VentanaGestionInstituciones extends JFrame { // Hereda de JFrame.
         }; // Fin del modelo anónimo.
         modelo.setColumnIdentifiers(new String[] { "ID", "Nombre", "Nivel", "Activo" }); // Encabezados.
         tabla = new JTable(modelo); // Crea la tabla.
+        tabla.setDefaultRenderer(Object.class, new RenderCeldasTabla()); // Filas blanco/azul estilo Excel.
         tabla.setRowHeight(ALTO_FILA_TABLA); // Alto de fila fijo.
         JScrollPane scroll = new JScrollPane(tabla); // Scroll para la tabla.
         add(scroll, BorderLayout.CENTER); // Tabla al centro.

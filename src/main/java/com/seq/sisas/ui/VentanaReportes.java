@@ -1,5 +1,7 @@
 package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
+import com.seq.sisas.utilidad.RenderCeldasTabla; // Filas alternadas estilo Excel.
+
 import com.seq.sisas.modelo.Administrador; // Entidad del admin responsable.
 import com.seq.sisas.modelo.Asistencia; // Entidad de movimiento.
 import com.seq.sisas.modelo.Estudiante; // Entidad de alumno.
@@ -116,6 +118,7 @@ public class VentanaReportes extends JFrame { // Hereda de JFrame.
         }; // Fin del modelo anónimo.
         modelo.setColumnIdentifiers(new String[] { "Fecha", "Entrada", "Salida", "Minutos", "Estado" }); // Encabezados.
         tabla = new JTable(modelo); // Crea la tabla.
+        tabla.setDefaultRenderer(Object.class, new RenderCeldasTabla()); // Filas blanco/azul estilo Excel.
         tabla.setRowHeight(ALTO_FILA_TABLA); // Alto de fila fijo para lectura cómoda.
         JScrollPane scroll = new JScrollPane(tabla); // Scroll para muchos registros.
 

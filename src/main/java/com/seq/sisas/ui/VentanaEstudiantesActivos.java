@@ -1,5 +1,7 @@
 package com.seq.sisas.ui; // Paquete de ventanas del sistema.
 
+import com.seq.sisas.utilidad.RenderCeldasTabla; // Filas alternadas estilo Excel.
+
 import com.seq.sisas.modelo.Asistencia; // Sesión de asistencia.
 import com.seq.sisas.modelo.Estudiante; // Entidad alumno.
 import com.seq.sisas.repositorio.AsistenciaDAO; // Sesiones de asistencia.
@@ -74,6 +76,7 @@ public class VentanaEstudiantesActivos extends JFrame { // Ventana de monitoreo.
         modelo.setColumnIdentifiers(new String[] { "Folio", "Nombre", "Nivel", "Tipo", "Hora de entrada",
                 "Hora de salida", "Estado" }); // Encabezados.
         JTable tabla = new JTable(modelo); // Crea la tabla con el modelo.
+        tabla.setDefaultRenderer(Object.class, new RenderCeldasTabla()); // Filas blanco/azul estilo Excel.
         tabla.setRowHeight(28); // Alto de fila fijo para lectura cómoda.
         JScrollPane scroll = new JScrollPane(tabla); // Barra de desplazamiento.
         add(scroll, BorderLayout.CENTER); // La tabla se adapta a la ventana.

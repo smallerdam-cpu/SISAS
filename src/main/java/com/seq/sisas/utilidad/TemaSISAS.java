@@ -29,6 +29,7 @@ public class TemaSISAS { // Utilidad de tema, sin instancia.
     private static final Color AZUL_MARINO = new Color(8, 30, 93); // Azul del escudo.
     private static final Color BLANCO = Color.WHITE; // Blanco para campos y tablas.
     private static final Color GRIS_LINEA = new Color(210, 205, 195); // Líneas de la tabla.
+    private static final Color AZUL_ENCABEZADO = new Color(180, 198, 231); // Encabezado de tabla, azul Excel.
     // ================================================================
 
     // Aplica el tema a toda la interfaz. Llamar una sola vez al arrancar.
@@ -64,7 +65,7 @@ public class TemaSISAS { // Utilidad de tema, sin instancia.
         UIManager.put("Table.selectionForeground", BLANCO); // Letra blanca en la fila elegida.
         UIManager.put("Table.gridColor", GRIS_LINEA); // Líneas suaves de la tabla.
         UIManager.put("TableHeader.font", fuenteNegrita); // Encabezados en negrita.
-        UIManager.put("TableHeader.background", FONDO_CREMA); // Encabezados crema.
+        UIManager.put("TableHeader.background", AZUL_ENCABEZADO); // Encabezados azul claro.
         UIManager.put("TableHeader.foreground", AZUL_MARINO); // Encabezados azul marino.
 
         UIManager.put("Menu.font", fuente); // Menús más grandes.

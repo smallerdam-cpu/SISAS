@@ -1,5 +1,7 @@
 package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 
+import com.seq.sisas.utilidad.RenderCeldasTabla; // Filas alternadas estilo Excel.
+
 import com.seq.sisas.modelo.RegistroAuditoria; // Entidad de evento.
 import com.seq.sisas.servicio.ServicioAuditoria; // Lógica de negocio.
 import java.awt.BorderLayout; // Diseño principal.
@@ -69,6 +71,7 @@ public class VentanaAuditoria extends JFrame { // Hereda de JFrame.
         }; // Fin del modelo anónimo.
         modelo.setColumnIdentifiers(new String[]{"ID", "Fecha y Hora", "Responsable", "Acción", "Detalle"}); // Encabezados.
         tabla = new JTable(modelo); // Crea la tabla.
+        tabla.setDefaultRenderer(Object.class, new RenderCeldasTabla()); // Filas blanco/azul estilo Excel.
         tabla.setRowHeight(ALTO_FILA_TABLA); // Alto de fila fijo.
         tabla.getColumnModel().getColumn(0).setPreferredWidth(60); // ID angosto.
         tabla.getColumnModel().getColumn(1).setPreferredWidth(160); // Fecha y Hora.
