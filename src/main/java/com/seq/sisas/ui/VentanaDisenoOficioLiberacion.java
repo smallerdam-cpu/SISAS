@@ -32,6 +32,8 @@ public class VentanaDisenoOficioLiberacion extends JFrame { // Hereda de JFrame.
     private JComboBox<String> cmbAlineacion; // Alineación del texto.
     private JComboBox<String> cmbTamano; // Tamaño de letra.
     private JToggleButton btnNegrita; // Negrita (N).
+    private JButton btnDeshacer; // Deshacer (Ctrl+Z).
+    private JButton btnRehacer; // Rehacer (Ctrl+Y).
 
     // Constructor: arma la ventana con la barra y el lienzo.
     public VentanaDisenoOficioLiberacion() { // Sin parámetros.
@@ -52,6 +54,15 @@ public class VentanaDisenoOficioLiberacion extends JFrame { // Hereda de JFrame.
         barra.add(btnEliminar); // Agrega eliminar.
         barra.add(btnMembrete); // Agrega membrete.
         barra.add(btnGuardar); // Agrega guardar.
+        btnDeshacer = new JButton("Deshacer"); // Botón deshacer.
+        btnDeshacer.setToolTipText("Deshacer el último cambio (Ctrl+Z)"); // Ayuda del botón.
+        btnRehacer = new JButton("Rehacer"); // Botón rehacer.
+        btnRehacer.setToolTipText("Rehacer el cambio deshecho (Ctrl+Y)"); // Ayuda del botón.
+        JButton btnRestablecer = new JButton("Restablecer"); // Botón diseño de fábrica.
+        btnRestablecer.setToolTipText("Volver al diseño de fábrica (se puede deshacer)"); // Ayuda del botón.
+        barra.add(btnDeshacer); // Agrega deshacer.
+        barra.add(btnRehacer); // Agrega rehacer.
+        barra.add(btnRestablecer); // Agrega restablecer.
 
         barra.add(new JLabel("Texto:")); // Etiqueta de texto.
         cmbAlineacion = new JComboBox<>(new String[]{"IZQUIERDA", "CENTRO", "DERECHA", "JUSTIFICADO"}); // Alineaciones.
@@ -62,7 +73,7 @@ public class VentanaDisenoOficioLiberacion extends JFrame { // Hereda de JFrame.
         barra.add(cmbTamano); // Agrega tamaño.
         barra.add(btnNegrita); // Agrega negrita.
 
-        JLabel lblAyuda = new JLabel("Clic: seleccionar. Arrastrar: mover. Esquina inferior derecha: tamaño. Doble clic en un texto: editarlo."); // Ayuda.
+        JLabel lblAyuda = new JLabel("Clic: seleccionar. Arrastrar: mover. Esquina inferior derecha: tamaño. Doble clic en un texto: editarlo. Ctrl+Z: deshacer."); // Ayuda.
         add(barra, BorderLayout.NORTH); // Barra arriba.
         add(new JScrollPane(panel), BorderLayout.CENTER); // Lienzo con desplazamiento.
         add(lblAyuda, BorderLayout.SOUTH); // Ayuda abajo.
@@ -88,6 +99,7 @@ public class VentanaDisenoOficioLiberacion extends JFrame { // Hereda de JFrame.
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
                 if (panel.getSeleccionado() == null) { JOptionPane.showMessageDialog(VentanaDisenoOficioLiberacion.this, "Seleccione primero una imagen.", "Aviso", JOptionPane.WARNING_MESSAGE); return; } // Sin selección.
                 panel.rotarSeleccionado(); // Gira 90 grados.
+                actualizarBotonesHistorial(); // Sincroniza deshacer/rehacer.
             } // Fin de actionPerformed.
         }); // Fin del listener.
 
@@ -117,6 +129,26 @@ public class VentanaDisenoOficioLiberacion extends JFrame { // Hereda de JFrame.
             } // Fin de actionPerformed.
         }); // Fin del listener.
 
+        btnDeshacer.addActionListener(new ActionListener() { // Escucha clic en deshacer.
+            @Override
+            public void actionPerformed(ActionEvent e) { panel.deshacer(); } // Deshace el último cambio.
+        }); // Fin del listener.
+
+        btnRehacer.addActionListener(new ActionListener() { // Escucha clic en rehacer.
+            @Override
+            public void actionPerformed(ActionEvent e) { panel.rehacer(); } // Rehace el cambio deshecho.
+        }); // Fin del listener.
+
+        btnRestablecer.addActionListener(new ActionListener() { // Escucha clic en restablecer.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                int ok = JOptionPane.showConfirmDialog(VentanaDisenoOficioLiberacion.this,
+                        "¿Restablecer el diseño a como viene de fábrica?\nPodrá deshacerlo con Ctrl+Z.",
+                        "Restablecer diseño", JOptionPane.OK_CANCEL_OPTION); // Confirmación.
+                if (ok == JOptionPane.OK_OPTION) { panel.restablecerDiseno(); } // Vuelve al diseño base.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
         addWindowListener(new WindowAdapter() { // Al cerrar la ventana...
             @Override
             public void windowClosing(WindowEvent e) { // ...guarda el diseño solo.
@@ -129,6 +161,7 @@ public class VentanaDisenoOficioLiberacion extends JFrame { // Hereda de JFrame.
             @Override
             public void actionPerformed(ActionEvent e) { // Al cambiar...
                 panel.setAlineacionSeleccionada((String) cmbAlineacion.getSelectedItem()); // Aplica al texto.
+                actualizarBotonesHistorial(); // Sincroniza deshacer/rehacer.
             } // Fin de actionPerformed.
         }); // Fin del listener.
 
@@ -139,6 +172,7 @@ public class VentanaDisenoOficioLiberacion extends JFrame { // Hereda de JFrame.
                 catch (Exception ex) { // Valor roto...
                     // ...se ignora.
                 } // Fin del catch.
+                actualizarBotonesHistorial(); // Sincroniza deshacer/rehacer.
             } // Fin de actionPerformed.
         }); // Fin del listener.
 
@@ -146,6 +180,7 @@ public class VentanaDisenoOficioLiberacion extends JFrame { // Hereda de JFrame.
             @Override
             public void actionPerformed(ActionEvent e) { // Al hacer clic...
                 panel.setNegritaSeleccionada(btnNegrita.isSelected()); // Aplica al texto.
+                actualizarBotonesHistorial(); // Sincroniza deshacer/rehacer.
             } // Fin de actionPerformed.
         }); // Fin del listener.
     } // Fin del constructor.
@@ -162,7 +197,14 @@ public class VentanaDisenoOficioLiberacion extends JFrame { // Hereda de JFrame.
             cmbTamano.setSelectedItem(String.valueOf(el.getTamano())); // Muestra su tamaño.
             btnNegrita.setSelected(el.isNegrita()); // Muestra su negrita.
         } // Fin de si es texto.
+        actualizarBotonesHistorial(); // Sincroniza deshacer/rehacer.
     } // Fin de actualizarControlesTexto.
+
+    // Activa o desactiva Deshacer/Rehacer según el historial del panel.
+    private void actualizarBotonesHistorial() { // Sincroniza botones.
+        btnDeshacer.setEnabled(panel.puedeDeshacer()); // Hay paso atrás.
+        btnRehacer.setEnabled(panel.puedeRehacer()); // Hay paso adelante.
+    } // Fin de actualizarBotonesHistorial.
 
     // Pide un PNG o JPG con el selector de archivos (null si cancela).
     private File elegirImagen() { // Selector.
