@@ -157,6 +157,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-14 - PASO 124: duplicar bloque (Ctrl+D) y capas Al frente/Atrás en los tres diseñadores.
 -2026-12-14 - PASO 125: flechas del teclado mueven el bloque seleccionado (1 px, Shift 10 px) en los tres diseñadores.
 -2026-12-14 - PASO 126: zoom 50%-200% y barra de herramientas con desplazamiento horizontal en los tres diseñadores; Ayuda con duplicar, capas, flechas y zoom.
+-2026-12-14 - PASO 127: la barra de herramientas de los diseñadores ya no corta los botones.
 
 ## Creador
 

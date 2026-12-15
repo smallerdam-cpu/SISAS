@@ -3,6 +3,7 @@ package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 import com.seq.sisas.modelo.ElementoOficio; // Bloque del diseño.
 import com.seq.sisas.utilidad.RutasDiseno; // Carpeta de diseños.
 import java.awt.BorderLayout; // Diseño principal.
+import java.awt.Dimension; // Medida de la barra de herramientas.
 import java.awt.FlowLayout; // Fila de botones.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
@@ -96,6 +97,9 @@ public class VentanaDisenoOficio extends JFrame { // Hereda de JFrame.
                 JScrollPane.VERTICAL_SCROLLBAR_NEVER, // Sin desplazamiento vertical.
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED); // Horizontal si no caben los botones.
         barraScroll.setBorder(null); // Sin borde extra.
+        barraScroll.setPreferredSize(new Dimension(0, // Alto fijo de la barra:
+                barra.getPreferredSize().height // ...botones completos...
+                + barraScroll.getHorizontalScrollBar().getPreferredSize().height + 4)); // ...más su desplazamiento.
         add(barraScroll, BorderLayout.NORTH); // Barra arriba, deslizable.
         add(new JScrollPane(panel), BorderLayout.CENTER); // Lienzo con desplazamiento.
         add(lblAyuda, BorderLayout.SOUTH); // Ayuda abajo.
