@@ -4,6 +4,7 @@ import com.seq.sisas.db.InicializadorSistema; // Garantiza que la BD exista.
 import com.seq.sisas.ui.VentanaLogin; // Ventana gráfica de autenticación.
 import com.seq.sisas.utilidad.TemaSISAS; // Tema claro cálido de alto contraste.
 import com.seq.sisas.utilidad.PortapapelesUtil; // Copiar y pegar global.
+import com.seq.sisas.utilidad.IconoUtil; // Escudo como icono de todas las ventanas.
 import java.sql.SQLException; // Captura errores de base de datos.
 import javax.swing.SwingUtilities; // Utilidad para manejar el hilo de interfaz gráfica (EDT).
 import javax.swing.JOptionPane; // Muestra el aviso de error sin cerrar el programa.
@@ -58,6 +59,10 @@ public class Main { // Clase principal.
         // 2c. Portapapeles global (PASO 111): menú de Cortar/Copiar/Pegar con clic
         // derecho en todos los campos de texto, con el portapapeles del sistema.
         PortapapelesUtil.instalarGlobal(); // Activa copiar/pegar en todo el programa.
+
+        // 2d. Icono global (PASO 119): el escudo de SISAS en la barra de título
+        // y en la barra de tareas de Windows, en todas las ventanas.
+        IconoUtil.instalarGlobal(); // Pone el escudo a cada ventana que abra.
 
         // 3. Lanzar la interfaz gráfica en el hilo correcto (Event Dispatch Thread).
         // SwingUtilities.invokeLater garantiza que la ventana se construya de forma segura y sin congelamientos.
