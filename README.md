@@ -148,6 +148,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-14 - PASO 115: kiosco en pantalla completa, escaneo en hilo de fondo con cola y SQLite en modo WAL; la ventana ya no se congela al registrar.
 -2026-12-14 - PASO 116: en Reportes el desplegable muestra tipo, nivel y folio sin cortarse, línea de información del alumno sobre la tabla y la tabla se limpia al cambiar de folio.
 -2026-12-14 - PASO 117: el monitor de estudiantes activos muestra todos los movimientos de hoy con hora de salida y estado (En curso / Ya salió / Ajuste).
+-2026-12-14 - PASO 118: doble clic en un renglón de Auditoría abre la ventana de detalle completo con Aceptar/Cerrar; columna Detalle más ancha.
 
 ## Creador
 
