@@ -4,6 +4,8 @@ import com.seq.sisas.modelo.ElementoOficio; // Bloque del diseño.
 import com.seq.sisas.utilidad.DisenoOficioLiberacionArchivo; // Guarda y carga el diseño.
 import com.seq.sisas.utilidad.RutasDiseno; // Carpeta externa de diseños.
 import com.seq.sisas.utilidad.FuentesOficio; // Fuente Montserrat.
+import com.seq.sisas.utilidad.GuiaAlineacion; // Borde de hoja y guías de alineación.
+import com.seq.sisas.utilidad.HistorialDiseno; // Deshacer y rehacer.
 import java.awt.BasicStroke; // Trazo punteado de selección.
 import java.awt.Color; // Colores.
 import java.awt.Dimension; // Medida fija de la hoja.
@@ -11,6 +13,7 @@ import java.awt.Font; // Fuente de texto.
 import java.awt.FontMetrics; // Medidas del texto.
 import java.awt.Graphics; // Dibujo base.
 import java.awt.Graphics2D; // Dibujo con giro.
+import java.awt.event.ActionEvent; // Evento de atajo de teclado.
 import java.awt.event.MouseAdapter; // Escucha del ratón.
 import java.awt.event.MouseEvent; // Evento del ratón.
 import java.awt.geom.AffineTransform; // Transformación de giro.
@@ -23,6 +26,9 @@ import java.nio.file.StandardCopyOption; // Reemplazo al copiar.
 import java.util.ArrayList; // Lista de elementos.
 import java.util.List; // Lista.
 import javax.imageio.ImageIO; // Carga de PNG.
+import javax.swing.AbstractAction; // Acción de atajo de teclado.
+import javax.swing.JComponent; // Alcance de los atajos.
+import javax.swing.KeyStroke; // Combinación de teclas.
 import javax.swing.JOptionPane; // Diálogos.
 import javax.swing.JPanel; // Panel base.
 import javax.swing.JScrollPane; // Desplazamiento del editor de texto.
@@ -47,7 +53,13 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
     private int difX; // Distancia del clic a la izquierda del bloque.
     private int difY; // Distancia del clic arriba del bloque.
     private Runnable alCambiarSeleccion; // Aviso al cambiar la selección.
+    private final HistorialDiseno historial = new HistorialDiseno(); // Deshacer y rehacer.
+    private boolean arrastrando = false; // Si ya se guardó el antes de este arrastre.
     private boolean editable = true; // El diseñador edita; la vista previa no.
+    private Integer guiaX; // Línea guía vertical al arrastrar (null si ninguna).
+    private Integer guiaY; // Línea guía horizontal al arrastrar (null si ninguna).
+    private static final int[] METAS_X = { 0, 100, 350, 620, 700 }; // Bordes, centro y márgenes para pegarse.
+    private static final int[] METAS_Y = { 0, 480, 960 }; // Bordes y centro para pegarse.
     
 
     public PanelDisenoOficioLiberacion() { // Constructor.
@@ -94,6 +106,14 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
                     } // Edita el texto.
                 } // Fin de doble clic.
             } // Fin de mouseClicked.
+            @Override
+            public void mouseReleased(MouseEvent e) { // Al soltar...
+                guiaX = null; // Sin guía vertical.
+                guiaY = null; // Sin guía horizontal.
+                arrastrando = false; // El próximo arrastre guarda su antes.
+                repaint(); // Borra las guías.
+                avisarSeleccion(); // Sincroniza botones de la ventana.
+            } // Fin de mouseReleased.
         }); // Fin del listener de clics.
 
         addMouseMotionListener(new MouseAdapter() { // Escucha arrastres.
@@ -105,9 +125,16 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
                 if (seleccionado == null) {
                     return;
                 } // Nada seleccionado.
+                if (!arrastrando) { registrarHistorial(); arrastrando = true; } // Guarda el antes una sola vez.
                 if ("MOVER".equals(modo)) { // Mover...
                     seleccionado.setX(e.getX() - difX); // Nueva izquierda.
                     seleccionado.setY(e.getY() - difY); // Nueva arriba.
+                    GuiaAlineacion.Resultado ajuste = GuiaAlineacion.ajustar(seleccionado, elementos,
+                            METAS_X, METAS_Y); // Se pega a bordes y centros cercanos.
+                    seleccionado.setX(ajuste.x); // Izquierda ajustada.
+                    seleccionado.setY(ajuste.y); // Arriba ajustada.
+                    guiaX = ajuste.guiaX; // Guía vertical activa.
+                    guiaY = ajuste.guiaY; // Guía horizontal activa.
                 } else if ("TAMANIO".equals(modo)) { // Cambiar tamaño...
                     seleccionado.setAncho(Math.max(20, e.getX() - seleccionado.getX())); // Nuevo ancho.
                     seleccionado.setAlto(Math.max(20, e.getY() - seleccionado.getY())); // Nuevo alto.
@@ -115,6 +142,7 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
                 repaint(); // Redibuja mientras se arrastra.
             } // Fin de mouseDragged.
         }); // Fin del listener de arrastres.
+        instalarAtajos(); // Ctrl+Z / Ctrl+Y en toda la ventana.
     } // Fin del constructor.
 
     // Devuelve los elementos (el editor los mueve).
@@ -153,6 +181,8 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
         if (seleccionado == null || !"TEXTO".equals(seleccionado.getTipo())) {
             return;
         } // No es texto.
+        if (alineacion.equals(seleccionado.getAlineacion())) { return; } // Sin cambio.
+        registrarHistorial(); // Guarda el antes.
         seleccionado.setAlineacion(alineacion); // Aplica.
         repaint(); // Redibuja.
     } // Fin de setAlineacionSeleccionada.
@@ -162,6 +192,8 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
         if (seleccionado == null || !"TEXTO".equals(seleccionado.getTipo())) {
             return;
         } // No es texto.
+        if (tamano == seleccionado.getTamano()) { return; } // Sin cambio.
+        registrarHistorial(); // Guarda el antes.
         seleccionado.setTamano(tamano); // Aplica.
         repaint(); // Redibuja.
     } // Fin de setTamanoSeleccionado.
@@ -171,6 +203,8 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
         if (seleccionado == null || !"TEXTO".equals(seleccionado.getTipo())) {
             return;
         } // No es texto.
+        if (negrita == seleccionado.isNegrita()) { return; } // Sin cambio.
+        registrarHistorial(); // Guarda el antes.
         seleccionado.setNegrita(negrita); // Aplica.
         repaint(); // Redibuja.
     } // Fin de setNegritaSeleccionada.
@@ -208,6 +242,7 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
         el.setY(400); // Posición inicial.
         el.setAncho(200); // Ancho inicial.
         el.setAlto(150); // Alto inicial.
+        registrarHistorial(); // Guarda el antes.
         elementos.add(el); // Agrega el bloque.
         seleccionado = el; // Lo deja seleccionado.
         repaint(); // Redibuja.
@@ -219,6 +254,7 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
         if (seleccionado == null || !"IMAGEN".equals(seleccionado.getTipo())) {
             return;
         } // Nada que girar.
+        registrarHistorial(); // Guarda el antes.
         seleccionado.setRotacion((seleccionado.getRotacion() + 90) % 360); // Suma 90 grados.
         repaint(); // Redibuja.
     } // Fin de rotarSeleccionado.
@@ -228,6 +264,7 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
         if (seleccionado == null) {
             return;
         } // Nada que borrar.
+        registrarHistorial(); // Guarda el antes.
         elementos.remove(seleccionado); // Quita el bloque.
         seleccionado = null; // Nada seleccionado.
         repaint(); // Redibuja.
@@ -249,11 +286,70 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
         area.setWrapStyleWord(true); // Corta por palabras.
         int ok = JOptionPane.showConfirmDialog(this, new JScrollPane(area), "Editar texto",
                 JOptionPane.OK_CANCEL_OPTION); // Diálogo.
-        if (ok == JOptionPane.OK_OPTION) {
-            el.setTexto(area.getText());
-            repaint();
+        if (ok == JOptionPane.OK_OPTION && !area.getText().equals(el.getTexto())) { // Si cambió...
+            registrarHistorial(); // Guarda el antes.
+            el.setTexto(area.getText()); // Texto nuevo.
+            repaint(); // Redibuja.
         } // Guarda el texto nuevo.
     } // Fin de editarTexto.
+
+    // Guarda una copia del diseño actual para poder deshacer el cambio que viene.
+    private void registrarHistorial() { // Antes de cada cambio.
+        if (editable) { historial.registrar(elementos); } // Solo en el diseñador.
+    } // Fin de registrarHistorial.
+
+    // Deshace el último cambio del diseño (Ctrl+Z).
+    public void deshacer() { // Paso atrás.
+        if (!editable) { return; } // Vista previa: no edita.
+        List<ElementoOficio> anterior = historial.deshacer(elementos); // Diseño anterior.
+        if (anterior == null) { return; } // Nada que deshacer.
+        elementos = anterior; // Restaura el diseño.
+        seleccionado = null; // Nada seleccionado.
+        repaint(); // Redibuja.
+        avisarSeleccion(); // Avisa a la ventana.
+    } // Fin de deshacer.
+
+    // Rehace el cambio que se había deshecho (Ctrl+Y).
+    public void rehacer() { // Paso adelante.
+        if (!editable) { return; } // Vista previa: no edita.
+        List<ElementoOficio> siguiente = historial.rehacer(elementos); // Diseño rehecho.
+        if (siguiente == null) { return; } // Nada que rehacer.
+        elementos = siguiente; // Restaura el diseño.
+        seleccionado = null; // Nada seleccionado.
+        repaint(); // Redibuja.
+        avisarSeleccion(); // Avisa a la ventana.
+    } // Fin de rehacer.
+
+    // Vuelve al diseño de fábrica (se puede deshacer con Ctrl+Z).
+    public void restablecerDiseno() { // Diseño base.
+        if (!editable) { return; } // Vista previa: no edita.
+        registrarHistorial(); // Guarda el actual por si se arrepiente.
+        elementos = crearDisenoBase(); // Diseño de fábrica.
+        seleccionado = null; // Nada seleccionado.
+        repaint(); // Redibuja.
+        avisarSeleccion(); // Avisa a la ventana.
+    } // Fin de restablecerDiseno.
+
+    // Dice si hay un cambio que deshacer (para el botón de la ventana).
+    public boolean puedeDeshacer() { return historial.puedeDeshacer(); } // Hay paso atrás.
+
+    // Dice si hay un cambio que rehacer (para el botón de la ventana).
+    public boolean puedeRehacer() { return historial.puedeRehacer(); } // Hay paso adelante.
+
+    // Atajos de teclado del diseñador: Ctrl+Z deshace, Ctrl+Y rehace.
+    private void instalarAtajos() { // Teclas en toda la ventana.
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control Z"), "deshacer"); // Ctrl+Z.
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control Y"), "rehacer"); // Ctrl+Y.
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control shift Z"), "rehacer"); // Ctrl+Shift+Z.
+        getActionMap().put("deshacer", new AbstractAction() { // Acción deshacer.
+            @Override
+            public void actionPerformed(ActionEvent e) { deshacer(); } // Deshace el último cambio.
+        }); // Fin de la acción.
+        getActionMap().put("rehacer", new AbstractAction() { // Acción rehacer.
+            @Override
+            public void actionPerformed(ActionEvent e) { rehacer(); } // Rehace el cambio deshecho.
+        }); // Fin de la acción.
+    } // Fin de instalarAtajos.
 
     // Busca el bloque de más arriba bajo un punto (null si no hay ninguno).
     private ElementoOficio buscarEn(int x, int y) { // Búsqueda.
@@ -315,6 +411,11 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
             g2.fillRect(seleccionado.getX() + seleccionado.getAncho() - TAM_MANIJA,
                     seleccionado.getY() + seleccionado.getAlto() - TAM_MANIJA, TAM_MANIJA, TAM_MANIJA); // Manija.
         } // Fin de selección.
+        if (editable) { // Solo en el diseñador, nunca en vista previa ni impresión.
+            GuiaAlineacion.dibujarBordeHoja(g2, 0, 0, ANCHO, ALTO); // Borde de la hoja.
+            GuiaAlineacion.dibujarMargenes(g2, new int[] { 100, 620 }, ALTO); // Márgenes de texto.
+            GuiaAlineacion.dibujarGuias(g2, guiaX, guiaY, ANCHO, ALTO); // Guías al arrastrar.
+        } // Fin de ayudas visuales.
     } // Fin de paintComponent.
 
     // Dibuja una imagen con su giro (0 = sin giro).

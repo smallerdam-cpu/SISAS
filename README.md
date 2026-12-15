@@ -150,6 +150,8 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-14 - PASO 117: el monitor de estudiantes activos muestra todos los movimientos de hoy con hora de salida y estado (En curso / Ya salió / Ajuste).
 -2026-12-14 - PASO 118: doble clic en un renglón de Auditoría abre la ventana de detalle completo con Aceptar/Cerrar; columna Detalle más ancha.
 -2026-12-14 - PASO 119: el escudo de SISAS es el icono de todas las ventanas y de la barra de tareas.
+-2026-12-14 - PASO 120: los diseñadores de oficio de aceptación, oficio de liberación y credencial muestran borde de hoja, márgenes y guías de alineación con pegado al arrastrar.
+-2026-12-14 - PASO 121: deshacer (Ctrl+Z), rehacer (Ctrl+Y) y restablecer diseño de fábrica en los tres diseñadores.
 
 ## Creador
 
