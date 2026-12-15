@@ -63,6 +63,15 @@ public class VentanaDisenoOficioLiberacion extends JFrame { // Hereda de JFrame.
         barra.add(btnDeshacer); // Agrega deshacer.
         barra.add(btnRehacer); // Agrega rehacer.
         barra.add(btnRestablecer); // Agrega restablecer.
+        JButton btnDuplicar = new JButton("Duplicar"); // Botón duplicar bloque.
+        btnDuplicar.setToolTipText("Duplicar el bloque seleccionado (Ctrl+D)"); // Ayuda del botón.
+        JButton btnFrente = new JButton("Al frente"); // Botón capa superior.
+        btnFrente.setToolTipText("Traer el bloque seleccionado al frente de todos"); // Ayuda del botón.
+        JButton btnAtras = new JButton("Atrás"); // Botón capa inferior.
+        btnAtras.setToolTipText("Enviar el bloque seleccionado atrás de todos"); // Ayuda del botón.
+        barra.add(btnDuplicar); // Agrega duplicar.
+        barra.add(btnFrente); // Agrega al frente.
+        barra.add(btnAtras); // Agrega atrás.
 
         barra.add(new JLabel("Texto:")); // Etiqueta de texto.
         cmbAlineacion = new JComboBox<>(new String[]{"IZQUIERDA", "CENTRO", "DERECHA", "JUSTIFICADO"}); // Alineaciones.
@@ -146,6 +155,30 @@ public class VentanaDisenoOficioLiberacion extends JFrame { // Hereda de JFrame.
                         "¿Restablecer el diseño a como viene de fábrica?\nPodrá deshacerlo con Ctrl+Z.",
                         "Restablecer diseño", JOptionPane.OK_CANCEL_OPTION); // Confirmación.
                 if (ok == JOptionPane.OK_OPTION) { panel.restablecerDiseno(); } // Vuelve al diseño base.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        btnDuplicar.addActionListener(new ActionListener() { // Escucha clic en duplicar.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                if (panel.getSeleccionado() == null) { JOptionPane.showMessageDialog(VentanaDisenoOficioLiberacion.this, "Seleccione primero un elemento.", "Aviso", JOptionPane.WARNING_MESSAGE); return; } // Sin selección.
+                panel.duplicarSeleccionado(); // Duplica el bloque.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        btnFrente.addActionListener(new ActionListener() { // Escucha clic en al frente.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                if (panel.getSeleccionado() == null) { JOptionPane.showMessageDialog(VentanaDisenoOficioLiberacion.this, "Seleccione primero un elemento.", "Aviso", JOptionPane.WARNING_MESSAGE); return; } // Sin selección.
+                panel.traerAlFrente(); // Capa superior.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        btnAtras.addActionListener(new ActionListener() { // Escucha clic en atrás.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                if (panel.getSeleccionado() == null) { JOptionPane.showMessageDialog(VentanaDisenoOficioLiberacion.this, "Seleccione primero un elemento.", "Aviso", JOptionPane.WARNING_MESSAGE); return; } // Sin selección.
+                panel.enviarAtras(); // Capa inferior.
             } // Fin de actionPerformed.
         }); // Fin del listener.
 

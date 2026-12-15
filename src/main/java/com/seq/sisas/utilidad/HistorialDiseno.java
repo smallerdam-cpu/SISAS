@@ -53,6 +53,13 @@ public class HistorialDiseno { // Historial de un diseñador.
     private List<ElementoOficio> copiar(List<ElementoOficio> lista) { // Copia profunda.
         List<ElementoOficio> copia = new ArrayList<>(); // Lista nueva.
         for (ElementoOficio el : lista) { // Cada bloque.
+            copia.add(copiarElemento(el)); // Copia de cada bloque.
+        } // Fin del recorrido.
+        return copia; // Devuelve la copia.
+    } // Fin de copiar.
+
+    // Copia un solo bloque con todos sus datos (para duplicar en el diseñador).
+    public static ElementoOficio copiarElemento(ElementoOficio el) { // Copia de un bloque.
             ElementoOficio c = new ElementoOficio(); // Bloque nuevo.
             c.setTipo(el.getTipo()); // Tipo.
             c.setTexto(el.getTexto()); // Texto.
@@ -68,8 +75,6 @@ public class HistorialDiseno { // Historial de un diseñador.
             c.setRotacion(el.getRotacion()); // Giro.
             c.setFondo(el.isFondo()); // Si es fondo.
             c.setColor(el.getColor()); // Color del texto.
-            copia.add(c); // Agrega la copia.
-        } // Fin del recorrido.
-        return copia; // Devuelve la copia.
-    } // Fin de copiar.
+            return c; // Devuelve la copia del bloque.
+    } // Fin de copiarElemento.
 } // Fin de la clase HistorialDiseno.

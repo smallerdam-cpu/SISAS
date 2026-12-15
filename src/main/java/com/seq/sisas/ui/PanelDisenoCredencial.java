@@ -337,6 +337,39 @@ public class PanelDisenoCredencial extends JPanel { // Hereda de JPanel.
         avisarSeleccion(); // Avisa a la ventana.
     } // Fin de restablecerDiseno.
 
+    // Trae el bloque seleccionado al frente de todos (capa superior).
+    public void traerAlFrente() { // Capa al frente.
+        if (!editable || seleccionado == null) { return; } // Nada que mover de capa.
+        registrarHistorial(); // Guarda el antes.
+        elementos.remove(seleccionado); // Lo quita de su lugar.
+        elementos.add(seleccionado); // Lo pone hasta arriba (se dibuja al final).
+        repaint(); // Redibuja.
+        avisarSeleccion(); // Avisa a la ventana.
+    } // Fin de traerAlFrente.
+
+    // Envía el bloque seleccionado atrás de todos (capa inferior).
+    public void enviarAtras() { // Capa atrás.
+        if (!editable || seleccionado == null) { return; } // Nada que mover de capa.
+        registrarHistorial(); // Guarda el antes.
+        elementos.remove(seleccionado); // Lo quita de su lugar.
+        elementos.add(0, seleccionado); // Lo pone hasta abajo (se dibuja primero).
+        repaint(); // Redibuja.
+        avisarSeleccion(); // Avisa a la ventana.
+    } // Fin de enviarAtras.
+
+    // Duplica el bloque seleccionado, corrido un poco para que se vea (Ctrl+D).
+    public void duplicarSeleccionado() { // Copia del bloque.
+        if (!editable || seleccionado == null) { return; } // Nada que duplicar.
+        registrarHistorial(); // Guarda el antes.
+        ElementoOficio copia = HistorialDiseno.copiarElemento(seleccionado); // Copia completa.
+        copia.setX(copia.getX() + 20); // Corrido a la derecha.
+        copia.setY(copia.getY() + 20); // Corrido hacia abajo.
+        elementos.add(copia); // Agrega la copia al frente.
+        seleccionado = copia; // La copia queda seleccionada.
+        repaint(); // Redibuja.
+        avisarSeleccion(); // Avisa a la ventana.
+    } // Fin de duplicarSeleccionado.
+
     // Dice si hay un cambio que deshacer (para el botón de la ventana).
     public boolean puedeDeshacer() { return historial.puedeDeshacer(); } // Hay paso atrás.
 
@@ -351,6 +384,11 @@ public class PanelDisenoCredencial extends JPanel { // Hereda de JPanel.
         getActionMap().put("deshacer", new AbstractAction() { // Acción deshacer.
             @Override
             public void actionPerformed(ActionEvent e) { deshacer(); } // Deshace el último cambio.
+        }); // Fin de la acción.
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control D"), "duplicar"); // Ctrl+D.
+        getActionMap().put("duplicar", new AbstractAction() { // Acción duplicar.
+            @Override
+            public void actionPerformed(ActionEvent e) { duplicarSeleccionado(); } // Duplica el bloque.
         }); // Fin de la acción.
         getActionMap().put("rehacer", new AbstractAction() { // Acción rehacer.
             @Override
