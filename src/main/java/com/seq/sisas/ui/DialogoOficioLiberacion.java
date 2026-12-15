@@ -106,9 +106,9 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
         cmbTipo.setPreferredSize(new Dimension(ANCHO_CAMPO, ALTO_CAMPO)); // Medida fija.
         txtFechaIngreso = campo(formatearFechaLarga(estudiante.getFechaIngreso())); // Fecha de ingreso.
         txtFechaFin = campo(formatearFechaLarga(estudiante.getFechaFin())); // Fecha de fin.
-        txtDepartamento = campo(""); // Departamento (campo libre).
+        txtDepartamento = campo(ConfiguracionSistema.obtenerDepartamentoOficio()); // Último usado (PASO 131).
         txtHoras = campo(formatoHoras(estudiante.getHorasAcumuladas())); // Horas acumuladas.
-        txtHorario = campo(""); // Horario (campo libre).
+        txtHorario = campo(ConfiguracionSistema.obtenerHorarioOficio()); // Último usado (PASO 131).
         txtFirmaNombre = campo(ConfiguracionSistema.obtenerNombreDirectora()); // Nombre de quien firma.
         txtFirmaCargo = campo(ConfiguracionSistema.obtenerCargoDirectora()); // Cargo de quien firma.
 
@@ -189,6 +189,7 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
                             JOptionPane.WARNING_MESSAGE);
                     return;
                 } // Falta el horario.
+                guardarUltimosDatos(); // Recuerda departamento y horario (PASO 131).
                 new DialogoVistaPreviaOficioLiberacion(owner, armarDatos()).setVisible(true); // Abre la vista previa.
             } // Fin de actionPerformed.
         }); // Fin del listener.
@@ -300,6 +301,15 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
         return datos; // Devuelve el mapa.
     } // Fin de armarDatos.
 
+    // Recuerda departamento y horario para el próximo oficio (PASO 131).
+    private void guardarUltimosDatos() { // Guardado silencioso.
+        try { // Intenta guardar en la configuración.
+            ConfiguracionSistema.guardarDatosOficioLiberacion(
+                    txtDepartamento.getText().trim(), txtHorario.getText().trim()); // Últimos usados.
+        } catch (Exception ex) { // Si falla, no estorba el oficio.
+        } // Fin del guardado.
+    } // Fin de guardarUltimosDatos.
+
     // Guarda en la base de datos los cambios hechos en el formulario.
     private void guardarCambios() { // Guardado.
         String nombreNuevo = txtNombre.getText().trim(); // Nombre escrito.
@@ -321,6 +331,7 @@ public class DialogoOficioLiberacion extends JFrame { // Hereda de JFrame (con m
         if (inst != null) {
             estudiante.setInstitucionId(inst.getId());
         } // Actualiza el plantel.
+        guardarUltimosDatos(); // Recuerda departamento y horario (PASO 131).
         try { // Intenta guardar.
             servicio.actualizarEstudiante(estudiante, adminId, null); // Guarda con auditoría (sin cambiar la foto).
             JOptionPane.showMessageDialog(this, "Datos del alumno actualizados.", "Éxito",

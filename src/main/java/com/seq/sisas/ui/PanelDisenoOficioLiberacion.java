@@ -676,6 +676,24 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
             String t = el.getTexto(); // Texto actual.
             if (t == null) { continue; } // Sin texto.
             if (t.contains("[PARRAFO PROYECTO]")) { tieneParrafo = true; } // Ya tiene el párrafo.
+            // PASO 131: la frase completa con etiquetas, igual en todas las PCs.
+            // Cubre el diseño de la oficina (sin etiqueta, coma suelta), el de
+            // casa (etiquetas viejas sin negrita) y el texto base anterior.
+            // Las comas van DENTRO de los asteriscos: fuera, el dibujo las
+            // trata como palabra separada y salen lejos ("TUC5817 , ha").
+            String fraseFinal = "de la [ETIQUETA ESPECIALIDAD] de *[ESPECIALIDAD],* con número de [ETIQUETA MATRÍCULA] *[MATRÍCULA],*"; // Frase correcta.
+            String[] frasesViejas = { // Variantes guardadas en las PCs.
+                "de la [ETIQUETA ESPECIALIDAD] de *[ESPECIALIDAD]*, con número de [ETIQUETA MATRÍCULA] *[MATRÍCULA]*,",
+                "de la *[ESPECIALIDAD]* con número de *[matrícula o número de control]*,",
+                "de la *[CARRERA O ESPECIALIDAD]* con número de *[matrícula o número de control]*,",
+                "de la [ETIQUETA ESPECIALIDAD] de [ESPECIALIDAD], con número de [ETIQUETA MATRÍCULA] [MATRÍCULA],",
+                "de la [ETIQUETA ESPECIALIDAD] de [ESPECIALIDAD] con número de [ETIQUETA MATRÍCULA] [MATRÍCULA]" }; // Variantes.
+            for (String frase : frasesViejas) { // Busca cada variante.
+                if (t.contains(frase)) { // Variante encontrada...
+                    t = t.replace(frase, fraseFinal); // ...queda la frase con etiquetas.
+                    cambioV3 = true; // Hubo cambio.
+                } // Fin de la variante.
+            } // Fin de las frases viejas.
             if (t.contains("C. [NOMBRE DEL ALUMNO],") && !t.contains("*C. [NOMBRE DEL ALUMNO]")) { // Nombre viejo...
                 t = t.replace("C. [NOMBRE DEL ALUMNO],", "*C. [NOMBRE DEL ALUMNO],*"); // ...nombre en negrita.
                 cambioV2 = true; // Hubo cambio.
@@ -787,7 +805,7 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
                 true, "IZQUIERDA", 1.0)); // Destinatario.
         lista.add(texto("P R E S E N T E", 100, 345, 520, 20, 14, true, "IZQUIERDA", 1.0)); // Presente.
         lista.add(texto(
-                "Me permito informarle, que [EL_LA] *C. [NOMBRE DEL ALUMNO],* [ALUMNO_A] de la *[ESPECIALIDAD]* con número de *[matrícula o número de control]*, ha concluido satisfactoriamente su *[TIPO ABREV]* como parte de su preparación profesional, en el área de [DEPARTAMENTO], cubriendo un total de [HORAS] horas, en un horario de [HORARIO] horas durante el periodo comprendido del [PERIODO].",
+                "Me permito informarle, que [EL_LA] *C. [NOMBRE DEL ALUMNO],* [ALUMNO_A] de la [ETIQUETA ESPECIALIDAD] de *[ESPECIALIDAD],* con número de [ETIQUETA MATRÍCULA] *[MATRÍCULA],* ha concluido satisfactoriamente su *[TIPO ABREV]* como parte de su preparación profesional, en el área de [DEPARTAMENTO], cubriendo un total de [HORAS] horas, en un horario de [HORARIO] horas durante el periodo comprendido del [PERIODO].",
                 100, 380, 520, 260, 14, false, "JUSTIFICADO", 1.5)); // Cuerpo del oficio.
         lista.add(texto("[PARRAFO PROYECTO]", 100, 640, 520, 80, 14, false, "JUSTIFICADO", 1.5)); // Párrafo del proyecto (sin negrita).
         lista.add(texto("Sin otro particular me es grato enviarle un cordial saludo.", 100, 720, 520, 20, 14, false,

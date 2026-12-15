@@ -71,6 +71,24 @@ public class ConfiguracionSistema { // Clase utilitaria estática.
         guardarPropiedades(p); // Escribe el archivo.
     } // Fin de guardarLemaAnual.
 
+    // Devuelve el último departamento usado en el oficio de liberación.
+    public static String obtenerDepartamentoOficio() { // Lectura segura.
+        return obtener("oficio_liberacion_departamento", ""); // Clave y valor por defecto.
+    } // Fin de obtenerDepartamentoOficio.
+
+    // Devuelve el último horario usado en el oficio de liberación.
+    public static String obtenerHorarioOficio() { // Lectura segura.
+        return obtener("oficio_liberacion_horario", ""); // Clave y valor por defecto.
+    } // Fin de obtenerHorarioOficio.
+
+    // Guarda departamento y horario del oficio; conserva las demás claves.
+    public static void guardarDatosOficioLiberacion(String departamento, String horario) throws Exception { // Lanza Exception si falla I/O.
+        Properties p = cargar(); // Carga lo ya guardado para no borrarlo.
+        p.setProperty("oficio_liberacion_departamento", departamento); // Departamento usado.
+        p.setProperty("oficio_liberacion_horario", horario); // Horario usado.
+        guardarPropiedades(p); // Escribe el archivo.
+    } // Fin de guardarDatosOficioLiberacion.
+
     // Carga las claves guardadas; si el archivo no existe o falla, devuelve un
     // Properties vacío.
     private static Properties cargar() { // Lectura con respaldo.
