@@ -508,10 +508,49 @@ public class PanelDisenoOficioLiberacion extends JPanel { // Hereda de JPanel.
                 el.setNegrita(true); // ...iniciales en negrita.
                 cambioV2 = true; // Hubo cambio.
             } // Fin de iniciales.
-            if (t.contains("de la *[NIVEL]*, de la *[CARRERA O ESPECIALIDAD]*")) { // Nivel en el cuerpo (PASO 114)...
-                t = t.replace("de la *[NIVEL]*, de la *[CARRERA O ESPECIALIDAD]*", "de la *[ESPECIALIDAD]*"); // ...fuera el nivel, especialidad en negrita.
+            // PASO 114: fuera "de la [NIVEL]," y queda "alumno(a) de la [ESPECIALIDAD]" en negrita.
+            // Se cubren las variantes del texto guardado (con o sin negrita, "carrera de",
+            // "especialidad de") porque el diseño guardado puede traer el texto editado.
+            String[] conNivel = { // Frases viejas con nivel.
+                "de la *[NIVEL]*, de la carrera de [CARRERA O ESPECIALIDAD]",
+                "de la *[NIVEL]*, de la especialidad de [CARRERA O ESPECIALIDAD]",
+                "de la *[NIVEL]*, de la *[CARRERA O ESPECIALIDAD]*",
+                "de la [NIVEL], de la carrera de [CARRERA O ESPECIALIDAD]",
+                "de la [NIVEL], de la especialidad de [CARRERA O ESPECIALIDAD]",
+                "de la [NIVEL], de la *[CARRERA O ESPECIALIDAD]*" }; // Variantes.
+            for (String frase : conNivel) { // Busca cada variante.
+                if (t.contains(frase)) { // Variante encontrada...
+                    t = t.replace(frase, "de la *[ESPECIALIDAD]*"); // ...queda solo la especialidad en negrita.
+                    cambioV3 = true; // Hubo cambio.
+                } // Fin de la variante.
+            } // Fin de las variantes con nivel.
+            if (t.contains("de la *[NIVEL]*, ")) { // Nivel suelto que quede...
+                t = t.replace("de la *[NIVEL]*, ", ""); // ...se quita.
                 cambioV3 = true; // Hubo cambio.
-            } // Fin del nivel en el cuerpo.
+            } // Fin del nivel suelto.
+            if (t.contains("de la [NIVEL], ")) { // Nivel suelto sin negrita...
+                t = t.replace("de la [NIVEL], ", ""); // ...se quita.
+                cambioV3 = true; // Hubo cambio.
+            } // Fin del nivel suelto sin negrita.
+            String[] sinNivel = { // Frases sin nivel pero con etiqueta o sin negrita.
+                "de la carrera de [CARRERA O ESPECIALIDAD]",
+                "de la especialidad de [CARRERA O ESPECIALIDAD]",
+                "de la [CARRERA O ESPECIALIDAD]" }; // Variantes.
+            for (String frase : sinNivel) { // Busca cada variante.
+                if (t.contains(frase)) { // Variante encontrada...
+                    t = t.replace(frase, "de la *[ESPECIALIDAD]*"); // ...especialidad en negrita.
+                    cambioV3 = true; // Hubo cambio.
+                } // Fin de la variante.
+            } // Fin de las variantes sin nivel.
+            String[] matriculas = { // Matrícula con etiqueta en el texto guardado.
+                "con número de matrícula [MATRÍCULA]",
+                "con número de control [MATRÍCULA]" }; // Variantes.
+            for (String frase : matriculas) { // Busca cada variante.
+                if (t.contains(frase)) { // Variante encontrada...
+                    t = t.replace(frase, "con número de *[matrícula o número de control]*"); // ...solo el número en negrita.
+                    cambioV3 = true; // Hubo cambio.
+                } // Fin de la variante.
+            } // Fin de las matrículas.
             if (t.contains("*como parte de su preparación profesional,*")) { // Frase en negrita (PASO 114)...
                 t = t.replace("*como parte de su preparación profesional,*", "como parte de su preparación profesional,"); // ...frase sin negrita.
                 cambioV3 = true; // Hubo cambio.
