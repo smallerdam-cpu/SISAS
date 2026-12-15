@@ -15,6 +15,7 @@ import java.awt.event.WindowAdapter; // Escuchador de cierre de ventana.
 import java.awt.event.WindowEvent; // Evento de cierre.
 import java.sql.SQLException; // Errores de BD.
 import java.util.List; // Listas en memoria.
+import javax.swing.BorderFactory; // Bordes y rellenos.
 import javax.swing.JButton; // Botón.
 import javax.swing.JComboBox; // Desplegable de resultados de búsqueda.
 import javax.swing.JFrame; // Ventana.
@@ -29,8 +30,11 @@ import javax.swing.event.DocumentListener; // Escuchador de escritura en vivo.
 import javax.swing.table.DefaultTableModel; // Modelo de la tabla.
 
 /**
- * VentanaReportes (V11): controles con medidas fijas; tabla de movimientos
- * adaptable.
+ * VentanaReportes: controles con medidas fijas; tabla de movimientos adaptable.
+ * PASO 116: el desplegable muestra nombre, tipo, nivel y folio sin cortarse, y
+ * una línea de información sobre la tabla dice de quién son los movimientos
+ * (nivel, tipo, folio, escuela, horas y estado), para no confundir los dos
+ * folios de un alumno con Servicio y Prácticas.
  * CONEXIONES:
  * - Es abierta por com.seq.sisas.ui.VentanaPrincipal.
  * - Usa ServicioEstudiante para buscar alumnos y llenar el combo.
@@ -40,7 +44,7 @@ public class VentanaReportes extends JFrame { // Hereda de JFrame.
 
     // ====== MEDIDAS EDITABLES (en píxeles) ======
     private static final int ANCHO_BUSCADOR = 150; // Ancho fijo de la barra de búsqueda.
-    private static final int ANCHO_COMBO = 220; // Ancho fijo del desplegable de estudiantes.
+    private static final int ANCHO_COMBO = 420; // Ancho del desplegable: nombre, tipo, nivel y folio sin cortarse.
     private static final int ANCHO_FECHA = 90; // Ancho fijo de los campos Desde/Hasta.
     private static final int ALTO_CAMPO = 26; // Alto fijo de todos los campos.
     private static final int ANCHO_BOTON = 130; // Ancho fijo de Consultar/Exportar.
@@ -59,6 +63,7 @@ public class VentanaReportes extends JFrame { // Hereda de JFrame.
     private DefaultTableModel modelo; // Modelo de la tabla visual.
     private JTable tabla; // Tabla de movimientos.
     private JLabel lblTotal; // Etiqueta con el total de horas del periodo.
+    private JLabel lblInfoEstudiante; // Línea sobre la tabla: de quién son los movimientos.
 
     // Constructor: recibe al administrador responsable.
     public VentanaReportes(Administrador admin) { // Recibe al admin.
@@ -78,6 +83,9 @@ public class VentanaReportes extends JFrame { // Hereda de JFrame.
         txtHasta = new JTextField(); // Campo fecha final.
         txtHasta.setPreferredSize(new Dimension(ANCHO_FECHA, ALTO_CAMPO)); // Medida fija.
         lblTotal = new JLabel("Total del periodo: -"); // Etiqueta de total inicial.
+        lblInfoEstudiante = new JLabel(" "); // Línea de información del alumno seleccionado.
+        lblInfoEstudiante.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 15)); // Letra grande y clara.
+        lblInfoEstudiante.setBorder(BorderFactory.createEmptyBorder(4, 10, 6, 10)); // Relleno alrededor.
 
         actualizarCombo(); // Carga inicial: muestra todos los alumnos.
 
@@ -111,7 +119,10 @@ public class VentanaReportes extends JFrame { // Hereda de JFrame.
         tabla.setRowHeight(ALTO_FILA_TABLA); // Alto de fila fijo para lectura cómoda.
         JScrollPane scroll = new JScrollPane(tabla); // Scroll para muchos registros.
 
-        add(panelSuperior, BorderLayout.NORTH); // Controles arriba.
+        JPanel panelNorte = new JPanel(new BorderLayout()); // Controles + línea de información.
+        panelNorte.add(panelSuperior, BorderLayout.NORTH); // Controles arriba.
+        panelNorte.add(lblInfoEstudiante, BorderLayout.SOUTH); // De quién es la tabla, siempre visible.
+        add(panelNorte, BorderLayout.NORTH); // Zona superior completa.
         add(scroll, BorderLayout.CENTER); // Tabla al centro, adaptable.
         add(lblTotal, BorderLayout.SOUTH); // Total abajo.
 
@@ -132,6 +143,14 @@ public class VentanaReportes extends JFrame { // Hereda de JFrame.
                 actualizarCombo();
             } // Al cambiar.
         }); // Fin del DocumentListener.
+
+        comboEstudiantes.addActionListener(new ActionListener() { // Al cambiar de alumno...
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                actualizarInfo(); // ...la línea de información sigue al seleccionado.
+                limpiarTabla(); // ...y la tabla vieja se borra para no confundirla con el nuevo.
+            } // Fin de actionPerformed.
+        }); // Fin del listener del combo.
 
         btnConsultar.addActionListener(new ActionListener() { // Escucha clic en consultar.
             @Override
@@ -160,13 +179,15 @@ public class VentanaReportes extends JFrame { // Hereda de JFrame.
             } // Fin de evaluación de filtro.
             comboEstudiantes.removeAllItems(); // Limpia el combo.
             for (Estudiante e : listaEstudiantes) { // Recorre resultados.
-                comboEstudiantes.addItem(e.getNombreCompleto() + " - " + tipoCorto(e.getTipoServicio())
-                        + " [Folio " + e.getId() + "]"); // Nombre, tipo y folio (un alumno con 2 servicios
-                                                          // tiene 2 folios y se veían iguales).
+                comboEstudiantes.addItem(e.getNombreCompleto() + " \u2014 " + tipoCompleto(e.getTipoServicio())
+                        + " \u00b7 " + nivelTexto(e.getNivel()) + " [Folio " + e.getId() + "]"); // Nombre, tipo, nivel y
+                                                                                                 // folio: los 2 folios de
+                                                                                                 // un alumno se distinguen.
             } // Fin del recorrido.
             if (comboEstudiantes.getItemCount() > 0) {
                 comboEstudiantes.setSelectedIndex(0);
             } // Selecciona el primero si hay resultados.
+            actualizarInfo(); // La línea de información sigue al seleccionado.
         } catch (SQLException ex) { // Captura error de BD.
             JOptionPane.showMessageDialog(this, "Error al buscar estudiantes: " + ex.getMessage(), "Error",
                     JOptionPane.ERROR_MESSAGE); // Muestra error.
@@ -185,14 +206,55 @@ public class VentanaReportes extends JFrame { // Hereda de JFrame.
         return listaEstudiantes.get(indice); // Devuelve el objeto sincronizado.
     } // Fin de obtenerSeleccionado.
 
-    // Etiqueta corta del tipo (igual que en Gestión de Estudiantes).
-    private String tipoCorto(String tipo) { // Convierte tipo a etiqueta corta.
-        if ("SERVICIO_SOCIAL".equals(tipo)) { return "Servicio"; } // Servicio social.
-        if ("PRACTICAS_PROFESIONALES".equals(tipo)) { return "Práctica"; } // Prácticas profesionales.
-        if ("ESTADIA_PROFESIONAL".equals(tipo)) { return "Estadía"; } // Estadía profesional.
-        if ("ESTANCIA_PROFESIONAL".equals(tipo)) { return "Estancia"; } // Estancia profesional.
-        return tipo == null ? "" : tipo; // Tipo desconocido: lo deja como está.
-    } // Fin de tipoCorto.
+    // Nombre completo del tipo de servicio, como se lee en el oficio.
+    private String tipoCompleto(String tipo) { // Convierte tipo a texto legible.
+        if ("SERVICIO_SOCIAL".equals(tipo)) { return "Servicio Social"; } // Servicio social.
+        if ("PRACTICAS_PROFESIONALES".equals(tipo)) { return "Prácticas Profesionales"; } // Prácticas.
+        if ("ESTADIA_PROFESIONAL".equals(tipo)) { return "Estadía Profesional"; } // Estadía.
+        if ("ESTANCIA_PROFESIONAL".equals(tipo)) { return "Estancia Profesional"; } // Estancia.
+        return tipo == null || tipo.isEmpty() ? "Sin tipo" : tipo; // Tipo desconocido o vacío.
+    } // Fin de tipoCompleto.
+
+    // Nombre legible del nivel del alumno.
+    private String nivelTexto(String nivel) { // Convierte nivel a texto legible.
+        if ("SUPERIOR".equals(nivel)) { return "Superior"; } // Universidad.
+        if ("MEDIA_SUPERIOR".equals(nivel)) { return "Media Superior"; } // Preparatoria.
+        return nivel == null || nivel.isEmpty() ? "Sin nivel" : nivel; // Nivel desconocido o vacío.
+    } // Fin de nivelTexto.
+
+    // Horas sin decimales cuando son enteras (396 en vez de 396.00).
+    private String formatoHoras(double horas) { // Formatea horas acumuladas.
+        if (horas == Math.floor(horas)) { return String.valueOf((int) horas); } // Entero limpio.
+        return String.format("%.2f", horas); // Con dos decimales.
+    } // Fin de formatoHoras.
+
+    // Pinta la línea de información del alumno seleccionado sobre la tabla.
+    private void actualizarInfo() { // Sigue al combo.
+        Estudiante sel = obtenerSeleccionado(); // Alumno actual del combo.
+        if (sel == null) { // Sin selección...
+            lblInfoEstudiante.setText("Sin estudiantes que coincidan con la búsqueda."); // ...avisa.
+            return; // Nada más que pintar.
+        } // Fin de validación.
+        StringBuilder info = new StringBuilder(); // Texto que se va armando.
+        info.append(sel.getNombreCompleto()); // Nombre.
+        info.append("  \u00b7  ").append(nivelTexto(sel.getNivel())); // Nivel: Superior o Media Superior.
+        info.append("  \u00b7  ").append(tipoCompleto(sel.getTipoServicio())); // Qué está realizando.
+        info.append("  \u00b7  Folio ").append(sel.getId()); // Folio de este servicio.
+        if (sel.getEscuela() != null && !sel.getEscuela().isEmpty()) { // Si tiene escuela...
+            info.append("  \u00b7  ").append(sel.getEscuela()); // ...escuela.
+        } // Fin de escuela.
+        info.append("  \u00b7  Horas: ").append(formatoHoras(sel.getHorasAcumuladas()))
+                .append(" de ").append(sel.getHorasRequeridas()); // Avance de horas.
+        info.append("  \u00b7  Estado: ").append("FINALIZADO".equals(sel.getEstado()) ? "Finalizado" : "Activo"); // Estado.
+        lblInfoEstudiante.setText(info.toString()); // Pinta la línea completa.
+    } // Fin de actualizarInfo.
+
+    // Borra la tabla y el total cuando cambia el alumno seleccionado.
+    private void limpiarTabla() { // Evita confundir movimientos de otro folio.
+        if (modelo != null) { modelo.setRowCount(0); } // Tabla vacía.
+        listaAsistencias = null; // Ya no hay consulta válida para Vista Previa.
+        if (lblTotal != null) { lblTotal.setText("Total del periodo: -"); } // Total reiniciado.
+    } // Fin de limpiarTabla.
 
     // Consulta los movimientos según filtros y rellena la tabla.
     private void consultar() { // Ejecuta la consulta.
