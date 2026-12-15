@@ -80,6 +80,11 @@ public class DialogoAyuda extends JDialog { // Hereda de JDialog (modal).
         "   - Se ve el borde de la hoja y los margenes. Al arrastrar, el bloque\n" + // Borde y márgenes.
         "     se pega solo a bordes y centros cercanos y sale una linea guia.\n" + // Guías de alineación.
         "   - Deshacer (Ctrl+Z) y Rehacer (Ctrl+Y), tambien con botones.\n" + // Deshacer y rehacer.
+        "   - Duplicar (Ctrl+D) copia el bloque; Al frente / Atras cambian\n" + // Duplicar y capas.
+        "     su capa cuando un bloque tapa a otro.\n" + // Capas.
+        "   - Flechas del teclado: mueven el bloque de 1 en 1 (Shift: 10).\n" + // Flechas.
+        "   - Zoom - / Zoom + acercan o alejan la hoja; la barra de botones\n" + // Zoom.
+        "     se desliza de lado si no caben todas las herramientas.\n" + // Barra deslizable.
         "   - Restablecer: vuelve al diseno de fabrica (se puede deshacer).\n" + // Restablecer diseño.
         "   - El diseno se guarda solo al cerrar el disenador, en la carpeta\n" + // Guardado automático.
         "     disenos/ junto a datos/.\n\n" + // Carpeta de diseños.

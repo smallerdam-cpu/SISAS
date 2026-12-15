@@ -55,6 +55,9 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
     private Runnable alCambiarSeleccion; // Aviso al cambiar la selección.
     private final HistorialDiseno historial = new HistorialDiseno(); // Deshacer y rehacer.
     private boolean arrastrando = false; // Si ya se guardó el antes de este arrastre.
+    private long ultimaFlecha = 0; // Momento del último movimiento con flechas.
+    private ElementoOficio bloqueFlecha; // Bloque que se está moviendo con flechas.
+    private double zoom = 1.0; // Acercamiento del diseñador (1.0 = 100%).
     private boolean editable = true; // El diseñador edita; la vista previa no.
     private Integer guiaX; // Línea guía vertical al arrastrar (null si ninguna).
     private Integer guiaY; // Línea guía horizontal al arrastrar (null si ninguna).
@@ -65,6 +68,7 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
     public PanelDisenoOficio() { // Constructor.
         setPreferredSize(new Dimension(ANCHO, ALTO)); // Tamaño de la hoja.
         setBackground(Color.WHITE); // Fondo blanco.
+        setFocusable(true); // Recibe las flechas del teclado al hacer clic.
         List<ElementoOficio> guardado = DisenoOficioArchivo.cargar(); // Diseño guardado.
         this.elementos = (guardado == null || guardado.isEmpty()) ? crearDisenoBase() : guardado; // Guardado o base.
         this.membrete = cargarMembrete(); // Carga el PNG del membrete.
@@ -77,17 +81,18 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
                 if (!editable) {
                     return;
                 } // Vista previa: no edita.
-                seleccionado = buscarEn(e.getX(), e.getY()); // Bloque bajo el clic.
+                requestFocusInWindow(); // El teclado (flechas) va al lienzo.
+                seleccionado = buscarEn(coordX(e), coordY(e)); // Bloque bajo el clic.
                 if (seleccionado == null) {
                     modo = "NADA";
                 } // Clic en vacío.
-                else if (enManija(seleccionado, e.getX(), e.getY())) {
+                else if (enManija(seleccionado, coordX(e), coordY(e))) {
                     modo = "TAMANIO";
                 } // Clic en la manija.
                 else {
                     modo = "MOVER";
-                    difX = e.getX() - seleccionado.getX();
-                    difY = e.getY() - seleccionado.getY();
+                    difX = coordX(e) - seleccionado.getX();
+                    difY = coordY(e) - seleccionado.getY();
                 } // Clic en el bloque.
                 repaint(); // Redibuja la selección.
                 avisarSeleccion(); // Avisa a la ventana.
@@ -99,7 +104,7 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
                     return;
                 } // Vista previa: no edita.
                 if (e.getClickCount() == 2) { // Doble clic.
-                    ElementoOficio el = buscarEn(e.getX(), e.getY()); // Bloque bajo el clic.
+                    ElementoOficio el = buscarEn(coordX(e), coordY(e)); // Bloque bajo el clic.
                     if (el != null && "TEXTO".equals(el.getTipo())) {
                         editarTexto(el);
                     } // Edita el texto.
@@ -126,8 +131,8 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
                 } // Nada seleccionado.
                 if (!arrastrando) { registrarHistorial(); arrastrando = true; } // Guarda el antes una sola vez.
                 if ("MOVER".equals(modo)) { // Mover...
-                    seleccionado.setX(e.getX() - difX); // Nueva izquierda.
-                    seleccionado.setY(e.getY() - difY); // Nueva arriba.
+                    seleccionado.setX(coordX(e) - difX); // Nueva izquierda.
+                    seleccionado.setY(coordY(e) - difY); // Nueva arriba.
                     GuiaAlineacion.Resultado ajuste = GuiaAlineacion.ajustar(seleccionado, elementos,
                             METAS_X, METAS_Y); // Se pega a bordes y centros cercanos.
                     seleccionado.setX(ajuste.x); // Izquierda ajustada.
@@ -135,8 +140,8 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
                     guiaX = ajuste.guiaX; // Guía vertical activa.
                     guiaY = ajuste.guiaY; // Guía horizontal activa.
                 } else if ("TAMANIO".equals(modo)) { // Cambiar tamaño...
-                    seleccionado.setAncho(Math.max(20, e.getX() - seleccionado.getX())); // Nuevo ancho.
-                    seleccionado.setAlto(Math.max(20, e.getY() - seleccionado.getY())); // Nuevo alto.
+                    seleccionado.setAncho(Math.max(20, coordX(e) - seleccionado.getX())); // Nuevo ancho.
+                    seleccionado.setAlto(Math.max(20, coordY(e) - seleccionado.getY())); // Nuevo alto.
                 } // Fin del modo.
                 repaint(); // Redibuja mientras se arrastra.
             } // Fin de mouseDragged.
@@ -367,6 +372,37 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
         avisarSeleccion(); // Avisa a la ventana.
     } // Fin de duplicarSeleccionado.
 
+    // Mueve el bloque seleccionado con las flechas (1 px, o 10 con Shift).
+    private void moverConFlecha(int dx, int dy) { // Ajuste fino con teclado.
+        if (!editable || seleccionado == null) { return; } // Nada que mover.
+        long ahora = System.currentTimeMillis(); // Momento actual.
+        if (bloqueFlecha != seleccionado || ahora - ultimaFlecha > 1000) { // Ráfaga nueva...
+            registrarHistorial(); // ...guarda el antes una sola vez.
+            bloqueFlecha = seleccionado; // Bloque de esta ráfaga.
+        } // Fin de ráfaga nueva.
+        ultimaFlecha = ahora; // Marca el momento.
+        seleccionado.setX(seleccionado.getX() + dx); // Mueve en X.
+        seleccionado.setY(seleccionado.getY() + dy); // Mueve en Y.
+        repaint(); // Redibuja.
+    } // Fin de moverConFlecha.
+
+    // Cambia el acercamiento del diseñador (0.5 a 2.0; no afecta el diseño).
+    public void setZoom(double zoom) { // Zoom nuevo.
+        this.zoom = Math.max(0.5, Math.min(2.0, zoom)); // Entre 50% y 200%.
+        setPreferredSize(new Dimension((int) (ANCHO * this.zoom), (int) (ALTO * this.zoom))); // Tamaño en pantalla.
+        revalidate(); // Avisa al desplazamiento.
+        repaint(); // Redibuja.
+    } // Fin de setZoom.
+
+    // Devuelve el acercamiento actual (1.0 = 100%).
+    public double getZoom() { return zoom; } // Zoom actual.
+
+    // Coordenada X del ratón en la hoja, ya dividida entre el zoom.
+    private int coordX(MouseEvent e) { return (int) (e.getX() / zoom); } // X de la hoja.
+
+    // Coordenada Y del ratón en la hoja, ya dividida entre el zoom.
+    private int coordY(MouseEvent e) { return (int) (e.getY() / zoom); } // Y de la hoja.
+
     // Dice si hay un cambio que deshacer (para el botón de la ventana).
     public boolean puedeDeshacer() { return historial.puedeDeshacer(); } // Hay paso atrás.
 
@@ -387,6 +423,24 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
             @Override
             public void actionPerformed(ActionEvent e) { duplicarSeleccionado(); } // Duplica el bloque.
         }); // Fin de la acción.
+        // Flechas: mueven el bloque seleccionado (con Shift, de 10 en 10).
+        String[] teclas = { "UP", "DOWN", "LEFT", "RIGHT" }; // Flechas del teclado.
+        int[][] pasos = { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 } }; // Paso de cada flecha.
+        for (int i = 0; i < teclas.length; i++) { // Cada flecha.
+            final int dx = pasos[i][0]; // Paso en X.
+            final int dy = pasos[i][1]; // Paso en Y.
+            getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(teclas[i]), "flecha" + teclas[i]); // Flecha sola.
+            getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke("shift " + teclas[i]),
+                    "flechaRapida" + teclas[i]); // Flecha con Shift.
+            getActionMap().put("flecha" + teclas[i], new AbstractAction() { // Acción flecha.
+                @Override
+                public void actionPerformed(ActionEvent e) { moverConFlecha(dx, dy); } // Mueve 1 px.
+            }); // Fin de la acción.
+            getActionMap().put("flechaRapida" + teclas[i], new AbstractAction() { // Acción flecha rápida.
+                @Override
+                public void actionPerformed(ActionEvent e) { moverConFlecha(dx * 10, dy * 10); } // Mueve 10 px.
+            }); // Fin de la acción.
+        } // Fin de flechas.
         getActionMap().put("rehacer", new AbstractAction() { // Acción rehacer.
             @Override
             public void actionPerformed(ActionEvent e) { rehacer(); } // Rehace el cambio deshecho.
@@ -432,6 +486,7 @@ public class PanelDisenoOficio extends JPanel { // Hereda de JPanel.
     protected void paintComponent(Graphics g) { // Dibujo.
         super.paintComponent(g); // Limpia el panel.
         Graphics2D g2 = (Graphics2D) g; // Dibujo con giro.
+        if (editable && zoom != 1.0) { g2.scale(zoom, zoom); } // Acercamiento del diseñador.
         if (membrete != null) {
             g2.drawImage(membrete, 0, 0, ANCHO, ALTO, this);
         } // Membrete a toda la hoja.

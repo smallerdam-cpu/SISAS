@@ -155,6 +155,8 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-14 - PASO 122: la hoja de reporte ya no imprime "null" en CURP ni escuela cuando el dato no se capturó.
 -2026-12-14 - PASO 123: Ayuda reescrita con todas las funciones actuales (kiosco, oficios, credencial, diseñadores, respaldo e importador).
 -2026-12-14 - PASO 124: duplicar bloque (Ctrl+D) y capas Al frente/Atrás en los tres diseñadores.
+-2026-12-14 - PASO 125: flechas del teclado mueven el bloque seleccionado (1 px, Shift 10 px) en los tres diseñadores.
+-2026-12-14 - PASO 126: zoom 50%-200% y barra de herramientas con desplazamiento horizontal en los tres diseñadores; Ayuda con duplicar, capas, flechas y zoom.
 
 ## Creador
 

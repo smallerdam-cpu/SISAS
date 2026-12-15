@@ -35,6 +35,7 @@ public class VentanaDisenoCredencial extends JFrame { // Hereda de JFrame.
     private JToggleButton btnNegrita; // Negrita (N).
     private JButton btnDeshacer; // Deshacer (Ctrl+Z).
     private JButton btnRehacer; // Rehacer (Ctrl+Y).
+    private JLabel lblZoom; // Porcentaje de acercamiento.
 
     // Constructor: arma la ventana con la barra y el lienzo.
     public VentanaDisenoCredencial() { // Sin parámetros.
@@ -71,6 +72,14 @@ public class VentanaDisenoCredencial extends JFrame { // Hereda de JFrame.
         barra.add(btnDuplicar); // Agrega duplicar.
         barra.add(btnFrente); // Agrega al frente.
         barra.add(btnAtras); // Agrega atrás.
+        JButton btnZoomMenos = new JButton("Zoom -"); // Botón alejar.
+        btnZoomMenos.setToolTipText("Alejar la hoja"); // Ayuda del botón.
+        lblZoom = new JLabel("100%"); // Porcentaje actual.
+        JButton btnZoomMas = new JButton("Zoom +"); // Botón acercar.
+        btnZoomMas.setToolTipText("Acercar la hoja"); // Ayuda del botón.
+        barra.add(btnZoomMenos); // Agrega zoom menos.
+        barra.add(lblZoom); // Agrega porcentaje.
+        barra.add(btnZoomMas); // Agrega zoom más.
 
         barra.add(new JLabel("Texto:")); // Etiqueta de texto.
         cmbAlineacion = new JComboBox<>(new String[]{"IZQUIERDA", "CENTRO", "DERECHA", "JUSTIFICADO"}); // Alineaciones.
@@ -83,8 +92,12 @@ public class VentanaDisenoCredencial extends JFrame { // Hereda de JFrame.
         barra.add(cmbColor); // Agrega color.
         barra.add(btnNegrita); // Agrega negrita.
 
-        JLabel lblAyuda = new JLabel("Clic: seleccionar. Arrastrar: mover. Esquina inferior derecha: tamaño. Doble clic en un texto: editarlo. Ctrl+Z: deshacer. La foto se ve como recuadro gris y se llena al imprimir."); // Ayuda.
-        add(barra, BorderLayout.NORTH); // Barra arriba.
+        JLabel lblAyuda = new JLabel("Clic: seleccionar. Arrastrar: mover. Esquina inferior derecha: tamaño. Doble clic en un texto: editarlo. Ctrl+Z: deshacer. Flechas: mover fino. La foto se ve como recuadro gris y se llena al imprimir."); // Ayuda.
+        JScrollPane barraScroll = new JScrollPane(barra, // Barra con desplazamiento.
+                JScrollPane.VERTICAL_SCROLLBAR_NEVER, // Sin desplazamiento vertical.
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED); // Horizontal si no caben los botones.
+        barraScroll.setBorder(null); // Sin borde extra.
+        add(barraScroll, BorderLayout.NORTH); // Barra arriba, deslizable.
         add(new JScrollPane(panel), BorderLayout.CENTER); // Lienzo con desplazamiento.
         add(lblAyuda, BorderLayout.SOUTH); // Ayuda abajo.
 
@@ -173,6 +186,22 @@ public class VentanaDisenoCredencial extends JFrame { // Hereda de JFrame.
             } // Fin de actionPerformed.
         }); // Fin del listener.
 
+        btnZoomMenos.addActionListener(new ActionListener() { // Escucha clic en zoom menos.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                panel.setZoom(panel.getZoom() / 1.25); // Aleja un paso.
+                actualizarZoom(); // Muestra el porcentaje.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
+        btnZoomMas.addActionListener(new ActionListener() { // Escucha clic en zoom más.
+            @Override
+            public void actionPerformed(ActionEvent e) { // Al hacer clic...
+                panel.setZoom(panel.getZoom() * 1.25); // Acerca un paso.
+                actualizarZoom(); // Muestra el porcentaje.
+            } // Fin de actionPerformed.
+        }); // Fin del listener.
+
         addWindowListener(new WindowAdapter() { // Al cerrar la ventana...
             @Override
             public void windowClosing(WindowEvent e) { // ...guarda el diseño solo.
@@ -233,6 +262,11 @@ public class VentanaDisenoCredencial extends JFrame { // Hereda de JFrame.
         } // Fin de si es texto.
         actualizarBotonesHistorial(); // Sincroniza deshacer/rehacer.
     } // Fin de actualizarControlesTexto.
+
+    // Muestra el porcentaje de acercamiento actual junto a los botones Zoom.
+    private void actualizarZoom() { // Sincroniza porcentaje.
+        lblZoom.setText(Math.round(panel.getZoom() * 100) + "%"); // Porcentaje redondo.
+    } // Fin de actualizarZoom.
 
     // Activa o desactiva Deshacer/Rehacer según el historial del panel.
     private void actualizarBotonesHistorial() { // Sincroniza botones.
