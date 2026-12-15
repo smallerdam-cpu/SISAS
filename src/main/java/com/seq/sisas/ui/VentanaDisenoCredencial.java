@@ -4,12 +4,17 @@ import com.seq.sisas.modelo.ElementoOficio; // Bloque del diseño.
 import com.seq.sisas.utilidad.RutasDiseno; // Carpeta de diseños.
 import java.awt.BorderLayout; // Diseño principal.
 import java.awt.Dimension; // Medida de la barra de herramientas.
+import java.awt.Insets; // Márgenes internos de botones.
+import java.awt.Font; // Fuente de las etiquetas de grupo.
+import java.awt.Component; // Controles de cada grupo.
+import java.awt.Color; // Color de etiquetas y separadores.
 import java.awt.FlowLayout; // Fila de botones.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
 import java.awt.event.WindowAdapter; // Escucha el cierre de la ventana.
 import java.awt.event.WindowEvent; // Evento de cierre.
 import java.io.File; // Archivo de imagen.
+import javax.swing.BorderFactory; // Separadores entre grupos.
 import javax.swing.JButton; // Botón.
 import javax.swing.JComboBox; // Lista desplegable.
 import javax.swing.JFileChooser; // Selector de archivos.
@@ -46,62 +51,54 @@ public class VentanaDisenoCredencial extends JFrame { // Hereda de JFrame.
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Cierra solo esta ventana.
         panel = new PanelDisenoCredencial(); // Crea el lienzo.
 
-        JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT)); // Fila de botones.
+        // Botones de la cinta de herramientas (estilo Word, por grupos).
         JButton btnAgregar = new JButton("Agregar imagen"); // Botón agregar.
         JButton btnRotar = new JButton("Rotar"); // Botón rotar.
         JButton btnEliminar = new JButton("Eliminar"); // Botón eliminar.
         JButton btnGuardar = new JButton("Guardar diseño"); // Botón guardar.
-        barra.add(btnAgregar); // Agrega agregar.
-        barra.add(btnRotar); // Agrega rotar.
-        barra.add(btnEliminar); // Agrega eliminar.
-        barra.add(btnGuardar); // Agrega guardar.
         btnDeshacer = new JButton("Deshacer"); // Botón deshacer.
         btnDeshacer.setToolTipText("Deshacer el último cambio (Ctrl+Z)"); // Ayuda del botón.
         btnRehacer = new JButton("Rehacer"); // Botón rehacer.
         btnRehacer.setToolTipText("Rehacer el cambio deshecho (Ctrl+Y)"); // Ayuda del botón.
         JButton btnRestablecer = new JButton("Restablecer"); // Botón diseño de fábrica.
         btnRestablecer.setToolTipText("Volver al diseño de fábrica (se puede deshacer)"); // Ayuda del botón.
-        barra.add(btnDeshacer); // Agrega deshacer.
-        barra.add(btnRehacer); // Agrega rehacer.
-        barra.add(btnRestablecer); // Agrega restablecer.
         JButton btnDuplicar = new JButton("Duplicar"); // Botón duplicar bloque.
         btnDuplicar.setToolTipText("Duplicar el bloque seleccionado (Ctrl+D)"); // Ayuda del botón.
         JButton btnFrente = new JButton("Al frente"); // Botón capa superior.
         btnFrente.setToolTipText("Traer el bloque seleccionado al frente de todos"); // Ayuda del botón.
         JButton btnAtras = new JButton("Atrás"); // Botón capa inferior.
         btnAtras.setToolTipText("Enviar el bloque seleccionado atrás de todos"); // Ayuda del botón.
-        barra.add(btnDuplicar); // Agrega duplicar.
-        barra.add(btnFrente); // Agrega al frente.
-        barra.add(btnAtras); // Agrega atrás.
         JButton btnZoomMenos = new JButton("Zoom -"); // Botón alejar.
         btnZoomMenos.setToolTipText("Alejar la hoja"); // Ayuda del botón.
         lblZoom = new JLabel("100%"); // Porcentaje actual.
         JButton btnZoomMas = new JButton("Zoom +"); // Botón acercar.
         btnZoomMas.setToolTipText("Acercar la hoja"); // Ayuda del botón.
-        barra.add(btnZoomMenos); // Agrega zoom menos.
-        barra.add(lblZoom); // Agrega porcentaje.
-        barra.add(btnZoomMas); // Agrega zoom más.
-
-        barra.add(new JLabel("Texto:")); // Etiqueta de texto.
         cmbAlineacion = new JComboBox<>(new String[]{"IZQUIERDA", "CENTRO", "DERECHA", "JUSTIFICADO"}); // Alineaciones.
-        cmbTamano = new JComboBox<>(new String[]{"8", "10", "12", "13", "14", "16", "18", "19", "20", "22", "24", "28", "32", "38"}); // Tamaños.
+        cmbTamano = new JComboBox<>(new String[]{"8", "10", "12", "14", "16", "18", "20", "24", "28", "32"}); // Tamaños.
         cmbColor = new JComboBox<>(new String[]{"NEGRO", "ROJO", "DORADO"}); // Colores.
         btnNegrita = new JToggleButton("N"); // Botón negrita.
         btnNegrita.setToolTipText("Negrita"); // Ayuda del botón.
-        barra.add(cmbAlineacion); // Agrega alineación.
-        barra.add(cmbTamano); // Agrega tamaño.
-        barra.add(cmbColor); // Agrega color.
-        barra.add(btnNegrita); // Agrega negrita.
+        for (JButton boton : new JButton[]{btnAgregar, btnRotar, btnEliminar, btnGuardar, btnDeshacer,
+                btnRehacer, btnRestablecer, btnDuplicar, btnFrente, btnAtras, btnZoomMenos, btnZoomMas}) { // Cada botón.
+            boton.setMargin(new Insets(3, 8, 3, 8)); // Botones compactos tipo cinta.
+        } // Fin de botones.
+
+        JPanel cinta = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0)); // Cinta estilo Word.
+        cinta.add(grupo("Archivo", btnGuardar, btnRestablecer)); // Grupo Archivo.
+        cinta.add(grupo("Editar", btnDeshacer, btnRehacer, btnDuplicar, btnEliminar)); // Grupo Editar.
+        cinta.add(grupo("Bloque", btnAgregar, btnRotar, btnFrente, btnAtras)); // Grupo Bloque.
+        cinta.add(grupo("Texto", cmbAlineacion, cmbTamano, cmbColor, btnNegrita)); // Grupo Texto.
+        cinta.add(grupo("Vista", btnZoomMenos, lblZoom, btnZoomMas)); // Grupo Vista.
 
         JLabel lblAyuda = new JLabel("Clic: seleccionar. Arrastrar: mover. Esquina inferior derecha: tamaño. Doble clic en un texto: editarlo. Ctrl+Z: deshacer. Flechas: mover fino. La foto se ve como recuadro gris y se llena al imprimir."); // Ayuda.
-        JScrollPane barraScroll = new JScrollPane(barra, // Barra con desplazamiento.
+        JScrollPane cintaScroll = new JScrollPane(cinta, // Cinta con desplazamiento.
                 JScrollPane.VERTICAL_SCROLLBAR_NEVER, // Sin desplazamiento vertical.
-                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED); // Horizontal si no caben los botones.
-        barraScroll.setBorder(null); // Sin borde extra.
-        barraScroll.setPreferredSize(new Dimension(0, // Alto fijo de la barra:
-                barra.getPreferredSize().height // ...botones completos...
-                + barraScroll.getHorizontalScrollBar().getPreferredSize().height + 4)); // ...más su desplazamiento.
-        add(barraScroll, BorderLayout.NORTH); // Barra arriba, deslizable.
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED); // Horizontal si no caben los grupos.
+        cintaScroll.setBorder(null); // Sin borde extra.
+        cintaScroll.setPreferredSize(new Dimension(0, // Alto fijo de la cinta:
+                cinta.getPreferredSize().height // ...grupos completos...
+                + cintaScroll.getHorizontalScrollBar().getPreferredSize().height + 4)); // ...más su desplazamiento.
+        add(cintaScroll, BorderLayout.NORTH); // Cinta arriba, deslizable.
         add(new JScrollPane(panel), BorderLayout.CENTER); // Lienzo con desplazamiento.
         add(lblAyuda, BorderLayout.SOUTH); // Ayuda abajo.
 
@@ -249,6 +246,20 @@ public class VentanaDisenoCredencial extends JFrame { // Hereda de JFrame.
             } // Fin de actionPerformed.
         }); // Fin del listener.
     } // Fin del constructor.
+
+    // Arma un grupo de la cinta estilo Word: botones arriba, nombre abajo.
+    private JPanel grupo(String titulo, Component... controles) { // Grupo de herramientas.
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 2)); // Fila de botones.
+        for (Component control : controles) { botones.add(control); } // Agrega cada control.
+        JLabel etiqueta = new JLabel(titulo, JLabel.CENTER); // Nombre del grupo.
+        etiqueta.setFont(new Font("Segoe UI", Font.PLAIN, 11)); // Letra chica.
+        etiqueta.setForeground(new Color(110, 110, 110)); // Gris suave.
+        JPanel grupo = new JPanel(new BorderLayout()); // Grupo completo.
+        grupo.add(botones, BorderLayout.CENTER); // Botones arriba.
+        grupo.add(etiqueta, BorderLayout.SOUTH); // Nombre abajo.
+        grupo.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, new Color(200, 200, 200))); // Separador.
+        return grupo; // Devuelve el grupo.
+    } // Fin de grupo.
 
     // Actualiza los controles de texto según el bloque seleccionado.
     private void actualizarControlesTexto() { // Sincroniza.
