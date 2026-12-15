@@ -136,10 +136,10 @@ public class PanelHojaReporte extends JPanel { // Panel con dibujo personalizado
         int y = 150; // Cursor vertical inicial de datos.
         g2.drawString("Nombre: " + estudiante.getNombreCompleto(), 40, y);
         y += 20; // Nombre.
-        g2.drawString("CURP: " + estudiante.getCurp(), 40, y); // CURP a la izquierda.
+        g2.drawString("CURP: " + (estudiante.getCurp() == null ? "" : estudiante.getCurp()), 40, y); // CURP a la izquierda (vacía si no se capturó).
         g2.drawString("Folio: " + estudiante.getId(), 420, y);
         y += 20; // Folio a la derecha.
-        g2.drawString("Escuela: " + estudiante.getEscuela(), 40, y);
+        g2.drawString("Escuela: " + (estudiante.getEscuela() == null ? "" : estudiante.getEscuela()), 40, y); // Escuela (vacía si falta).
         y += 20; // Escuela.
         g2.drawString("Nivel: " + (estudiante.getNivel() == null ? "" : estudiante.getNivel()), 40, y); // Nivel a la
                                                                                                         // izquierda.
