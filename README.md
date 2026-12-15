@@ -160,6 +160,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-14 - PASO 127: la barra de herramientas de los diseñadores ya no corta los botones.
 -2026-12-14 - PASO 128: cinta de herramientas estilo Word (Archivo, Editar, Bloque, Texto, Vista) en los tres diseñadores.
 -2026-12-14 - PASO 129: todas las tablas con filas alternadas blanco/azul claro estilo Excel y encabezado azul.
+-2026-12-14 - Version 1.0.6: diseños en disenos/ con guardado al cerrar, oficio de liberación corregido, kiosco maximizado sin congelamientos, Reportes y monitor claros, detalle de Auditoría, icono del escudo, hoja sin CURP null, Ayuda actualizada, diseñadores con guías, deshacer/rehacer, restablecer, capas, duplicar, flechas, zoom, cinta estilo Word y tablas estilo Excel.
 
 ## Creador
 
