@@ -162,7 +162,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-14 - PASO 129: todas las tablas con filas alternadas blanco/azul claro estilo Excel y encabezado azul.
 -2026-12-14 - Version 1.0.6: diseños en disenos/ con guardado al cerrar, oficio de liberación corregido, kiosco maximizado sin congelamientos, Reportes y monitor claros, detalle de Auditoría, icono del escudo, hoja sin CURP null, Ayuda actualizada, diseñadores con guías, deshacer/rehacer, restablecer, capas, duplicar, flechas, zoom, cinta estilo Word y tablas estilo Excel.
 -2026-12-15 - PASO 131: oficio de liberación con etiqueta carrera/especialidad y matrícula/control en todas las PCs; departamento y horario se recuerdan.
--2026-12-15 - Version 1.0.7: oficio de liberación con etiquetas completas en todas las PCs y departamento/horario recordados.
+-2026-12-15 - Version 1.0.7: oficio de liberación con etiquetas completas en todas las PCs y departamento/horario recordados-2026-12-16 - PASO 132: menús en orden de proceso (Gestión, Asistencia, Reportes, Diseños, Administración, Ayuda, Salir) y panel principal con encabezado, escudo y barra de estado estilo SIOSAD.
 
 ## Creador
 

@@ -4,6 +4,17 @@ import com.seq.sisas.modelo.Administrador; // Entidad del admin logueado.
 import com.seq.sisas.modelo.Estudiante; // Entidad alumno.
 import com.seq.sisas.servicio.ServicioEstudiante; // Lógica de alumnos.
 import java.awt.BorderLayout; // Diseño principal.
+import java.awt.Color; // Colores del panel.
+import java.awt.Font; // Fuentes del panel.
+import java.awt.Image; // Escudo del panel.
+import java.time.LocalDate; // Fecha de hoy.
+import java.time.format.DateTimeFormatter; // Formato de fecha.
+import java.util.Locale; // Español para la fecha.
+import javax.swing.BorderFactory; // Bordes del panel.
+import javax.swing.Box; // Espacios del panel.
+import javax.swing.BoxLayout; // Apilado vertical.
+import javax.swing.ImageIcon; // Icono del escudo.
+import javax.swing.JPanel; // Contenedores del panel.
 import java.awt.event.ActionEvent; // Evento de clic.
 import java.awt.event.ActionListener; // Escuchador de clics.
 import javax.swing.JFrame; // Ventana.
@@ -35,7 +46,8 @@ public class VentanaPrincipal extends JFrame { // Hereda de JFrame.
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Cierra todo al salir.
         // setLocationRelativeTo(null); // Centra en pantalla.
 
-        // --- Barra de menú superior: todas las opciones al lado de Ayuda ---
+        // --- Barra de menú superior en orden de proceso, estilo SIOSAD (PASO 132):
+        // Gestión, Asistencia, Reportes, Diseños, Administración, Ayuda, Salir.
         JMenuBar barraMenu = new JMenuBar(); // Barra estilo SIOSAD.
 
         JMenu menuGestion = new JMenu("Gestión"); // Menú de gestión.
@@ -43,25 +55,36 @@ public class VentanaPrincipal extends JFrame { // Hereda de JFrame.
         menuGestion.add(itemGestion); // Agrega la opción al menú.
         JMenuItem itemActivos = new JMenuItem("Estudiantes activos el día de hoy"); // Opción que abre el monitor del día.
         menuGestion.add(itemActivos); // Agrega la opción al menú.
+        menuGestion.addSeparator(); // Separador.
+        JMenuItem itemInstituciones = new JMenuItem("Gestión de Prepas y Universidades"); // Opción que abre el módulo de planteles.
+        menuGestion.add(itemInstituciones); // Agrega la opción al menú.
 
         JMenu menuAsistencia = new JMenu("Asistencia"); // Menú de asistencia.
         JMenuItem itemAsistencia = new JMenuItem("Registro de Asistencia (Kiosco)"); // Opción que abre el kiosco.
         menuAsistencia.add(itemAsistencia); // Agrega la opción al menú.
 
         JMenu menuReportes = new JMenu("Reportes"); // Menú de reportes.
-        JMenuItem itemReportes = new JMenuItem("Reportes"); // Opción que abre reportes.
+        JMenuItem itemReportes = new JMenuItem("Hoja de asistencia por alumno"); // Opción que abre reportes.
         menuReportes.add(itemReportes); // Agrega la opción al menú.
 
-        JMenuItem itemConfig = new JMenuItem("Configuración de Firma y Cargo"); // Opción para editar directora sin
-                                                                                // reinstalar.
-        menuReportes.add(itemConfig); // Agrega la opción al menú Reportes.
-
+        JMenu menuDisenos = new JMenu("Diseños"); // Menú de diseñadores.
         JMenuItem itemDisenoOficio = new JMenuItem("Diseñar Oficio de Aceptación"); // Opción para diseñar el oficio.
-        menuReportes.add(itemDisenoOficio); // Agrega la opción al menú Reportes.
+        menuDisenos.add(itemDisenoOficio); // Agrega la opción al menú.
         JMenuItem itemDisenoOficioLiberacion = new JMenuItem("Diseñar Oficio de Liberación"); // Opción para diseñar el oficio de liberación.
-        menuReportes.add(itemDisenoOficioLiberacion); // Agrega la opción al menú Reportes.
+        menuDisenos.add(itemDisenoOficioLiberacion); // Agrega la opción al menú.
         JMenuItem itemDisenoCredencial = new JMenuItem("Diseñar Credencial"); // Opción para diseñar la credencial.
-        menuReportes.add(itemDisenoCredencial); // Agrega la opción al menú Reportes.
+        menuDisenos.add(itemDisenoCredencial); // Agrega la opción al menú.
+
+        JMenu menuAdmin = new JMenu("Administración"); // Menú de administración.
+        JMenuItem itemAdmins = new JMenuItem("Gestión de Administradores"); // Opción que abre el módulo.
+        menuAdmin.add(itemAdmins); // Agrega la opción al menú.
+        JMenuItem itemAuditoria = new JMenuItem("Visor de Auditoría"); // Opción que abre el historial.
+        menuAdmin.add(itemAuditoria); // Agrega la opción al menú.
+        menuAdmin.addSeparator(); // Separador.
+        JMenuItem itemRespaldo = new JMenuItem("Respaldo de Información"); // Opción que abre el módulo de respaldos.
+        menuAdmin.add(itemRespaldo); // Agrega la opción al menú.
+        JMenuItem itemConfig = new JMenuItem("Configuración de Firma y Cargo"); // Opción para editar directora sin reinstalar.
+        menuAdmin.add(itemConfig); // Agrega la opción al menú.
 
         JMenu menuAyuda = new JMenu("Ayuda"); // Menú de ayuda.
         JMenuItem itemAyuda = new JMenuItem("Ayuda"); // Opción manual en pantalla.
@@ -73,26 +96,13 @@ public class VentanaPrincipal extends JFrame { // Hereda de JFrame.
         JMenuItem itemCerrar = new JMenuItem("Cerrar Sesión"); // Opción que cierra la sesión.
         menuSalir.add(itemCerrar); // Agrega la opción al menú.
 
-        JMenu menuAdmin = new JMenu("Administración"); // Menú de administración de cuentas.
-        JMenuItem itemAdmins = new JMenuItem("Gestión de Administradores"); // Opción que abre el módulo.
-
-        JMenuItem itemAuditoria = new JMenuItem("Visor de Auditoría"); // Opción que abre el historial.
-        menuAdmin.add(itemAuditoria); // Agrega la opción al menú Administración.
-
-        JMenuItem itemRespaldo = new JMenuItem("Respaldo de Información"); // Opción que abre el módulo de respaldos.
-        menuAdmin.add(itemRespaldo); // Agrega la opción al menú Administración.
-
-        JMenuItem itemInstituciones = new JMenuItem("Gestion de prepas y Universidades"); // Opcion que abre el modulo
-        menuGestion.add(itemInstituciones); // Agrega la opción al menú.
-
-        menuAdmin.add(itemAdmins); // Agrega la opción al menú.
-        barraMenu.add(menuAdmin); // Coloca Administración antes de Ayuda.
-
-        barraMenu.add(menuGestion); // Coloca Gestión primero.
-        barraMenu.add(menuAsistencia); // Coloca Asistencia al lado.
-        barraMenu.add(menuReportes); // Coloca Reportes al lado.
-        barraMenu.add(menuAyuda); // Coloca Ayuda al lado.
-        barraMenu.add(menuSalir); // Coloca Salir al final.
+        barraMenu.add(menuGestion); // 1. Gestión.
+        barraMenu.add(menuAsistencia); // 2. Asistencia.
+        barraMenu.add(menuReportes); // 3. Reportes.
+        barraMenu.add(menuDisenos); // 4. Diseños.
+        barraMenu.add(menuAdmin); // 5. Administración.
+        barraMenu.add(menuAyuda); // 6. Ayuda.
+        barraMenu.add(menuSalir); // 7. Salir.
         setJMenuBar(barraMenu); // Instala la barra en la ventana.
 
         // --- Acciones de cada opción (abren el módulo directamente) ---
@@ -203,11 +213,57 @@ public class VentanaPrincipal extends JFrame { // Hereda de JFrame.
             } // Fin de actionPerformed.
         }); // Fin del listener.
 
-        // --- Zona central limpia: solo el saludo ---
-        JLabel lblBienvenida = new JLabel("Bienvenido, " + adminLogueado.getNombreCompleto(), JLabel.CENTER); // Saludo
-                                                                                                              // personalizado.
-        lblBienvenida.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 20)); // Fuente destacada.
-        add(lblBienvenida, BorderLayout.NORTH); // Saludo arriba; el resto de la ventana queda despejada.
+        // --- Panel principal estilo SIOSAD (PASO 132): encabezado con usuario,
+        // escudo al centro y barra de estado abajo. ---
+        String fechaHoy = LocalDate.now().format(
+                DateTimeFormatter.ofPattern("EEEE d 'de' MMMM 'de' yyyy", new Locale("es", "MX"))); // Fecha larga.
+        fechaHoy = Character.toUpperCase(fechaHoy.charAt(0)) + fechaHoy.substring(1); // Primera letra mayúscula.
+
+        JPanel encabezado = new JPanel(new BorderLayout()); // Encabezado del panel.
+        encabezado.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16)); // Margen interno.
+        JLabel lblBienvenida = new JLabel("Bienvenido, " + adminLogueado.getNombreCompleto()); // Saludo personalizado.
+        lblBienvenida.setFont(new Font("Segoe UI", Font.BOLD, 20)); // Fuente destacada.
+        lblBienvenida.setForeground(new Color(8, 30, 93)); // Azul marino del escudo.
+        encabezado.add(lblBienvenida, BorderLayout.WEST); // Usuario a la izquierda.
+        JLabel lblFecha = new JLabel(fechaHoy); // Fecha de hoy.
+        lblFecha.setFont(new Font("Segoe UI", Font.PLAIN, 14)); // Fuente normal.
+        encabezado.add(lblFecha, BorderLayout.EAST); // Fecha a la derecha.
+        add(encabezado, BorderLayout.NORTH); // Encabezado arriba.
+
+        JPanel centro = new JPanel(); // Zona central.
+        centro.setLayout(new BoxLayout(centro, BoxLayout.Y_AXIS)); // Apila escudo y textos.
+        centro.add(Box.createVerticalGlue()); // Empuja el bloque al centro.
+        try { // Intenta cargar el escudo.
+            ImageIcon escudo = new ImageIcon(getClass().getResource("/imagenes/logo.png")); // Escudo oficial.
+            Image escalado = escudo.getImage().getScaledInstance(220, 220, Image.SCALE_SMOOTH); // Tamaño del panel.
+            JLabel lblEscudo = new JLabel(new ImageIcon(escalado)); // Etiqueta con el escudo.
+            lblEscudo.setAlignmentX(0.5f); // Centrado.
+            centro.add(lblEscudo); // Agrega el escudo.
+        } catch (Exception ex) { // Si falta el recurso, el panel sigue sin escudo.
+        } // Fin del escudo.
+        JLabel lblSistema = new JLabel("Sistema Integral de Seguimiento de Asistencia de Servicio Social"); // Nombre completo.
+        lblSistema.setFont(new Font("Segoe UI", Font.BOLD, 18)); // Fuente destacada.
+        lblSistema.setForeground(new Color(8, 30, 93)); // Azul marino del escudo.
+        lblSistema.setAlignmentX(0.5f); // Centrado.
+        centro.add(Box.createVerticalStrut(12)); // Espacio.
+        centro.add(lblSistema); // Agrega el nombre.
+        JLabel lblDependencia = new JLabel("Departamento de Gestión y Vinculación en Zona Norte"); // Dependencia.
+        lblDependencia.setFont(new Font("Segoe UI", Font.PLAIN, 14)); // Fuente normal.
+        lblDependencia.setAlignmentX(0.5f); // Centrado.
+        centro.add(Box.createVerticalStrut(4)); // Espacio.
+        centro.add(lblDependencia); // Agrega la dependencia.
+        centro.add(Box.createVerticalGlue()); // Empuja el bloque al centro.
+        add(centro, BorderLayout.CENTER); // Zona central.
+
+        JPanel barraEstado = new JPanel(new BorderLayout()); // Barra de estado estilo SIOSAD.
+        barraEstado.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(180, 198, 231)), // Línea superior azul.
+                BorderFactory.createEmptyBorder(4, 16, 4, 16))); // Margen interno.
+        JLabel lblUsuario = new JLabel("Usuario: " + adminLogueado.getNombreCompleto()); // Usuario en sesión.
+        barraEstado.add(lblUsuario, BorderLayout.WEST); // A la izquierda.
+        JLabel lblVersion = new JLabel("SISAS - Panel Principal"); // Identificación.
+        barraEstado.add(lblVersion, BorderLayout.EAST); // A la derecha.
+        add(barraEstado, BorderLayout.SOUTH); // Barra de estado abajo.
 
         // --- Aviso al arrancar: alumnos con datos incompletos por actualizar. ---
         try { // Intenta revisar los datos.
