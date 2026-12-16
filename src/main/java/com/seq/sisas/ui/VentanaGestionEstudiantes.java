@@ -25,6 +25,7 @@ import javax.swing.JOptionPane; // Diálogos.
 import javax.swing.JPanel; // Contenedor.
 import javax.swing.JScrollPane; // Barra de desplazamiento.
 import javax.swing.JTable; // Tabla visual.
+import javax.swing.JComboBox; // Filtros de consulta.
 import javax.swing.JTextField; // Barra de búsqueda.
 import javax.swing.event.DocumentEvent; // Evento de escritura.
 import javax.swing.event.DocumentListener; // Escuchador de escritura en vivo.
@@ -60,6 +61,10 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
     private DefaultTableModel modelo; // Modelo de datos de la tabla.
     private JTable tabla; // Tabla visual.
     private JTextField txtBuscar; // Barra de búsqueda por nombre/apellidos/CURP.
+    private JComboBox<String> cmbFiltroNivel; // Filtro de nivel (PASO 135).
+    private JComboBox<String> cmbFiltroTipo; // Filtro de tipo de servicio (PASO 135).
+    private JComboBox<String> cmbFiltroEstado; // Filtro de estado (PASO 135).
+    private JLabel lblConteo; // Cuántos alumnos cumplen los criterios.
     private List<Estudiante> listaActual; // Lista en memoria sincronizada con la tabla.
     private AsistenciaDAO asistenciaDAO; // Sesiones de asistencia (para la columna Asistencia).
 
@@ -76,10 +81,28 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
         txtBuscar = new JTextField(); // Campo de búsqueda sin columnas.
         txtBuscar.setPreferredSize(new Dimension(ANCHO_BUSCADOR, ALTO_CAMPO)); // Medida fija independiente de la
                                                                                // ventana.
-        JPanel panelBusqueda = new JPanel(new FlowLayout()); // Fila centrada que no estira.
+        // Criterios de búsqueda estilo Consulta Integral SIOSAD (PASO 135).
+        cmbFiltroNivel = new JComboBox<>(new String[] { "Todos", "Media Superior", "Superior" }); // Niveles.
+        cmbFiltroTipo = new JComboBox<>(
+                new String[] { "Todos", "Servicio", "Práctica", "Estadía", "Estancia" }); // Tipos.
+        cmbFiltroEstado = new JComboBox<>(new String[] { "Todos", "Activo", "Finalizado" }); // Estados.
+        lblConteo = new JLabel("Alumnos: 0"); // Conteo inicial.
+        JPanel panelBusqueda = new JPanel(new FlowLayout(FlowLayout.LEFT)); // Fila de criterios.
+        panelBusqueda.setBorder(javax.swing.BorderFactory.createTitledBorder("Criterios de búsqueda")); // Marco SIOSAD.
         panelBusqueda.add(new JLabel("Buscar (nombre, apellidos o CURP):")); // Etiqueta descriptiva.
         panelBusqueda.add(txtBuscar); // Agrega el campo de búsqueda.
-        add(panelBusqueda, BorderLayout.NORTH); // Barra arriba.
+        panelBusqueda.add(new JLabel("Nivel:")); // Etiqueta nivel.
+        panelBusqueda.add(cmbFiltroNivel); // Filtro nivel.
+        panelBusqueda.add(new JLabel("Tipo:")); // Etiqueta tipo.
+        panelBusqueda.add(cmbFiltroTipo); // Filtro tipo.
+        panelBusqueda.add(new JLabel("Estado:")); // Etiqueta estado.
+        panelBusqueda.add(cmbFiltroEstado); // Filtro estado.
+        panelBusqueda.add(lblConteo); // Conteo de resultados.
+        add(panelBusqueda, BorderLayout.NORTH); // Criterios arriba.
+        java.awt.event.ActionListener alFiltrar = e -> cargarDatos(); // Recarga al cambiar filtro.
+        cmbFiltroNivel.addActionListener(alFiltrar); // Escucha nivel.
+        cmbFiltroTipo.addActionListener(alFiltrar); // Escucha tipo.
+        cmbFiltroEstado.addActionListener(alFiltrar); // Escucha estado.
 
         // Modelo de tabla con celdas no editables.
         modelo = new DefaultTableModel() { // Subclase anónima del modelo.
@@ -362,6 +385,8 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
             } else { // Si hay texto...
                 listaActual = servicio.buscarEstudiantes(filtro); // ...carga coincidencias.
             } // Fin de evaluación de filtro.
+            listaActual.removeIf(e -> !cumpleCriterios(e)); // Filtros de consulta (PASO 135).
+            lblConteo.setText("Alumnos: " + listaActual.size()); // Conteo de resultados.
             modelo.setRowCount(0); // Limpia filas actuales.
             for (Estudiante e : listaActual) { // Recorre cada estudiante.
                 modelo.addRow(new Object[] { e.getId(), e.getNombreCompleto(), e.getEscuela(), tipoCorto(e.getTipoServicio()),
@@ -374,6 +399,18 @@ public class VentanaGestionEstudiantes extends JFrame { // Hereda de JFrame.
                     JOptionPane.ERROR_MESSAGE); // Muestra error.
         } // Fin del catch.
     } // Fin de cargarDatos.
+
+    // Dice si el alumno cumple los filtros de nivel, tipo y estado (PASO 135).
+    private boolean cumpleCriterios(Estudiante e) { // Filtros de consulta.
+        String nivel = (String) cmbFiltroNivel.getSelectedItem(); // Nivel elegido.
+        if (!"Todos".equals(nivel) && !nivel.equals(nivelCorto(e.getNivel()))) { return false; } // Nivel distinto.
+        String tipo = (String) cmbFiltroTipo.getSelectedItem(); // Tipo elegido.
+        if (!"Todos".equals(tipo) && !tipo.equals(tipoCorto(e.getTipoServicio()))) { return false; } // Tipo distinto.
+        String estado = (String) cmbFiltroEstado.getSelectedItem(); // Estado elegido.
+        if ("Activo".equals(estado) && !"ACTIVO".equals(e.getEstado())) { return false; } // No activo.
+        if ("Finalizado".equals(estado) && !"FINALIZADO".equals(e.getEstado())) { return false; } // No finalizado.
+        return true; // Cumple todos los criterios.
+    } // Fin de cumpleCriterios.
 
     // Dice si el alumno tiene una sesión abierta: "En Curso" o "Cerrada".
     private String asistenciaTexto(int estudianteId) { // Estado de la sesión.

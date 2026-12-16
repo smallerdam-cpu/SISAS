@@ -164,6 +164,8 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-15 - PASO 131: oficio de liberación con etiqueta carrera/especialidad y matrícula/control en todas las PCs; departamento y horario se recuerdan.
 -2026-12-15 - Version 1.0.7: oficio de liberación con etiquetas completas en todas las PCs y departamento/horario recordados-2026-12-16 - PASO 132: menús en orden de proceso (Gestión, Asistencia, Reportes, Diseños, Administración, Ayuda, Salir) y panel principal con encabezado, escudo y barra de estado estilo SIOSAD.
 -2026-12-16 - PASO 133: una sola ventana por módulo; si está minimizada, el menú la restaura en vez de duplicarla.
+-2026-12-16 - PASO 134: formulario Nuevo/Editar en cajas con marco y dos columnas, estilo Inscripción SIOSAD.
+-2026-12-16 - PASO 135: criterios de búsqueda en Gestión (nombre/CURP, nivel, tipo, estado y conteo), estilo Consulta Integral SIOSAD.
 
 ## Creador
 

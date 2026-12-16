@@ -95,7 +95,7 @@ public class DialogoEstudiante extends JFrame { // Hereda de JFrame (con minimiz
         this.servicioInstitucion = new ServicioInstitucion(); // Inicializa servicio de planteles.
 
         setTitle(existente == null ? "Registrar Estudiante" : "Editar Estudiante"); // Título según modo.
-        setSize(680, 760); // Tamaño inicial del diálogo.
+        setSize(860, 640); // Tamaño inicial: dos columnas estilo SIOSAD (PASO 134).
         setLocationRelativeTo(owner); // Centra sobre el padre.
 
         // --- Casillas con medida fija ---
@@ -256,36 +256,39 @@ public class DialogoEstudiante extends JFrame { // Hereda de JFrame (con minimiz
         panelFoto.add(btnFoto); // Botón a la izquierda.
         panelFoto.add(lblFotoEstado); // Estado a su derecha.
 
-        // --- Cuadrícula con GridBagLayout: nada se estira ---
-        JPanel panelCampos = new JPanel(new GridBagLayout()); // Diseño que mantiene tamaños.
-        GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
-        gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen uniforme.
+        // --- Secciones con marco y título, estilo SIOSAD Inscripción (PASO 134):
+        // campos en dos columnas dentro de cada caja. ---
+        JPanel panelCampos = new JPanel(); // Contenedor de secciones.
+        panelCampos.setLayout(new javax.swing.BoxLayout(panelCampos, javax.swing.BoxLayout.Y_AXIS)); // Apila secciones.
+        panelCampos.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 8, 8, 8)); // Margen externo.
 
-        // Sección 1: datos escolares.
-        agregarSeccion(panelCampos, gbc, 0, "Datos escolares"); // Título + línea.
-        agregarCampo(panelCampos, gbc, 2, "Nivel (*):", cmbNivel); // Nivel.
-        agregarCampo(panelCampos, gbc, 3, "Escuela (*):", cmbEscuela); // Escuela.
-        agregarCampo(panelCampos, gbc, 4, "Tipo (*):", cmbTipo); // Tipo.
-        agregarCampo(panelCampos, gbc, 5, "Matrícula:", txtMatricula); // Matrícula.
-        agregarCampo(panelCampos, gbc, 6, "Especialidad:", txtEspecialidad); // Especialidad.
-        agregarCampo(panelCampos, gbc, 7, "Fecha ingreso (*) aaaa-mm-dd:", txtFecha); // Fecha ingreso.
-        agregarCampo(panelCampos, gbc, 8, "Fecha fin (aaaa-mm-dd):", txtFechaFin); // Fecha fin.
-        agregarCampo(panelCampos, gbc, 9, "Horas requeridas (*):", txtHoras); // Horas.
+        JPanel secEscolares = seccion("Datos escolares"); // Caja 1.
+        campoEn(secEscolares, 0, 0, "Nivel (*):", cmbNivel); // Nivel.
+        campoEn(secEscolares, 0, 2, "Escuela (*):", cmbEscuela); // Escuela.
+        campoEn(secEscolares, 1, 0, "Tipo (*):", cmbTipo); // Tipo.
+        campoEn(secEscolares, 1, 2, "Matrícula:", txtMatricula); // Matrícula.
+        campoEn(secEscolares, 2, 0, "Especialidad:", txtEspecialidad); // Especialidad.
+        campoEn(secEscolares, 2, 2, "Horas requeridas (*):", txtHoras); // Horas.
+        campoEn(secEscolares, 3, 0, "Fecha ingreso (*):", txtFecha); // Fecha ingreso.
+        campoEn(secEscolares, 3, 2, "Fecha fin:", txtFechaFin); // Fecha fin.
+        panelCampos.add(secEscolares); // Agrega la caja.
 
-        // Sección 2: datos personales.
-        agregarSeccion(panelCampos, gbc, 10, "Datos personales"); // Título + línea.
-        agregarCampo(panelCampos, gbc, 12, "Nombre completo (*):", txtNombre); // Nombre.
-        agregarCampo(panelCampos, gbc, 13, "CURP (opcional):", txtCurp); // CURP opcional.
-        agregarCampo(panelCampos, gbc, 14, "Fecha nacimiento (opcional):", panelFechaNac); // Fecha nac + edad.
-        agregarCampo(panelCampos, gbc, 15, "Género:", cmbGenero); // Género.
-        agregarCampo(panelCampos, gbc, 16, "Estado civil:", cmbEstadoCivil); // Estado civil.
-        agregarCampo(panelCampos, gbc, 17, "Direccion (opcional):", txtDireccion); // Dirección.
-        agregarCampo(panelCampos, gbc, 18, "Contacto:", txtContacto); // Contacto.
+        JPanel secPersonales = seccion("Datos personales"); // Caja 2.
+        campoEn(secPersonales, 0, 0, "Nombre completo (*):", txtNombre); // Nombre.
+        campoEn(secPersonales, 0, 2, "CURP (opcional):", txtCurp); // CURP opcional.
+        campoEn(secPersonales, 1, 0, "Fecha nacimiento:", panelFechaNac); // Fecha nac + edad.
+        campoEn(secPersonales, 1, 2, "Género:", cmbGenero); // Género.
+        campoEn(secPersonales, 2, 0, "Estado civil:", cmbEstadoCivil); // Estado civil.
+        campoEn(secPersonales, 2, 2, "Contacto:", txtContacto); // Contacto.
+        campoEn(secPersonales, 3, 0, "Dirección (opcional):", txtDireccion); // Dirección.
+        panelCampos.add(javax.swing.Box.createVerticalStrut(8)); // Espacio entre cajas.
+        panelCampos.add(secPersonales); // Agrega la caja.
 
-        // Sección 3: foto de perfil.
-        agregarSeccion(panelCampos, gbc, 19, "Foto de perfil"); // Título + línea.
-        agregarCampo(panelCampos, gbc, 21, "Foto de perfil:", panelFoto); // Botón + estado.
-        agregarCampo(panelCampos, gbc, 22, "Vista previa:", lblFotoPreview); // Vista previa.
+        JPanel secFoto = seccion("Foto de perfil"); // Caja 3.
+        campoEn(secFoto, 0, 0, "Foto:", panelFoto); // Botón + estado.
+        campoEn(secFoto, 0, 2, "Vista previa:", lblFotoPreview); // Vista previa.
+        panelCampos.add(javax.swing.Box.createVerticalStrut(8)); // Espacio entre cajas.
+        panelCampos.add(secFoto); // Agrega la caja.
 
         // --- Botones inferiores con medida fija ---
         JButton btnGuardar = new JButton("Guardar"); // Botón guardar.
@@ -316,37 +319,28 @@ public class DialogoEstudiante extends JFrame { // Hereda de JFrame (con minimiz
         }); // Fin del listener.
     } // Fin del constructor.
 
-    // Agrega un título de sección con su línea separadora (ocupa 2 filas: título y
-    // línea).
-    private void agregarSeccion(JPanel panel, GridBagConstraints gbc, int fila, String titulo) { // Título + línea.
-        JLabel lbl = new JLabel(titulo); // Título de la sección.
-        lbl.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 13)); // Negrita, un poco más grande.
-        gbc.gridx = 0; // Primera columna.
-        gbc.gridy = fila; // Fila del título.
-        gbc.gridwidth = 2; // Ocupa las dos columnas.
-        gbc.anchor = GridBagConstraints.WEST; // Alineado a la izquierda.
-        gbc.insets = new Insets(10, ESPACIO, 2, ESPACIO); // Más aire arriba.
-        panel.add(lbl, gbc); // Agrega el título.
-        gbc.gridy = fila + 1; // La línea va en la fila siguiente.
-        gbc.fill = GridBagConstraints.HORIZONTAL; // La línea se estira a lo ancho.
-        gbc.insets = new Insets(0, ESPACIO, ESPACIO, ESPACIO); // Margen normal.
-        panel.add(new javax.swing.JSeparator(), gbc); // Agrega la línea.
-        gbc.fill = GridBagConstraints.NONE; // Vuelve a no estirar.
-        gbc.gridwidth = 1; // Vuelve a una columna.
-        gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen normal.
-    } // Fin de agregarSeccion.
+    // Crea una caja de sección con marco y título, estilo SIOSAD (PASO 134).
+    private JPanel seccion(String titulo) { // Caja de sección.
+        JPanel panel = new JPanel(new GridBagLayout()); // Cuadrícula de dos columnas de campos.
+        panel.setBorder(javax.swing.BorderFactory.createTitledBorder(titulo)); // Marco con título.
+        panel.setAlignmentX(0.0f); // Alineada a la izquierda.
+        return panel; // Devuelve la caja.
+    } // Fin de seccion.
 
-    // Agrega una fila etiqueta + campo a la cuadrícula.
-    private void agregarCampo(JPanel panel, GridBagConstraints gbc, int fila, String etiqueta,
-            java.awt.Component campo) { // Una fila.
-        gbc.gridx = 0; // Primera columna.
+    // Agrega etiqueta + campo en la fila y columna dadas (columna 0 o 2).
+    private void campoEn(JPanel panel, int fila, int columna, String etiqueta,
+            java.awt.Component campo) { // Un campo en su caja.
+        GridBagConstraints gbc = new GridBagConstraints(); // Reglas de colocación.
+        gbc.insets = new Insets(ESPACIO, ESPACIO, ESPACIO, ESPACIO); // Margen uniforme.
+        gbc.gridx = columna; // Columna de la etiqueta.
         gbc.gridy = fila; // Fila del campo.
         gbc.anchor = GridBagConstraints.EAST; // Etiqueta a la derecha.
         panel.add(new JLabel(etiqueta), gbc); // Agrega la etiqueta.
-        gbc.gridx = 1; // Segunda columna.
+        gbc.gridx = columna + 1; // Columna del campo.
         gbc.anchor = GridBagConstraints.WEST; // Campo a la izquierda.
+        gbc.weightx = columna == 2 ? 1.0 : 0.0; // La segunda columna absorbe el sobrante.
         panel.add(campo, gbc); // Agrega el campo.
-    } // Fin de agregarCampo.
+    } // Fin de campoEn.
 
     // Carga en cmbEscuela solo las instituciones activas del nivel elegido.
     private void cargarEscuelas() { // Recarga escuelas por nivel.
