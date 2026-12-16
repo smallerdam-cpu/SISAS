@@ -3,6 +3,7 @@ package com.seq.sisas.ui; // Paquete de interfaz de usuario.
 import com.seq.sisas.modelo.Administrador; // Entidad del admin logueado.
 import com.seq.sisas.modelo.Estudiante; // Entidad alumno.
 import com.seq.sisas.servicio.ServicioEstudiante; // Lógica de alumnos.
+import com.seq.sisas.utilidad.VentanasUnicas; // Una sola ventana por módulo.
 import java.awt.BorderLayout; // Diseño principal.
 import java.awt.Color; // Colores del panel.
 import java.awt.Font; // Fuentes del panel.
@@ -109,21 +110,21 @@ public class VentanaPrincipal extends JFrame { // Hereda de JFrame.
         itemGestion.addActionListener(new ActionListener() { // Escucha clic en Gestión de Estudiantes.
             @Override
             public void actionPerformed(ActionEvent e) {
-                new VentanaGestionEstudiantes(adminLogueado).setVisible(true);
+                VentanasUnicas.mostrar("gestion-estudiantes", () -> new VentanaGestionEstudiantes(adminLogueado)); // Sin duplicar.
             } // Abre el módulo de alumnos.
         }); // Fin del listener.
 
         itemActivos.addActionListener(new ActionListener() { // Escucha clic en Estudiantes activos.
             @Override
             public void actionPerformed(ActionEvent e) {
-                new VentanaEstudiantesActivos().setVisible(true);
+                VentanasUnicas.mostrar("estudiantes-activos", () -> new VentanaEstudiantesActivos()); // Sin duplicar.
             } // Abre el monitor del día.
         }); // Fin del listener.
 
         itemInstituciones.addActionListener(new ActionListener() { // Escucha clic en Gestión de Prepas y Universidades.
             @Override
             public void actionPerformed(ActionEvent e) {
-                new VentanaGestionInstituciones(adminLogueado).setVisible(true);
+                VentanasUnicas.mostrar("instituciones", () -> new VentanaGestionInstituciones(adminLogueado)); // Sin duplicar.
             } // Abre el módulo de planteles.
         }); // Fin del listener.
 
@@ -138,7 +139,7 @@ public class VentanaPrincipal extends JFrame { // Hereda de JFrame.
         itemReportes.addActionListener(new ActionListener() { // Escucha clic en Reportes y Excel.
             @Override
             public void actionPerformed(ActionEvent e) {
-                new VentanaReportes(adminLogueado).setVisible(true);
+                VentanasUnicas.mostrar("reportes", () -> new VentanaReportes(adminLogueado)); // Sin duplicar.
             } // Abre el módulo de reportes.
         }); // Fin del listener.
 
@@ -152,35 +153,35 @@ public class VentanaPrincipal extends JFrame { // Hereda de JFrame.
         itemDisenoOficio.addActionListener(new ActionListener() { // Escucha clic en diseñar oficio.
             @Override
             public void actionPerformed(ActionEvent e) {
-                new VentanaDisenoOficio().setVisible(true);
+                VentanasUnicas.mostrar("diseno-oficio", () -> new VentanaDisenoOficio()); // Sin duplicar.
             } // Abre el diseñador del oficio.
         }); // Fin del listener.
 
         itemDisenoOficioLiberacion.addActionListener(new ActionListener() { // Escucha clic en diseñar oficio de liberación.
             @Override
             public void actionPerformed(ActionEvent e) {
-                new VentanaDisenoOficioLiberacion().setVisible(true);
+                VentanasUnicas.mostrar("diseno-liberacion", () -> new VentanaDisenoOficioLiberacion()); // Sin duplicar.
             } // Abre el diseñador del oficio de liberación.
         }); // Fin del listener.
 
         itemDisenoCredencial.addActionListener(new ActionListener() { // Escucha clic en diseñar credencial.
             @Override
             public void actionPerformed(ActionEvent e) {
-                new VentanaDisenoCredencial().setVisible(true);
+                VentanasUnicas.mostrar("diseno-credencial", () -> new VentanaDisenoCredencial()); // Sin duplicar.
             } // Abre el diseñador de la credencial.
         }); // Fin del listener.
 
         itemAdmins.addActionListener(new ActionListener() { // Escucha clic en Gestión de Administradores.
             @Override
             public void actionPerformed(ActionEvent e) {
-                new VentanaGestionAdministradores(adminLogueado).setVisible(true);
+                VentanasUnicas.mostrar("administradores", () -> new VentanaGestionAdministradores(adminLogueado)); // Sin duplicar.
             } // Abre el módulo de cuentas.
         }); // Fin del listener.
 
         itemAuditoria.addActionListener(new ActionListener() { // Escucha clic en Visor de Auditoría.
             @Override
             public void actionPerformed(ActionEvent e) {
-                new VentanaAuditoria().setVisible(true);
+                VentanasUnicas.mostrar("auditoria", () -> new VentanaAuditoria()); // Sin duplicar.
             } // Abre el historial de solo lectura.
         }); // Fin del listener.
 
