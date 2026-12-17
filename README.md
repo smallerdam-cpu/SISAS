@@ -166,6 +166,7 @@ matricula, especialidad, fecha_fin. Sin cambios en UI todavía.
 -2026-12-16 - PASO 133: una sola ventana por módulo; si está minimizada, el menú la restaura en vez de duplicarla.
 -2026-12-16 - PASO 134: formulario Nuevo/Editar en cajas con marco y dos columnas, estilo Inscripción SIOSAD.
 -2026-12-16 - PASO 135: criterios de búsqueda en Gestión (nombre/CURP, nivel, tipo, estado y conteo), estilo Consulta Integral SIOSAD.
+2026-12-16 - Version 1.0.8: panel y menús en orden estilo SIOSAD, una ventana por módulo, formulario en cajas y criterios de búsqueda.
 
 ## Creador
 
